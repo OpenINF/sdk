@@ -18,7 +18,7 @@ set -euo pipefail
 # renovate: datasource=github-tags depName=jorgebucaran/fisher
 readonly FISHER_COMMIT=a04308be92daa6cfecdbb0ca58b1e8508664cff2 # 4.4.8
 # renovate: datasource=github-tags depName=jorgebucaran/nvm.fish
-readonly NVM_FISH_COMMIT=846f1f20b2d1d0a99e344f250493c41a450f9448 # 2.2.18
+readonly NVM_FISH_COMMIT=bf16e98121b0be120c8c704bee4a7c58f3cdf4c8 # 3.0.0
 
 # .nvmrc is the only place this repository names a Node version, so there is
 # nothing to hold it against. nvm.fish reads the file itself; the image's nvm
