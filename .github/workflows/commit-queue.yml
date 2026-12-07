@@ -73,6 +73,10 @@ jobs:
           # the first one would be cited by every attempt after it.
           LAND_CHECK_NAME: Land
           # Do not infer that a missing or not-yet-created check passed. These
+          # The automated reviewer that must have reviewed the very commit
+          # being landed. A paused or rate-limited review reports as skipped,
+          # which the checks above count as no complaint.
+          LAND_AI_REVIEWER: coderabbitai
           # are the first-party gates this repository expects on every pull.
           LAND_REQUIRED_CHECKS: build,Analyze,CodeQL,Title and description
         run: node build/tasks/land-pull-request.mts "${NUMBER}"
