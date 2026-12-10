@@ -13,8 +13,7 @@
 export function isEmptyObject<P extends PropertyKey>(
   obj: Record<P, unknown>
 ): boolean {
-  for (const name in obj) {
-    void name;
+  for (const _name in obj) {
     return false;
   }
   return true;
