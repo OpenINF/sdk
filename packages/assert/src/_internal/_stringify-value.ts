@@ -4,6 +4,10 @@
 import { inspectValue } from '../helpers/inspect-value';
 import { _exceedsDisplayBudget } from './_exceeds-display-budget';
 
+// An assertion message is text, never markup: the angle brackets only set the
+// placeholder apart. `safe` says so to the XSS lint, which takes them for HTML.
+const UNAVAILABLE = /* safe */ '<unavailable value>';
+
 /**
  * Describes a value for an assertion message. `String` is tried first, then
  * JSON for an object it reports only as `[object Object]`. A value `String`
@@ -26,7 +30,7 @@ export function _stringifyValue(value: unknown): string {
     try {
       return inspectValue(value, true);
     } catch {
-      return '<unavailable value>';
+      return UNAVAILABLE;
     }
   }
   try {
@@ -39,7 +43,7 @@ export function _stringifyValue(value: unknown): string {
     try {
       return inspectValue(value);
     } catch {
-      return '<unavailable value>';
+      return UNAVAILABLE;
     }
   }
 }
