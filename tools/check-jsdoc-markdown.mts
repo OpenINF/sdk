@@ -31,8 +31,18 @@ const DOC_COMMENT = /\/\*\*[\s\S]*?\*\//g;
 /** The asterisk column, and the single space after it that is not content. */
 const ASTERISK = /^[ \t]*\*[ ]?/;
 
-/** The delimiter that ends a comment, wherever on its last line it sits. */
-const CLOSING = /\s*\*\/\s*$/;
+/**
+ * Removes the delimiter that ends a comment, wherever on its last line it
+ * sits, with the blanks around it. Found by position rather than matched with
+ * `/\s*\*\/\s*$/`, which retries its leading `\s*` from every blank of a long
+ * run that no `*\/` follows, in quadratic time.
+ */
+function withoutClosing(line: string): string {
+  const at = line.lastIndexOf('*/');
+  if (at === -1 || line.slice(at + 2).trim() !== '') return line;
+
+  return line.slice(0, at).trimEnd();
+}
 
 /** Every TypeScript source whose comments become pages. */
 function sources(): string[] {
@@ -79,7 +89,7 @@ function undress(comment: string, first: number) {
     // the comment has to be TypeDoc's reading of it.
     const content =
       index === all.length - 1
-        ? line.replace(ASTERISK, '').replace(CLOSING, '')
+        ? withoutClosing(line.replace(ASTERISK, ''))
         : line.replace(ASTERISK, '');
 
     // Which leaves nothing at all when `*/` was the whole line.

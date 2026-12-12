@@ -64,6 +64,8 @@ for (const directory of directories) {
   let namespace: Record<string, unknown>;
 
   try {
+    // A file this repository builds, named by its own package.json: not input.
+    // oxlint-disable-next-line no-unsanitized/method
     namespace = (await import(pathToFileURL(esmFile).href)) as Record<
       string,
       unknown
