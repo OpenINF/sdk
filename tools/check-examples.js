@@ -45,9 +45,15 @@ const path = require('node:path');
 const ROOT = path.resolve(__dirname, '..');
 const PACKAGES = path.join(ROOT, 'packages');
 
-/** `expression; // ↪ value` -- the value a README says an example produces. */
+/**
+ * `expression; // ↪ value` -- the value a README says an example produces.
+ * The expression and the value each start, and the value ends, on a
+ * non-blank character, so the blanks around them can be matched only one way.
+ * Read with lazy `.+?` on both sides, a long run of blanks is retried at every
+ * split between the quantifiers next to it, in quadratic time.
+ */
 const CLAIM =
-  /^(?<indent>\s*)(?<expression>.+?);\s*\/\/\s*↪\s*(?<claimed>.+?)\s*$/;
+  /^(?<indent>\s*)(?<expression>\S.*?);\s*\/\/\s*↪\s*(?<claimed>\S(?:.*\S)?)\s*$/;
 
 /**
  * Removes prose after a value, as in `false — a Date, but not a usable one`:
