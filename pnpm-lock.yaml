@@ -289,6 +289,34 @@ importers:
         specifier: ^7.0.2
         version: 7.0.2
 
+  packages/contract:
+    dependencies:
+      '@openinf/util-core':
+        specifier: workspace:*
+        version: link:../util-core
+      '@openinf/util-errors':
+        specifier: workspace:*
+        version: link:../util-errors
+      '@openinf/util-md-table':
+        specifier: workspace:*
+        version: link:../util-md-table
+      '@openinf/util-number':
+        specifier: workspace:*
+        version: link:../util-number
+      '@openinf/util-string':
+        specifier: workspace:*
+        version: link:../util-string
+      '@openinf/util-text':
+        specifier: workspace:*
+        version: link:../util-text
+    devDependencies:
+      '@types/node':
+        specifier: ^26.1.2
+        version: 26.6.12
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+
   packages/gh-file-importer:
     dependencies:
       '@octokit/rest':
