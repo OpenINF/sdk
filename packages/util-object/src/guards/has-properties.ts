@@ -8,6 +8,7 @@ import { isObjectLike } from '@openinf/util-core';
 
 /**
  * Extract an object of types from an object of guards.
+ * @since 3.0.0
  * @category Testing and Comparison Operations
  */
 export type ExtractProperties<T extends PropertyValidators> = {
@@ -16,6 +17,7 @@ export type ExtractProperties<T extends PropertyValidators> = {
 
 /**
  * A collection of property validators.
+ * @since 3.0.0
  * @category Testing and Comparison Operations
  */
 export interface PropertyValidators {
@@ -26,9 +28,21 @@ export interface PropertyValidators {
 /**
  * Creates a guard that detects whether a value is an object with properties
  * matching the specified property validators.
+ * @since 3.0.0
  * @category Testing and Comparison Operations
  * @param validators The property validators.
  * @returns The guard.
+ * @example
+ * ```ts
+ * import { hasProperties } from '@openinf/util-object';
+ * import { isNumber, isString } from '@openinf/util-core';
+ *
+ * const isPoint = hasProperties({ x: isNumber, y: isNumber });
+ *
+ * isPoint({ x: 1, y: 2 }); // ↪ true
+ * isPoint({ x: 1, y: '2' }); // ↪ false
+ * hasProperties({ name: isString })({ name: 'Ada', age: 36 }); // ↪ true
+ * ```
  */
 export function hasProperties<T extends PropertyValidators>(
   validators: T

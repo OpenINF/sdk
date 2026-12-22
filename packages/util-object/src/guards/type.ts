@@ -17,9 +17,19 @@ import { _tagTester, isObject } from '@openinf/util-core';
  * language dropped in ES2015. What it reports comes from the internal slots
  * themselves, through the same checks as the guards, so an object that merely
  * sets `Symbol.toStringTag` does not change its answer.
+ * @since 3.0.0
  * @category Data Types and Values
  * @param obj The value to query.
  * @returns The lowercased type name of `obj`.
+ * @example
+ * ```ts
+ * import { type } from '@openinf/util-object';
+ *
+ * type(null); // ↪ 'null'
+ * type([]); // ↪ 'array'
+ * type(new Date()); // ↪ 'date'
+ * type(new Map()); // ↪ 'object'
+ * ```
  */
 export function type(obj: unknown): string {
   if (obj === null) {

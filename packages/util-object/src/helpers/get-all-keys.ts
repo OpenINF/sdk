@@ -9,9 +9,19 @@
  * whole prototype chain, so for an ordinary object the names
  * `Object.prototype` defines, such as `constructor` and `toString`, are
  * included.
+ * @since 3.0.0
  * @category Fundamental Objects
  * @param obj An object from which to get keys.
  * @returns The names, own ones first, then each prototype's in turn.
+ * @example
+ * ```ts
+ * import { getAllKeys } from '@openinf/util-object';
+ *
+ * const keys = getAllKeys({ id: 1 });
+ *
+ * keys[0]; // ↪ 'id'
+ * keys.includes('toString'); // ↪ true
+ * ```
  */
 export function getAllKeys(obj: Record<string, unknown>): string[] {
   const result: string[] = [];

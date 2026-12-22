@@ -3,6 +3,27 @@
 
 import { _mixin } from '../_internal/_mixin';
 
+/**
+ * Copies the values of all enumerable own properties of one or more source
+ * objects to the target object, recursively copying all nested plain objects
+ * and arrays as well. Any other object (a function, a `Date`, a `Map`, a class
+ * instance) is assigned by reference. Only string keys are copied, and
+ * `__proto__`, `constructor` and `prototype` are skipped, since writing them
+ * could reach a prototype.
+ * @since 3.0.0
+ * @category Fundamental Objects
+ * @returns The modified target object
+ * @example
+ * ```ts
+ * import { deepAssign } from '@openinf/util-object';
+ *
+ * const defaults = { retry: { times: 3 } };
+ * const options = deepAssign({}, defaults);
+ *
+ * options['retry'] === defaults.retry; // ↪ false
+ * (options['retry'] as { times: number }).times; // ↪ 3
+ * ```
+ */
 export function deepAssign<
   T extends Record<string, unknown>,
   U extends Record<string, unknown>,
@@ -57,19 +78,6 @@ export function deepAssign<
   T extends Record<string, unknown>,
   U extends Record<string, unknown>,
 >(target: T, source: U): T & U;
-/**
- * Copies the values of all enumerable own properties of one or more source
- * objects to the target object, recursively copying all nested plain objects
- * and arrays as well. Any other object (a function, a `Date`, a `Map`, a class
- * instance) is assigned by reference. Only string keys are copied, and
- * `__proto__`, `constructor` and `prototype` are skipped, since writing them
- * could reach a prototype.
- * @category Fundamental Objects
- * @param target The target object to receive values from source objects
- * @param sources Any number of objects whose enumerable own properties will be
- * copied to the target object
- * @returns The modified target object
- */
 export function deepAssign(
   target: Record<string, unknown>,
   ...sources: Record<string, unknown>[]

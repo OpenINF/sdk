@@ -21,6 +21,7 @@ export type {
 
 /**
  * An object indexed by string keys, mapping to values of type `T`.
+ * @since 3.0.0
  * @category Fundamental Objects
  */
 export interface MapLike<T> {
@@ -40,6 +41,7 @@ export interface MapLike<T> {
 /**
  * The attributes of a property, as `Object.getOwnPropertyDescriptor`
  * returns them and `Object.defineProperty` accepts them.
+ * @since 3.0.0
  * @category Fundamental Objects
  */
 export interface PropertyDescriptor {
@@ -54,6 +56,7 @@ export interface PropertyDescriptor {
 /**
  * Property descriptors keyed by property name, as `Object.defineProperties`
  * and `Object.create` accept them.
+ * @since 3.0.0
  * @category Fundamental Objects
  */
 export interface PropertyDescriptorMap {
@@ -62,6 +65,7 @@ export interface PropertyDescriptorMap {
 
 /**
  * The type of the global `Object` constructor and its static methods.
+ * @since 3.0.0
  * @category Fundamental Objects
  */
 export interface ObjectConstructor {
@@ -192,6 +196,7 @@ export interface ObjectConstructor {
 
 /**
  * The members every object inherits from `Object.prototype`.
+ * @since 2.0.0
  * @category Fundamental Objects
  */
 export interface Object {
@@ -233,7 +238,15 @@ export interface Object {
 /**
  * The names of the typed array constructors, in the order of the TypedArray
  * constructors table in section 23.2 of the ECMAScript specification.
+ * @since 3.0.0
  * @category Data Types and Values
+ * @example
+ * ```ts
+ * import { typedArrayTypeNames } from '@openinf/util-object';
+ *
+ * typedArrayTypeNames[0]; // ↪ 'Int8Array'
+ * typedArrayTypeNames.length; // ↪ 12
+ * ```
  */
 export const typedArrayTypeNames = [
   'Int8Array',
@@ -252,15 +265,24 @@ export const typedArrayTypeNames = [
 
 /**
  * The name of a typed array constructor, such as `'Uint8Array'`.
+ * @since 3.0.0
  * @category Data Types and Values
  */
 export type TypedArrayTypeName = (typeof typedArrayTypeNames)[number];
 
 /**
  * Detects whether `name` is the name of a typed array constructor.
+ * @since 3.0.0
  * @category Data Types and Values
  * @param name The value to identify.
  * @returns `true` if `name` is a typed array constructor name; else, `false`.
+ * @example
+ * ```ts
+ * import { isTypedArrayName } from '@openinf/util-object';
+ *
+ * isTypedArrayName('Uint8Array'); // ↪ true
+ * isTypedArrayName('Array'); // ↪ false
+ * ```
  */
 export function isTypedArrayName(name: unknown): name is TypedArrayTypeName {
   return typedArrayTypeNames.includes(name as TypedArrayTypeName);
@@ -277,7 +299,14 @@ export function isTypedArrayName(name: unknown): name is TypedArrayTypeName {
  * specification gives that property: on the prototypes of its classes, on its
  * namespace objects such as `Math`, and, with `Temporal`, on the objects that
  * proposal added for ES2027.
+ * @since 3.0.0
  * @category Data Types and Values
+ * @example
+ * ```ts
+ * import { objectTypeNames } from '@openinf/util-object';
+ *
+ * objectTypeNames.includes('Promise'); // ↪ true
+ * ```
  */
 export const objectTypeNames = [
   // Section 20.1.3.6, from an object's internal slots.
@@ -341,15 +370,24 @@ export const objectTypeNames = [
 
 /**
  * A tag `getObjectType` can report, such as `'Date'` or `'Map Iterator'`.
+ * @since 3.0.0
  * @category Data Types and Values
  */
 export type ObjectTypeName = (typeof objectTypeNames)[number];
 
 /**
  * Detects whether `name` is one of the `objectTypeNames`.
+ * @since 3.0.0
  * @category Data Types and Values
  * @param name The value to identify.
  * @returns `true` if `name` is an object type name; else, `false`.
+ * @example
+ * ```ts
+ * import { isObjectTypeName } from '@openinf/util-object';
+ *
+ * isObjectTypeName('Map Iterator'); // ↪ true
+ * isObjectTypeName('map'); // ↪ false
+ * ```
  */
 export function isObjectTypeName(name: unknown): name is ObjectTypeName {
   return objectTypeNames.includes(name as ObjectTypeName);
@@ -358,7 +396,14 @@ export function isObjectTypeName(name: unknown): name is ObjectTypeName {
 
 /**
  * The names of the primitive types.
+ * @since 3.0.0
  * @category Data Types and Values
+ * @example
+ * ```ts
+ * import { primitiveTypeNames } from '@openinf/util-object';
+ *
+ * primitiveTypeNames.includes('symbol'); // ↪ true
+ * ```
  */
 export const primitiveTypeNames = [
   'null',
@@ -372,15 +417,24 @@ export const primitiveTypeNames = [
 
 /**
  * The name of a primitive type, such as `'string'`.
+ * @since 3.0.0
  * @category Data Types and Values
  */
 export type PrimitiveTypeName = (typeof primitiveTypeNames)[number];
 
 /**
  * Detects whether `name` is one of the `primitiveTypeNames`.
+ * @since 3.0.0
  * @category Data Types and Values
  * @param name The value to identify.
  * @returns `true` if `name` is a primitive type name; else, `false`.
+ * @example
+ * ```ts
+ * import { isPrimitiveTypeName } from '@openinf/util-object';
+ *
+ * isPrimitiveTypeName('bigint'); // ↪ true
+ * isPrimitiveTypeName('object'); // ↪ false
+ * ```
  */
 export function isPrimitiveTypeName(name: unknown): name is PrimitiveTypeName {
   return primitiveTypeNames.includes(name as PrimitiveTypeName);
@@ -389,6 +443,7 @@ export function isPrimitiveTypeName(name: unknown): name is PrimitiveTypeName {
 
 /**
  * The name of a built-in object type or of a primitive type.
+ * @since 3.0.0
  * @category Data Types and Values
  */
 export type TypeName = ObjectTypeName | PrimitiveTypeName;
@@ -411,9 +466,19 @@ type TypeOfName = keyof TypeOfNameMap;
  * `'null'` is not accepted, because no value has it as its `typeof`: `typeof
  * null` is `'object'`, a quirk the specification keeps for compatibility. Use
  * `isNull` for `null`.
+ * @since 3.0.0
  * @category Data Types and Values
  * @param type The `typeof` result to test for.
  * @returns A guard for values of that type.
+ * @example
+ * ```ts
+ * import { isOfType } from '@openinf/util-object';
+ *
+ * const isBigInt = isOfType('bigint');
+ *
+ * isBigInt(10n); // ↪ true
+ * isBigInt(10); // ↪ false
+ * ```
  */
 export function isOfType<T extends TypeOfName>(type: T) {
   return (value: unknown): value is TypeOfNameMap[T] => typeof value === type;
@@ -427,10 +492,19 @@ export function isOfType<T extends TypeOfName>(type: T) {
  * `Symbol.toStringTag`, so `getObjectType({ [Symbol.toStringTag]: 'Date' })` is
  * `'Date'`. To know that a value really is a `Date` or a `Map`, use a guard that
  * checks the internal slot instead, such as `isDate` or `isMap`.
+ * @since 3.0.0
  * @category Data Types and Values
  * @param value The value to inspect.
  * @returns The tag, or `undefined` for a value that is not an object or whose tag
  * is not one of the `objectTypeNames`.
+ * @example
+ * ```ts
+ * import { getObjectType } from '@openinf/util-object';
+ *
+ * getObjectType(new Map()); // ↪ 'Map'
+ * getObjectType([].values()); // ↪ 'Array Iterator'
+ * getObjectType('text'); // ↪ undefined
+ * ```
  */
 export const getObjectType = (value: unknown): ObjectTypeName | undefined => {
   if (!isObjectLike(value)) {
@@ -449,9 +523,19 @@ export const getObjectType = (value: unknown): ObjectTypeName | undefined => {
 /**
  * Creates a guard that tests whether `getObjectType` reports `type` for a
  * value.
+ * @since 3.0.0
  * @category Data Types and Values
  * @param type The type name to test for.
  * @returns A guard for values of that type.
+ * @example
+ * ```ts
+ * import { isObjectOfType } from '@openinf/util-object';
+ *
+ * const isSetLike = isObjectOfType('Set');
+ *
+ * isSetLike(new Set()); // ↪ true
+ * isSetLike([]); // ↪ false
+ * ```
  */
 export const isObjectOfType =
   (type: ObjectTypeName) =>

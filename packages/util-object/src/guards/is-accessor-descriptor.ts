@@ -11,6 +11,13 @@ import type { PropertyDescriptor } from '../types';
  * @category Fundamental Objects
  * @param value The value to identify.
  * @returns `true` if `value` describes an accessor property; else, `false`.
+ * @example
+ * ```ts
+ * import { isAccessorDescriptor } from '@openinf/util-object';
+ *
+ * isAccessorDescriptor({ get: () => 1, enumerable: true }); // ↪ true
+ * isAccessorDescriptor({ value: 1, writable: true }); // ↪ false
+ * ```
  */
 export function isAccessorDescriptor(
   value: unknown

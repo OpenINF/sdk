@@ -11,6 +11,15 @@
  * @param key The name of the property to get a property descriptor for.
  * @returns The property descriptor object for `key` if `key` exists in `obj`;
  * else, `undefined`.
+ * @example
+ * ```ts
+ * import { getPropertyDescriptor } from '@openinf/util-object';
+ *
+ * const point: Record<string, number> = { x: 1 };
+ *
+ * getPropertyDescriptor(point, 'x')?.writable; // ↪ true
+ * getPropertyDescriptor(point, 'toString'); // ↪ undefined
+ * ```
  */
 export function getPropertyDescriptor<P extends PropertyKey>(
   obj: Record<P, unknown>,

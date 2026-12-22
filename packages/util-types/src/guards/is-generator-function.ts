@@ -12,7 +12,7 @@ import { _tagTester, isObjectLike } from '@openinf/util-core';
  * This is a tag-and-shape heuristic, not an internal-brand guarantee. It
  * avoids calling ordinary getters, but a carefully constructed object or
  * proxy can produce false positives. Do not use it as a security boundary.
- * @since 3.0.0
+ * @since 2.0.0
  * @category Control Abstraction Objects
  * @param value The value to identify.
  * @returns `true` if `value` is a `GeneratorFunction`; else, `false`.

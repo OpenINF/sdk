@@ -6,7 +6,7 @@ import { _tagTester, isObjectLike } from '@openinf/util-core';
 /**
  * Detects whether `value` is classified as a
  * [`DataView`](https://mdn.io/Global_Objects/DataView).
- * @since 3.0.0
+ * @since 2.0.0
  * @category Structured Data
  * @param value The value to identify.
  * @returns `true` if `value` is a `DataView`; else, `false`.

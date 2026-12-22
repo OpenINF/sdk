@@ -22,9 +22,17 @@ import { _tagTester, isObjectLike } from '@openinf/util-core';
  * either fall back to the legacy cross-realm tag, and to local error ancestry
  * when a custom tag hides it; forged prototypes and proxy traps can fool that
  * fallback. Do not use it as a security boundary.
+ * @since 3.0.0
  * @category Fundamental Objects
  * @param value The value to be checked.
  * @returns `true` if the value is a native error; otherwise, `false`.
+ * @example
+ * ```ts
+ * import { isNativeError } from '@openinf/util-object';
+ *
+ * isNativeError(new TypeError('bad')); // ↪ true
+ * isNativeError({ name: 'Error', message: 'fake' }); // ↪ false
+ * ```
  */
 export function isNativeError(value: unknown): boolean {
   return isObjectLike(value) && _tagTester('Error')(value);

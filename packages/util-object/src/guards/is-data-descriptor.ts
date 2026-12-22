@@ -11,6 +11,13 @@ import type { PropertyDescriptor } from '../types';
  * @category Fundamental Objects
  * @param value The value to identify.
  * @returns `true` if `value` describes a data property; else, `false`.
+ * @example
+ * ```ts
+ * import { isDataDescriptor } from '@openinf/util-object';
+ *
+ * isDataDescriptor({ value: 1, writable: true }); // ↪ true
+ * isDataDescriptor({ get: () => 1 }); // ↪ false
+ * ```
  */
 export function isDataDescriptor(value: unknown): value is PropertyDescriptor {
   if (

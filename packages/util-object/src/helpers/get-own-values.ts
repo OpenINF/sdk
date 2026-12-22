@@ -3,9 +3,17 @@
 
 /**
  * Gets the values at the own, present indices of a (possibly sparse) array.
+ * @since 3.0.0
  * @category Indexed Collections
  * @param sparseArray The array to query.
  * @returns The values at the array's own indices.
+ * @example
+ * ```ts
+ * import { getOwnValues } from '@openinf/util-object';
+ *
+ * // oxlint-disable-next-line no-sparse-arrays -- a sparse array is the point
+ * getOwnValues([1, , 3]); // ↪ [1, 3]
+ * ```
  */
 export function getOwnValues<T>(sparseArray: readonly T[]): T[] {
   const values: T[] = [];
