@@ -3,7 +3,7 @@
 
 import type { Guard } from '@openinf/util-core';
 
-import type { PropertyDescriptor } from '../types';
+import type { DataDescriptor } from '../types';
 
 /**
  * Detects a valid data property descriptor.
@@ -19,7 +19,7 @@ import type { PropertyDescriptor } from '../types';
  * isDataDescriptor({ get: () => 1 }); // ↪ false
  * ```
  */
-export function isDataDescriptor(value: unknown): value is PropertyDescriptor {
+export function isDataDescriptor(value: unknown): value is DataDescriptor {
   if (
     (typeof value !== 'object' || value === null) &&
     typeof value !== 'function'

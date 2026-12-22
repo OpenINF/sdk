@@ -189,6 +189,7 @@ export function _matchesBrandShape(name: string, value: object): boolean {
         isSafeInteger(length.value) &&
         length.value >= 0 &&
         !length.enumerable &&
+        hasMethod(value, iterator) &&
         callee !== undefined &&
         !callee.enumerable &&
         (hasOwn(callee, 'value')

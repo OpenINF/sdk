@@ -4,7 +4,11 @@
 import { NodeErrorAbstraction } from './node-error-abstraction';
 
 export class NodeError extends NodeErrorAbstraction {
-  public constructor(code: string, message: string) {
-    super(Error.prototype.name, code, message);
+  public constructor(
+    code: string,
+    message: string,
+    name: string = Error.prototype.name
+  ) {
+    super(name, code, message);
   }
 }

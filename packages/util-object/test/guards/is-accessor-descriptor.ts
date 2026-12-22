@@ -5,6 +5,12 @@ import { describe, it } from 'node:test';
 
 import { isAccessorDescriptor } from '../../src/guards/is-accessor-descriptor';
 
+function checkAccessorDescriptorTypes(value: PropertyDescriptor): void {
+  // The other kind is still possible, so `value` is still a descriptor.
+  if (!isAccessorDescriptor(value)) void value.enumerable;
+}
+void checkAccessorDescriptorTypes;
+
 describe(isAccessorDescriptor.name, () => {
   it('should detect getter and setter descriptors', () => {
     assert.strictEqual(isAccessorDescriptor({ get: () => 1 }), true);

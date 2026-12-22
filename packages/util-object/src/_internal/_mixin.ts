@@ -154,7 +154,7 @@ export function _mixin<
             }
             if (
               isObjectCoercible(targetValue) &&
-              settled.get(sourceObject)?.get(targetValue as object) ===
+              settled.get(sourceObject)?.get(targetValue) ===
                 progress.changes + progress.accessorReads
             ) {
               value = targetValue;

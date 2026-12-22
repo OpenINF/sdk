@@ -35,8 +35,8 @@ export class InvalidReturnTypeError extends NodeTypeError {
     super(
       'ERR_INVALID_RETURN_TYPE',
       `The value returned by the ${curlyQuote(funcName)} function ` +
-        `must be ${_getInvalidTypeSubMsg(expected, value)}`
+        `must be ${_getInvalidTypeSubMsg(expected, value)}`,
+      'InvalidReturnTypeError'
     );
-    this.name = 'InvalidReturnTypeError';
   }
 }

@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import { _tagTester, isObjectLike } from '@openinf/util-core';
+import { _tagTester, isObjectLike, type Guard } from '@openinf/util-core';
 
 /**
  * Detects whether `value` is classified as a
@@ -19,6 +19,7 @@ import { _tagTester, isObjectLike } from '@openinf/util-core';
  * isUint32Array([]); // ↪ false
  * ```
  */
-export function isUint32Array(value: unknown): boolean {
+export function isUint32Array(value: unknown): value is Uint32Array {
   return isObjectLike(value) && _tagTester('Uint32Array')(value);
 }
+(isUint32Array as Guard).expectation = 'be a Uint32Array object';

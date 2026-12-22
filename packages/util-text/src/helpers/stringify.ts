@@ -13,6 +13,11 @@ const LINE_BREAK = /\r\n|\n|\r/;
 
 /**
  * Returns a human-readable string representation of `token`.
+ *
+ * A string comes back as it is. Anything with an `overriddenName` of its own,
+ * or a non-empty `name` of its own as a function or a class has, is
+ * represented by it, and everything else by the first line of what `String`
+ * makes of it.
  * @since 3.0.0
  * @category Text Processing
  * @param token The value to stringify.
@@ -42,8 +47,10 @@ export function stringify(token: unknown): string {
     return String(record['overriddenName']);
   }
 
-  if (hasOwn(record, 'name') && typeof record['name'] === 'string') {
-    return record['name'];
+  // An anonymous function has an own `name` too, the empty string.
+  if (hasOwn(record, 'name')) {
+    const name = record['name'];
+    if (typeof name === 'string' && name !== '') return name;
   }
 
   // The named-property checks above have already failed, so defer to whatever

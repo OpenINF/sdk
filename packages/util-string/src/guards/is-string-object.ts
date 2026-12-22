@@ -19,9 +19,8 @@ import { _tagTester, isObjectLike, type Guard } from '@openinf/util-core';
  * isStringObject('Foo'); // ↪ false
  * ```
  */
-export function isStringObject(
-  value: unknown
-): value is object & { valueOf(): string } {
+// oxlint-disable-next-line typescript/no-wrapper-object-types -- the wrapper object is what this detects.
+export function isStringObject(value: unknown): value is object & String {
   return isObjectLike(value) && _tagTester('String')(value);
 }
 (isStringObject as Guard).expectation = 'be a String object';

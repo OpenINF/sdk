@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import { _tagTester, isObjectLike } from '@openinf/util-core';
+import { _tagTester, isObjectLike, type Guard } from '@openinf/util-core';
 
 /**
  * Detects whether `value` is classified as a
@@ -21,6 +21,8 @@ import { _tagTester, isObjectLike } from '@openinf/util-core';
  * isBooleanObject(Boolean(true)); // ↪ false
  * ```
  */
-export function isBooleanObject(value: unknown): boolean {
+// oxlint-disable-next-line typescript/no-wrapper-object-types -- the wrapper object is what this detects.
+export function isBooleanObject(value: unknown): value is object & Boolean {
   return isObjectLike(value) && _tagTester('Boolean')(value);
 }
+(isBooleanObject as Guard).expectation = 'be a Boolean object';

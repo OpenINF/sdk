@@ -19,7 +19,7 @@ export class InvalidArgValueError extends NodeTypeError {
   /**
    * Thrown in case an invalid or unsupported value was passed for a given
    * argument.
-   * @see https://nodejs.org/api/errors.html#ERR_INVALID_ARG_VALUE
+   * @see [`ERR_INVALID_ARG_VALUE`](https://nodejs.org/api/errors.html#ERR_INVALID_ARG_VALUE) in the Node.js documentation
    * @param argName The argument name.
    * @param value The actual invalid argument value.
    * @param reason The reason for invalidity.
@@ -43,8 +43,8 @@ export class InvalidArgValueError extends NodeTypeError {
       'ERR_INVALID_ARG_VALUE',
       `The argument ${curlyQuote(argName)} ${reason}${_getReceivedSubMsg(
         value
-      )}`
+      )}`,
+      'InvalidArgValueError'
     );
-    this.name = 'InvalidArgValueError';
   }
 }

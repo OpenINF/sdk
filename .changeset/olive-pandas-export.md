@@ -16,7 +16,7 @@ validators `validateArgCount`, `validateArray`, `validateBoolean`,
 `validateObject`, `validateString`, and `validateUint32`. Most of these were
 sitting commented out in `src/index.ts`.
 
-**`@openinf/assert`** (+2) — `copyError` and `generateStackTrace`.
+**`@openinf/assert`** (+1) — `copyError`.
 
 **`@openinf/util-types`** (+7) — `type` (returns a lowercase type name for any
 value, including primitives, where `getObjectType` returns `undefined` for

@@ -5,6 +5,16 @@ import { describe, it } from 'node:test';
 
 import { isEmptyString } from '../../src/guards/is-empty-string';
 
+function checkEmptyStringTypes(value: string): void {
+  if (isEmptyString(value)) {
+    const empty: '' = value;
+    void empty;
+  } else {
+    void value.length;
+  }
+}
+void checkEmptyStringTypes;
+
 describe(isEmptyString.name, () => {
   it('should detect an empty string', () => {
     assert.strictEqual(isEmptyString(''), true);

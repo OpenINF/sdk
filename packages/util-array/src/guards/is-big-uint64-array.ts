@@ -1,11 +1,11 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import { _tagTester, isObjectLike } from '@openinf/util-core';
+import { _tagTester, isObjectLike, type Guard } from '@openinf/util-core';
 
 /**
  * Detects whether `value` is classified as a
- * [`BigUint64Array`](https://mdn.io/Global_Objects/BigUInt64Array).
+ * [`BigUint64Array`](https://mdn.io/Global_Objects/BigUint64Array).
  * @since 3.0.0
  * @category Indexed Collections
  * @param value The value to identify.
@@ -19,6 +19,7 @@ import { _tagTester, isObjectLike } from '@openinf/util-core';
  * isBigUint64Array([]); // ↪ false
  * ```
  */
-export function isBigUint64Array(value: unknown): boolean {
+export function isBigUint64Array(value: unknown): value is BigUint64Array {
   return isObjectLike(value) && _tagTester('BigUint64Array')(value);
 }
+(isBigUint64Array as Guard).expectation = 'be a BigUint64Array object';

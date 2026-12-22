@@ -5,7 +5,7 @@
 
 import { isString } from '@openinf/util-core';
 import { InvalidArgsNumberError } from '@openinf/util-errors';
-import { isInteger, type Integer } from '@openinf/util-number';
+import { isInteger } from '@openinf/util-number';
 
 import { assertValue } from '../helpers/assert-value';
 
@@ -22,13 +22,9 @@ import { assertValue } from '../helpers/assert-value';
  * @example
  * ```ts
  * import { validateArgCount } from '@openinf/util';
- * import { isInteger } from '@openinf/util-number';
  *
  * function copy(...args: unknown[]): void {
- *   const [count, min, max] = [args.length, 2, 3];
- *   if (isInteger(count) && isInteger(min) && isInteger(max)) {
- *     validateArgCount('copy', min, max, count);
- *   }
+ *   validateArgCount('copy', 2, 3, args.length);
  * }
  *
  * copy('a.txt', 'b.txt'); // passes
@@ -42,9 +38,9 @@ import { assertValue } from '../helpers/assert-value';
  */
 export function validateArgCount(
   fnName: string,
-  minCount: Integer,
-  maxCount: Integer,
-  argCount: Integer
+  minCount: number,
+  maxCount: number,
+  argCount: number
 ): void {
   assertValue(isString, fnName, 'fnName');
   assertValue(isInteger, minCount, 'minCount');

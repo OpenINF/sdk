@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import { _tagTester, isObjectLike } from '@openinf/util-core';
+import { _tagTester, isObjectLike, type Guard } from '@openinf/util-core';
 
 /**
  * Detects whether `value` is classified as an
@@ -19,6 +19,7 @@ import { _tagTester, isObjectLike } from '@openinf/util-core';
  * isInt8Array([]); // ↪ false
  * ```
  */
-export function isInt8Array(value: unknown): boolean {
+export function isInt8Array(value: unknown): value is Int8Array {
   return isObjectLike(value) && _tagTester('Int8Array')(value);
 }
+(isInt8Array as Guard).expectation = 'be an Int8Array object';

@@ -16,9 +16,18 @@ import { NodeRangeError } from '../abstractions/node-range-error';
  * Thrown in case a given value is out of the accepted range.
  * @since 3.0.0
  * @category Fundamental Objects
- * @see https://nodejs.org/api/errors.html#ERR_OUT_OF_RANGE
+ * @see [`ERR_OUT_OF_RANGE`](https://nodejs.org/api/errors.html#ERR_OUT_OF_RANGE) in the Node.js documentation
  */
 export class OutOfRangeError extends NodeRangeError {
+  /**
+   * Creates an `OutOfRangeError`.
+   * @param str The name of the value, or the whole opening sentence when
+   * `replaceDefaultBoolean` is set.
+   * @param range The accepted range, as in `'>= 0 && <= 255'`.
+   * @param input The value received.
+   * @param replaceDefaultBoolean Whether `str` replaces the default opening,
+   * `The value of "name" is out of range.`, rather than naming the value.
+   */
   public constructor(
     str: string,
     range: string,
@@ -47,10 +56,6 @@ export class OutOfRangeError extends NodeRangeError {
     }
     msg += ` It must be ${range}. Received ${received}`;
 
-    super('ERR_OUT_OF_RANGE', msg);
-    // NodeRangeError's constructor sets `this.name` to the generic
-    // 'RangeError'; override it here to match every other exception in this
-    // package, which reports its own specific class name.
-    this.name = 'OutOfRangeError';
+    super('ERR_OUT_OF_RANGE', msg, 'OutOfRangeError');
   }
 }

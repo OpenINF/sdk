@@ -3,10 +3,20 @@
 
 // Adapted from TypeShield.
 
-import type { Guard } from '@openinf/util-core';
+import type { Guard, Tagged } from '@openinf/util-core';
+
+/**
+ * A string with at least one character.
+ * @since 3.0.0
+ * @category Text Processing
+ */
+export type NonEmptyString = Tagged<string, '__NonEmptyString__'>;
 
 /**
  * Detects whether `value` is a string of length greater than `0`.
+ *
+ * A failed check can still be a string, the empty one, so the guard refines to
+ * {@link NonEmptyString} rather than excluding all strings.
  * @since 3.0.0
  * @category Text Processing
  * @param value The value to identify.
@@ -20,7 +30,7 @@ import type { Guard } from '@openinf/util-core';
  * isNonEmptyString(''); // ↪ false
  * ```
  */
-export function isNonEmptyString(value: unknown): value is string {
+export function isNonEmptyString(value: unknown): value is NonEmptyString {
   return typeof value === 'string' && value.length > 0;
 }
 (isNonEmptyString as Guard).expectation = 'be a non-empty string';

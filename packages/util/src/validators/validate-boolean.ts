@@ -28,7 +28,10 @@ import { assertValue } from '../helpers/assert-value';
  * }
  * ```
  */
-export function validateBoolean(value: unknown, argName: string): void {
+export function validateBoolean(
+  value: unknown,
+  argName: string
+): asserts value is boolean {
   assertValue(isString, argName);
   if (!isBoolean(value))
     throw new InvalidArgTypeError(argName, 'boolean', value);

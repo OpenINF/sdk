@@ -1,8 +1,10 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-// Only use this for integers! Decimal numbers do not work with this function.
+// Groups the digits of an integer. Anything else is returned as it came: a
+// fraction, or the `1e+21` that `String` gives for a number of that size.
 export function _addNumericalSeparator(val: string): string {
+  if (!/^-?\d+$/.test(val)) return val;
   let res = '';
   let i = val.length;
   const start = val.startsWith('-') ? 1 : 0;

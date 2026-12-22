@@ -5,6 +5,20 @@ import { describe, it } from 'node:test';
 
 import { isMatch } from '../../src/guards/is-match';
 
+type Foo = `foo${string}`;
+
+function checkMatchTypes(value: string): void {
+  // A string that does not match is still possible, so `value` is still one.
+  if (!isMatch(/^foo/)(value)) void value.length;
+
+  if (isMatch<Foo>(/^foo/)(value)) {
+    const foo: Foo = value;
+    if (!isMatch(/bar$/)(value)) void value.length;
+    void foo;
+  }
+}
+void checkMatchTypes;
+
 describe(isMatch.name, () => {
   it('should match strings that satisfy the pattern', () => {
     const guard = isMatch(/^foo/);

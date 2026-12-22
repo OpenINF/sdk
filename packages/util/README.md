@@ -54,7 +54,7 @@ you the same function:
   holds the number guards: `isInteger`, `isInt32`, `isUint32`, `isLength`,
   `isNaN` and the sign checks.
 - [`@openinf/util-date`](https://www.npmjs.com/package/@openinf/util-date) holds
-  the date guards, `isDate` and `isValidDate`.
+  the date guards: `isDate`, `isValidDate`, and one for each `Temporal` type.
 - [`@openinf/util-string`](https://www.npmjs.com/package/@openinf/util-string)
   holds the string and regular expression guards, such as `isRegExp` and
   `isEmptyString`.

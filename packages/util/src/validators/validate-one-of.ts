@@ -40,14 +40,14 @@ function describe(value: unknown): string {
  * }
  * ```
  */
-export function validateOneOf(
+export function validateOneOf<const T>(
   value: unknown,
   argName: string,
-  oneOf: readonly unknown[]
-): void {
+  oneOf: readonly T[]
+): asserts value is T {
   assertValue(isString, argName);
 
-  if (!oneOf.includes(value)) {
+  if (!oneOf.includes(value as T)) {
     throw new InvalidArgValueError(
       argName,
       value,

@@ -45,11 +45,11 @@ export interface ConformanceDescriptor {
  * }
  * ```
  */
-export function validateObject(
+export function validateObject<const D extends ConformanceDescriptor>(
   value: unknown,
   argName: string,
-  { nullable, allowArray, allowFunction }: ConformanceDescriptor
-): void {
+  { nullable, allowArray, allowFunction }: D
+): asserts value is object | (D['nullable'] extends false ? never : null) {
   assertValue(isString, argName);
 
   if (

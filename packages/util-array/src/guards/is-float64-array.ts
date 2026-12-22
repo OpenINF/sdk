@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import { _tagTester, isObjectLike } from '@openinf/util-core';
+import { _tagTester, isObjectLike, type Guard } from '@openinf/util-core';
 
 /**
  * Detects whether `value` is classified as a
@@ -19,6 +19,7 @@ import { _tagTester, isObjectLike } from '@openinf/util-core';
  * isFloat64Array([]); // ↪ false
  * ```
  */
-export function isFloat64Array(value: unknown): boolean {
+export function isFloat64Array(value: unknown): value is Float64Array {
   return isObjectLike(value) && _tagTester('Float64Array')(value);
 }
+(isFloat64Array as Guard).expectation = 'be a Float64Array object';

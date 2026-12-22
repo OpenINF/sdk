@@ -15,7 +15,7 @@ import { NodeTypeError } from '../abstractions/node-type-error';
  * type, which is {@link InvalidReturnTypeError} here.
  * @since 1.0.0
  * @category Fundamental Objects
- * @see https://nodejs.org/api/errors.html#ERR_INVALID_RETURN_VALUE
+ * @see [`ERR_INVALID_RETURN_VALUE`](https://nodejs.org/api/errors.html#ERR_INVALID_RETURN_VALUE) in the Node.js documentation
  */
 export class InvalidReturnValueError extends NodeTypeError {
   /**
@@ -33,8 +33,8 @@ export class InvalidReturnValueError extends NodeTypeError {
     super(
       'ERR_INVALID_RETURN_VALUE',
       `The value returned by the ${curlyQuote(funcName)} ` +
-        `function ${reason}${_getReceivedSubMsg(value)}`
+        `function ${reason}${_getReceivedSubMsg(value)}`,
+      'InvalidReturnValueError'
     );
-    this.name = 'InvalidReturnValueError';
   }
 }

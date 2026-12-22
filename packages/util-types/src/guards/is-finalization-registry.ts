@@ -3,7 +3,7 @@
 
 // Missing from Node.js
 
-import { _tagTester, isObjectLike } from '@openinf/util-core';
+import { _tagTester, isObjectLike, type Guard } from '@openinf/util-core';
 
 /**
  * Detects whether `value` is
@@ -26,6 +26,10 @@ import { _tagTester, isObjectLike } from '@openinf/util-core';
  * isFinalizationRegistry({}); // ↪ false
  * ```
  */
-export function isFinalizationRegistry(value: unknown): boolean {
+export function isFinalizationRegistry(
+  value: unknown
+): value is FinalizationRegistry<unknown> {
   return isObjectLike(value) && _tagTester('FinalizationRegistry')(value);
 }
+(isFinalizationRegistry as Guard).expectation =
+  'be a FinalizationRegistry object';

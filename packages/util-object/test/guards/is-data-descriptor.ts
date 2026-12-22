@@ -5,6 +5,12 @@ import { describe, it } from 'node:test';
 
 import { isDataDescriptor } from '../../src/guards/is-data-descriptor';
 
+function checkDataDescriptorTypes(value: PropertyDescriptor): void {
+  // The other kind is still possible, so `value` is still a descriptor.
+  if (!isDataDescriptor(value)) void value.enumerable;
+}
+void checkDataDescriptorTypes;
+
 describe(isDataDescriptor.name, () => {
   it('should detect value and writable descriptors', () => {
     assert.strictEqual(isDataDescriptor({ value: undefined }), true);

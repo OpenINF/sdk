@@ -20,7 +20,7 @@ import type { Guard } from '@openinf/util-core';
  * isEmptyString('foo'); // ↪ false
  * ```
  */
-export function isEmptyString(value: unknown): value is string {
+export function isEmptyString(value: unknown): value is '' {
   return typeof value === 'string' && value.length === 0;
 }
 (isEmptyString as Guard).expectation = 'be an empty string';

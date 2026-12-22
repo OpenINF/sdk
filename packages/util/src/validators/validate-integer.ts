@@ -5,7 +5,7 @@
 
 import { isNumber, isString } from '@openinf/util-core';
 import { InvalidArgTypeError, OutOfRangeError } from '@openinf/util-errors';
-import { isInteger } from '@openinf/util-number';
+import { isInteger, type Integer } from '@openinf/util-number';
 
 import { assertValue } from '../helpers/assert-value';
 
@@ -38,7 +38,7 @@ export function validateInteger(
   argName: string,
   min: number = Number.MIN_SAFE_INTEGER,
   max: number = Number.MAX_SAFE_INTEGER
-): void {
+): asserts value is Integer {
   assertValue(isString, argName);
   assertValue(isInteger, min);
   assertValue(isInteger, max);

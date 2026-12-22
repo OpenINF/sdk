@@ -3,6 +3,9 @@
 
 /**
  * Detects whether `key` is a direct or inherited property of `obj`.
+ *
+ * Narrows `obj` on success, so the property can be read afterward without a
+ * cast.
  * @since 3.0.0
  * @category Fundamental Objects
  * @param obj The object to query.
@@ -23,10 +26,10 @@
  * has(other, 'b') // ↪ false
  * ```
  */
-export function has<P extends PropertyKey>(
-  obj: Record<P, unknown>,
+export function has<T extends object, P extends PropertyKey>(
+  obj: T,
   key: P
-): obj is { [K in P]: unknown } {
+): obj is T & Record<P, unknown> {
   // The `in` operator throws a `TypeError` for non-object values.
   return key in obj;
 }

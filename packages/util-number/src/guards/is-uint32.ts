@@ -12,6 +12,9 @@ export type Uint32 = Tagged<number, '__Uint32__'>;
 
 /**
  * Detects whether `value` is classified as a `Uint32`.
+ *
+ * `-0` passes, since it is equal to `0`. Use `isNegativeZero` to tell them
+ * apart.
  * @since 3.0.0
  * @category Type Conversion
  * @param value The value to be identified.

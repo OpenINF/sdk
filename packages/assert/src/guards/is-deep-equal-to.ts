@@ -82,6 +82,9 @@ function deepEqual(
  * and arrays/plain objects are compared recursively, own-property by
  * own-property. Inherited and non-enumerable members are not compared, so a
  * match does not establish the expected value's complete type.
+ *
+ * Other objects, such as a `Date`, a `Map`, a `Set` or a class instance, equal
+ * only themselves. Two that hold the same contents are not equal here.
  * @since 3.0.0
  * @category Testing and Comparison Operations
  * @param expected The value to compare against.

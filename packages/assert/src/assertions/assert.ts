@@ -7,6 +7,9 @@ import { AssertionError } from '../errors/assertion-error';
 
 /**
  * Asserts that an expression evaluates to `true` or throws an error if not.
+ *
+ * Only `true` itself passes. A truthy value such as `'text'` or `1` throws, so
+ * write the comparison out: `assert(name !== '')`, not `assert(name)`.
  * @since 3.0.0
  * @category Testing and Comparison Operations
  * @param expression An expression to assert is true.

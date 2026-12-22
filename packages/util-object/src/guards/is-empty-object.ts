@@ -18,9 +18,7 @@
  * isEmptyObject({ a: 1 }); // ↪ false
  * ```
  */
-export function isEmptyObject<P extends PropertyKey>(
-  obj: Record<P, unknown>
-): boolean {
+export function isEmptyObject(obj: object): boolean {
   for (const _name in obj) {
     return false;
   }

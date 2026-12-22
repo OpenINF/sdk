@@ -15,15 +15,15 @@
  * ```ts
  * import { getPropertyDescriptor } from '@openinf/util-object';
  *
- * const point: Record<string, number> = { x: 1 };
+ * const point = { x: 1 };
  *
  * getPropertyDescriptor(point, 'x')?.writable; // ↪ true
  * getPropertyDescriptor(point, 'toString'); // ↪ undefined
  * ```
  */
-export function getPropertyDescriptor<P extends PropertyKey>(
-  obj: Record<P, unknown>,
-  key: P
+export function getPropertyDescriptor(
+  obj: object,
+  key: PropertyKey
 ): PropertyDescriptor | undefined {
   return Object.getOwnPropertyDescriptor(obj, key);
 }

@@ -22,6 +22,33 @@ describe(stringify.name, () => {
     assert.strictEqual(stringify(Foo), 'Foo');
   });
 
+  it('should describe a token whose name is empty by its text', () => {
+    assert.strictEqual(
+      stringify(() => 1),
+      '() => 1'
+    );
+    assert.strictEqual(stringify({ name: '' }), '[object Object]');
+  });
+
+  it('should ignore a name the token only inherits', () => {
+    assert.strictEqual(
+      stringify(Object.create({ name: 'Foo' })),
+      '[object Object]'
+    );
+  });
+
+  it('should read a name once, so that a getter cannot change it', () => {
+    let reads = 0;
+    const token = {
+      get name(): unknown {
+        reads += 1;
+        return reads === 1 ? 'Foo' : undefined;
+      },
+    };
+    assert.strictEqual(stringify(token), 'Foo');
+    assert.strictEqual(reads, 1);
+  });
+
   it('should prefer overriddenName over name', () => {
     function Foo(): void {
       // empty

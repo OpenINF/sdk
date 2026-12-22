@@ -12,6 +12,9 @@ export type Int32 = Tagged<number, '__Int32__'>;
 
 /**
  * Detects whether `value` is classified as an `Int32`.
+ *
+ * `-0` passes, since it is equal to `0`. Use `isNegativeZero` to tell them
+ * apart.
  * @since 3.0.0
  * @category Type Conversion
  * @param value The value to be identified.

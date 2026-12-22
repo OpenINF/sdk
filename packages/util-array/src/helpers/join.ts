@@ -4,6 +4,10 @@
 /**
  * Joins the elements of an array-like into a string, separated by
  * `separator`.
+ *
+ * Each element is converted with `String`, so unlike `Array.prototype.join`,
+ * which renders them as empty, `null` and `undefined` read as `'null'` and
+ * `'undefined'`.
  * @since 3.0.0
  * @category Indexed Collections
  * @param output The elements to join.

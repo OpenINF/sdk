@@ -525,7 +525,7 @@ export class GhFileImporter {
    * Retrieves the raw contents API response for a repo location: a file,
    * symlink, submodule, or (when `path` names a directory) an array of
    * directory entries.
-   * @see https://docs.github.com/en/rest/reference/repos#get-repository-content
+   * @see [Get repository content](https://docs.github.com/en/rest/repos/contents#get-repository-content) in the GitHub REST API documentation
    * @param location The repo location to fetch.
    * @returns The file, symlink, submodule, or directory-listing data GitHub
    *  returns for `location`.

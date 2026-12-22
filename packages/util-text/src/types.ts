@@ -10,8 +10,8 @@
  * `curlyQuote` wraps a string in.
  * @since 1.0.0
  * @category Text Processing
- * @see https://console.spec.whatwg.org/#assert
- * @see https://developer.mozilla.org/en-US/docs/Tools/Web_Console/Console_messages
+ * @see [`console.assert`](https://console.spec.whatwg.org/#assert) in the Console Standard
+ * @see [`console`](https://developer.mozilla.org/en-US/docs/Web/API/console) on MDN
  * @example
  * ```ts
  * import { UnicodeEscapes } from '@openinf/util-text';

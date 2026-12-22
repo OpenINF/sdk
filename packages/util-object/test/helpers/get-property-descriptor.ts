@@ -16,6 +16,6 @@ describe(getPropertyDescriptor.name, () => {
   });
 
   it('should return undefined for a missing property', () => {
-    assert.strictEqual(getPropertyDescriptor<string>({}, 'a'), undefined);
+    assert.strictEqual(getPropertyDescriptor({}, 'a'), undefined);
   });
 });

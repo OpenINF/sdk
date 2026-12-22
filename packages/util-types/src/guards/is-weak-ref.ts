@@ -3,7 +3,7 @@
 
 // Missing from Node.js
 
-import { _tagTester, isObjectLike } from '@openinf/util-core';
+import { _tagTester, isObjectLike, type Guard } from '@openinf/util-core';
 
 /**
  * Detects whether `value` is
@@ -26,6 +26,7 @@ import { _tagTester, isObjectLike } from '@openinf/util-core';
  * isWeakRef({}); // ↪ false
  * ```
  */
-export function isWeakRef(value: unknown): boolean {
+export function isWeakRef(value: unknown): value is WeakRef<WeakKey> {
   return isObjectLike(value) && _tagTester('WeakRef')(value);
 }
+(isWeakRef as Guard).expectation = 'be a WeakRef object';

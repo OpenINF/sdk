@@ -38,7 +38,7 @@ export function validateArray(
   value: unknown,
   argName: string,
   minLength: number
-): void {
+): asserts value is unknown[] {
   assertValue(isString, argName);
   assertValue(isLength, minLength);
   if (!isArray(value)) throw new InvalidArgTypeError(argName, 'Array', value);

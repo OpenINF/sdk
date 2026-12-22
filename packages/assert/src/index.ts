@@ -27,7 +27,6 @@ export * from './guards/is-match';
 // helpers
 export * from './helpers/check-defined';
 export * from './helpers/copy-error';
-export * from './helpers/generate-stack-trace';
 
 // exceptions
 export * from './errors/assertion-error';

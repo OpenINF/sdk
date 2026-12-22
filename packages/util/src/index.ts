@@ -57,6 +57,7 @@ export {
   typedArrayTypeNames,
 } from '@openinf/util-object';
 export type {
+  ObjectOfType,
   ObjectTypeName,
   PrimitiveTypeName,
   TypeName,

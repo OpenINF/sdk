@@ -301,7 +301,7 @@ export function deepMerge(
         ) {
           enqueue({
             t: oldValue,
-            s: newValue as Record<string, unknown>,
+            s: newValue,
             d: d + 1,
             p: path,
           });

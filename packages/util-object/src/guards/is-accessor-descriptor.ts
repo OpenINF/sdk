@@ -3,7 +3,7 @@
 
 import type { Guard } from '@openinf/util-core';
 
-import type { PropertyDescriptor } from '../types';
+import type { AccessorDescriptor } from '../types';
 
 /**
  * Detects a valid accessor property descriptor.
@@ -21,7 +21,7 @@ import type { PropertyDescriptor } from '../types';
  */
 export function isAccessorDescriptor(
   value: unknown
-): value is PropertyDescriptor {
+): value is AccessorDescriptor {
   if (
     (typeof value !== 'object' || value === null) &&
     typeof value !== 'function'
