@@ -6,10 +6,17 @@ import { _tagTester, isObjectLike } from '@openinf/util-core';
 /**
  * Detects whether `value` is classified as a
  * [`Map`](https://mdn.io/Global_Objects/Map).
- * @since 3.0.0
+ * @since 2.0.0
  * @category Keyed Collections
  * @param value The value to identify.
  * @returns `true` if `value` is a `Map`; else, `false`.
+ * @example
+ * ```ts
+ * import { isMap } from '@openinf/util-types';
+ *
+ * isMap(new Map()); // ↪ true
+ * isMap(new WeakMap()); // ↪ false
+ * ```
  */
 export function isMap(value: unknown): boolean {
   return isObjectLike(value) && _tagTester('Map')(value);

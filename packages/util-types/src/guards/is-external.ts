@@ -12,6 +12,12 @@
  * @category Hosts and Implementations
  * @param _value The value to identify.
  * @returns `false`, always.
+ * @example
+ * ```ts
+ * import { isExternal } from '@openinf/util-types';
+ *
+ * isExternal({}); // ↪ false, as for every value
+ * ```
  */
 export function isExternal(_value: unknown): boolean {
   return false;

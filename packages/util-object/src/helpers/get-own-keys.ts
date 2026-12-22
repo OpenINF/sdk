@@ -8,9 +8,18 @@ import type { MapLike } from '../types';
 
 /**
  * Gets the owned, enumerable property keys of a map-like.
+ * @since 3.0.0
  * @category Fundamental Objects
  * @param map A map-like object to query.
  * @returns A list of keys.
+ * @example
+ * ```ts
+ * import { getOwnKeys } from '@openinf/util-object';
+ *
+ * const child = Object.assign(Object.create({ inherited: 1 }), { own: 2 });
+ *
+ * getOwnKeys(child); // ↪ ['own']
+ * ```
  */
 export function getOwnKeys<T>(map: MapLike<T>): string[] {
   const keys: string[] = [];

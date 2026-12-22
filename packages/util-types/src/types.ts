@@ -21,6 +21,7 @@ export type {
 
 /**
  * An object indexed by string keys, with values of any type.
+ * @since 3.0.0
  * @category Fundamental Objects
  */
 export interface Mapish {
@@ -31,18 +32,21 @@ export interface Mapish {
 
 /**
  * `T`, or `null`.
+ * @since 3.0.0
  * @category Data Types and Values
  */
 export type MaybeNull<T> = T | null;
 
 /**
  * `T`, or `undefined`.
+ * @since 3.0.0
  * @category Data Types and Values
  */
 export type MaybeDefined<T> = T | undefined;
 
 /**
  * `T`, `null`, or `undefined`.
+ * @since 3.0.0
  * @category Data Types and Values
  */
 export type MaybeNullish<T> = T | null | undefined;

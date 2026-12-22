@@ -6,10 +6,22 @@ import type { Named } from '../guards/is-named';
 
 /**
  * Asserts that `value` has a `name` property of type `string`.
+ * @since 3.0.0
  * @category Fundamental Objects
  * @param value The value to check.
  * @param message An optional message to use in the thrown error.
  * @throws { TypeError } if `value` is not named.
+ * @example
+ * ```ts
+ * import { assertIsNamed } from '@openinf/util-object';
+ *
+ * function label(value: unknown): string {
+ *   assertIsNamed(value, 'Expected a named value');
+ *   return value.name; // narrowed: `value` has a string `name`
+ * }
+ *
+ * label({ name: 'Parser' }); // ↪ 'Parser'
+ * ```
  */
 export function assertIsNamed(
   value: unknown,

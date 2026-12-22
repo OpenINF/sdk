@@ -3,11 +3,19 @@
 
 /**
  * Performs a shallow equality comparison of the contents of two map-likes.
+ * @since 1.0.0
  * @category Fundamental Objects
  * @param obj1 A map-like whose properties should be compared.
  * @param obj2 A map-like whose properties should be compared.
  * @returns `true` if the two map-likes have the same enumerable keys, own or
  * inherited, holding strictly equal values; else, `false`.
+ * @example
+ * ```ts
+ * import { objectsEqualShallow } from '@openinf/util-object';
+ *
+ * objectsEqualShallow({ a: 1 }, { a: 1 }); // ↪ true
+ * objectsEqualShallow({ a: [] }, { a: [] }); // ↪ false, two different arrays
+ * ```
  */
 export function objectsEqualShallow<T>(
   obj1: Record<string, T> | null | undefined,

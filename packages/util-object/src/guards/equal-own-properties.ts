@@ -6,11 +6,20 @@ import { hasOwn } from './has-own';
 
 /**
  * Performs a shallow equality comparison of the contents of two map-likes.
+ * @since 3.0.0
  * @category Fundamental Objects
  * @param left A map-like whose properties should be compared.
  * @param right A map-like whose properties should be compared.
  * @param equalityComparer A comparer function. Defaults to strict equality.
  * @returns `true` if the two map-likes are shallowly equal; else, `false`.
+ * @example
+ * ```ts
+ * import { equalOwnProperties } from '@openinf/util-object';
+ *
+ * equalOwnProperties({ a: 1, b: 2 }, { b: 2, a: 1 }); // ↪ true
+ * equalOwnProperties({ a: 1 }, { a: 1, b: 2 }); // ↪ false
+ * equalOwnProperties({ a: 'x' }, { a: 'X' }, (l, r) => l.toLowerCase() === r.toLowerCase()); // ↪ true
+ * ```
  */
 export function equalOwnProperties<T>(
   left: Record<string, T> | undefined,

@@ -14,6 +14,16 @@ import { deepAssign } from './deep-assign';
  * @param prototype The object to inherit from.
  * @param [properties] The properties to assign to the object.
  * @returns Returns the new object.
+ * @example
+ * ```ts
+ * import { create } from '@openinf/util-object';
+ *
+ * const base = { greet: () => 'hi' };
+ * const made = create(base, { name: 'Ada' });
+ *
+ * Object.getPrototypeOf(made) === base; // ↪ true
+ * made['name']; // ↪ 'Ada'
+ * ```
  */
 export function create(
   prototype: null | undefined | Record<string, unknown>,

@@ -14,9 +14,19 @@ import { _isFunctionLike } from '../_internal/_is-function-like';
 /**
  * Gets a function's name: its `displayName`, else its `name`, else the name
  * in its source text, else an empty string.
+ * @since 3.0.0
  * @category Fundamental Objects
  * @param fn The function to name.
  * @returns The function's name, or `''` when none can be found.
+ * @example
+ * ```ts
+ * import { getFunctionName } from '@openinf/util-object';
+ *
+ * function parse() {}
+ *
+ * getFunctionName(parse); // ↪ 'parse'
+ * getFunctionName(Object.assign(() => {}, { displayName: 'Render' })); // ↪ 'Render'
+ * ```
  */
 export function getFunctionName(fn: AnyFunction): string {
   if (!_isFunctionLike(fn)) {

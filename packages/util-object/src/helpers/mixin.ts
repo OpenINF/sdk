@@ -10,8 +10,18 @@ import { _mixin } from '../_internal/_mixin';
  * more source objects to the target object. Only string keys are copied, and
  * `__proto__`, `constructor` and `prototype` are skipped, since writing them
  * could reach a prototype.
+ * @since 3.0.0
  * @category Fundamental Objects
  * @returns The modified target object
+ * @example
+ * ```ts
+ * import { mixin } from '@openinf/util-object';
+ *
+ * const withId = Object.create({ id: 7 }) as Record<string, unknown>;
+ * const target = mixin({ name: 'job' }, withId);
+ *
+ * target['id']; // ↪ 7
+ * ```
  */
 export function mixin<
   T extends Record<string, unknown>,

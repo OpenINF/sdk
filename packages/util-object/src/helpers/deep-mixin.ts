@@ -5,6 +5,26 @@
 
 import { _mixin } from '../_internal/_mixin';
 
+/**
+ * Copies the values of all enumerable (own or inherited) properties of one or
+ * more source objects to the target object, recursively copying all nested
+ * plain objects and arrays as well. Any other object (a function, a `Date`, a
+ * `Map`, a class instance) is assigned by reference. Only string keys are
+ * copied, and `__proto__`, `constructor` and `prototype` are skipped, since
+ * writing them could reach a prototype.
+ * @since 3.0.0
+ * @category Fundamental Objects
+ * @returns The modified target object
+ * @example
+ * ```ts
+ * import { deepMixin } from '@openinf/util-object';
+ *
+ * const inherited = Object.create({ limits: { max: 5 } }) as Record<string, unknown>;
+ * const target = deepMixin({}, inherited);
+ *
+ * (target['limits'] as { max: number }).max; // ↪ 5
+ * ```
+ */
 export function deepMixin<
   T extends Record<string, unknown>,
   U extends Record<string, unknown>,
@@ -59,18 +79,6 @@ export function deepMixin<
   T extends Record<string, unknown>,
   U extends Record<string, unknown>,
 >(target: T, source: U): T & U;
-/**
- * Copies the values of all enumerable (own or inherited) properties of one or
- * more source objects to the target object, recursively copying all nested
- * plain objects and arrays as well. Any other object (a function, a `Date`, a
- * `Map`, a class instance) is assigned by reference. Only string keys are
- * copied, and `__proto__`, `constructor` and `prototype` are skipped, since
- * writing them could reach a prototype.
- * @category Fundamental Objects
- * @param target The target object to receive values from source objects
- * @param sources Any number of objects whose enumerable properties will be copied to the target object
- * @returns The modified target object
- */
 export function deepMixin(
   target: Record<string, unknown>,
   ...sources: Record<string, unknown>[]

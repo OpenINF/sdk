@@ -10,7 +10,7 @@
  * as `Record<P, unknown>` would require the caller to already have a value
  * known to carry the very property being tested for, which is the question
  * this answers.
- * @since 3.0.0
+ * @since 1.0.0
  * @category Fundamental Objects
  * @param obj The object to query.
  * @param key A property name.

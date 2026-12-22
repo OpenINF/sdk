@@ -9,10 +9,17 @@ import { _tagTester, isObjectLike } from '@openinf/util-core';
  * This is a tag-and-shape heuristic, not an internal-brand guarantee. It
  * avoids calling ordinary getters, but a carefully constructed object or
  * proxy can produce false positives. Do not use it as a security boundary.
- * @since 3.0.0
+ * @since 2.0.0
  * @category Keyed Collections
  * @param value The value to identify.
  * @returns `true` if `value` is a `Set Iterator`; else, `false`.
+ * @example
+ * ```ts
+ * import { isSetIterator } from '@openinf/util-types';
+ *
+ * isSetIterator(new Set().values()); // ↪ true
+ * isSetIterator([].values()); // ↪ false
+ * ```
  */
 export function isSetIterator(value: unknown): boolean {
   return isObjectLike(value) && _tagTester('Set Iterator')(value);

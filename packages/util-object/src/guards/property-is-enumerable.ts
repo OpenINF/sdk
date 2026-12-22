@@ -14,6 +14,15 @@
  * @param obj The object to query.
  * @param key A property name.
  * @returns `true` if `key` is an enumerable property of `obj`; else, `false`.
+ * @example
+ * ```ts
+ * import { propertyIsEnumerable } from '@openinf/util-object';
+ *
+ * const child: Record<string, number> = Object.create({ inherited: 1 });
+ *
+ * propertyIsEnumerable(child, 'inherited'); // ↪ true
+ * propertyIsEnumerable([] as unknown as Record<string, unknown>, 'length'); // ↪ false
+ * ```
  */
 export function propertyIsEnumerable<P extends PropertyKey>(
   obj: Record<P, unknown>,

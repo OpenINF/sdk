@@ -5,6 +5,7 @@ import type { Guard } from '@openinf/util-core';
 
 /**
  * An object that is named.
+ * @since 3.0.0
  * @category Fundamental Objects
  */
 export interface Named {

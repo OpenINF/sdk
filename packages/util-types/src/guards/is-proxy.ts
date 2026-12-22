@@ -15,6 +15,16 @@ const { isArray } = Array;
  * @category Reflection
  * @param value The value to identify.
  * @returns `true` if a revoked proxy is detected; otherwise, `false`.
+ * @example
+ * ```ts
+ * import { isProxy } from '@openinf/util-types';
+ *
+ * const { proxy, revoke } = Proxy.revocable([], {});
+ * revoke();
+ *
+ * isProxy(proxy); // ↪ true
+ * isProxy([]); // ↪ false
+ * ```
  */
 export function isProxy(value: unknown): boolean {
   try {

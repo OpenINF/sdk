@@ -149,6 +149,7 @@ function sourcePathIncludes(
  * that key to merge it into, such as a key it lacks. The keys `__proto__`,
  * `constructor` and `prototype` are skipped, since writing them could reach a
  * prototype, and symbol keys are not copied.
+ * @since 1.0.0
  * @category Fundamental Objects
  * @param target The object to merge properties into.
  * @param source The object to merge properties from.
@@ -159,6 +160,16 @@ function sourcePathIncludes(
  * has, reaches a source object it is already inside. This is not a general
  * cycle check: a cycle the merge does not descend into is assigned as it
  * stands, and one the target and source already share is left alone.
+ * @example
+ * ```ts
+ * import { deepMerge } from '@openinf/util-object';
+ *
+ * const target = { db: { host: 'localhost', port: 5432 } };
+ * deepMerge(target, { db: { port: 6543 } });
+ *
+ * target.db.host; // ↪ 'localhost'
+ * target.db.port; // ↪ 6543
+ * ```
  */
 export function deepMerge(
   target: Record<string, unknown>,

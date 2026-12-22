@@ -8,9 +8,17 @@ import { getOwnKeys } from './get-own-keys';
 
 /**
  * Gets the key/value pairs of the own enumerable properties of an object.
+ * @since 3.0.0
  * @category Fundamental Objects
  * @param obj The object to read.
  * @returns An array of `[key, value]` pairs, one per own enumerable property.
+ * @example
+ * ```ts
+ * import { getEntries } from '@openinf/util-object';
+ *
+ * getEntries({ a: 1, b: 2 }).length; // ↪ 2
+ * getEntries({ a: 1 })[0]; // ↪ ['a', 1]
+ * ```
  */
 export function getEntries<T>(obj: MapLike<T>): [string, T][] {
   const keys = getOwnKeys(obj);

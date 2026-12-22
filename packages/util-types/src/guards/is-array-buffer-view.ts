@@ -19,7 +19,7 @@
  * - [`Float16Array`](https://mdn.io/Global_Objects/Float16Array)
  * - [`Float32Array`](https://mdn.io/Global_Objects/Float32Array)
  * - [`Float64Array`](https://mdn.io/Global_Objects/Float64Array)
- * @since 3.0.0
+ * @since 2.0.0
  * @category Structured Data
  * @param value The value to identify.
  * @returns `true` if `value` is an `ArrayBufferView`; else, `false`.
