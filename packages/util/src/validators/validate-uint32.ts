@@ -11,6 +11,7 @@ import { assertValue } from '../helpers/assert-value';
 
 /**
  * Asserts that `value` is an unsigned 32-bit integer.
+ * @since 3.0.0
  * @category Type Conversion
  * @param value The argument to check.
  * @param argName The argument's name, used in the error message.
@@ -18,6 +19,18 @@ import { assertValue } from '../helpers/assert-value';
  * @throws {InvalidArgTypeError} if `value` is not a number.
  * @throws {OutOfRangeError} if it is not an integer, is outside the uint32
  * range, or is zero when `positive` is set.
+ * @example
+ * ```ts
+ * import { validateUint32 } from '@openinf/util';
+ *
+ * validateUint32(1, 'fd', true); // passes
+ *
+ * try {
+ *   validateUint32(0, 'fd', true);
+ * } catch (error) {
+ *   (error as { code?: string }).code; // ↪ 'ERR_OUT_OF_RANGE'
+ * }
+ * ```
  */
 export function validateUint32(
   value: unknown,

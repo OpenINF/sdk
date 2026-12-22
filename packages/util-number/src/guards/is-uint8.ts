@@ -7,6 +7,7 @@ import { isInteger } from './is-integer';
 
 /**
  * A number in the range of an 8-bit unsigned integer, which is what ToUint8 produces.
+ * @since 3.0.0
  * @category Type Conversion
  */
 export type Uint8 = Tagged<number, '__Uint8__'>;

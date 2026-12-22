@@ -5,10 +5,20 @@
 
 /**
  * Appends the elements of `second` to `first`, in place.
+ * @since 3.0.0
  * @category Indexed Collections
  * @param first The array to append to.
  * @param second The array whose elements are appended.
  * @returns `first`.
+ * @example
+ * ```ts
+ * import { merge } from '@openinf/util-array';
+ *
+ * const first = [1, 2];
+ * merge(first, [3, 4]);
+ *
+ * first; // ↪ [1, 2, 3, 4]
+ * ```
  */
 export function merge(first: unknown[], second: unknown[]): unknown[] {
   const len = +second.length;

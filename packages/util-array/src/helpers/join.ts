@@ -4,10 +4,18 @@
 /**
  * Joins the elements of an array-like into a string, separated by
  * `separator`.
+ * @since 3.0.0
  * @category Indexed Collections
  * @param output The elements to join.
  * @param separator The separator to insert between elements.
  * @returns The joined string.
+ * @example
+ * ```ts
+ * import { join } from '@openinf/util-array';
+ *
+ * join(['a', 'b', 'c'], ', '); // ↪ 'a, b, c'
+ * join({ length: 2, 0: 'x', 1: 'y' }, '-'); // ↪ 'x-y'
+ * ```
  */
 export function join(output: ArrayLike<unknown>, separator: string): string {
   // Normalized as ToLength does for Array.prototype.join, so a fractional,

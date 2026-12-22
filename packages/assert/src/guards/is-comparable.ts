@@ -7,6 +7,8 @@ import type { Comparable, Guard } from '@openinf/util-core';
 /**
  * Detects whether `value` implements the {@link @openinf/util!Comparable | Comparable} interface, i.e.
  * has a `compareTo` method.
+ * @since 3.0.0
+ * @category Testing and Comparison Operations
  * @param value The value to identify.
  * @returns `true` if `value` is Comparable; else, `false`.
  * @example

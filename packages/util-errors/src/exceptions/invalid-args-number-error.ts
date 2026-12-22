@@ -10,6 +10,8 @@ import { NodeTypeError } from '../abstractions/node-type-error';
 
 /**
  * Thrown in case the number of arguments passed to a function is invalid.
+ * @since 1.0.0
+ * @category Fundamental Objects
  */
 export class InvalidArgsNumberError extends NodeTypeError {
   /**

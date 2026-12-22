@@ -12,6 +12,23 @@ function expectationOf(guard: Guard): string {
     : (guard.expectation ?? 'be valid');
 }
 
+/**
+ * Combines guards into a guard that tests if a value satisfies at least one
+ * of them.
+ * @since 3.0.0
+ * @category Testing and Comparison Operations
+ * @returns A guard that tests if a value satisfies any of `guards`.
+ * @example
+ * ```ts
+ * import { or, isNull, isUndefined } from '@openinf/util-core';
+ *
+ * const isNullish = or(isNull, isUndefined);
+ *
+ * isNullish(null); // ↪ true
+ *
+ * isNullish(0); // ↪ false
+ * ```
+ */
 export function or<T1, T2>(
   guard1: Guard<T1>,
   guard2: Guard<T2>
@@ -27,24 +44,6 @@ export function or<T1, T2, T3, T4>(
   guard3: Guard<T3>,
   guard4: Guard<T4>
 ): Guard<T1 | T2 | T3 | T4>;
-/**
- * Combines guards into a guard that tests if a value satisfies at least one
- * of them.
- * @since 3.0.0
- * @category Testing and Comparison Operations
- * @param guards The guards to combine.
- * @returns A guard that tests if a value satisfies any of `guards`.
- * @example
- * ```ts
- * import { or, isNull, isUndefined } from '@openinf/util-core';
- *
- * const isNullish = or(isNull, isUndefined);
- *
- * isNullish(null); // ↪ true
- *
- * isNullish(0); // ↪ false
- * ```
- */
 export function or(...guards: Guard[]): Guard {
   const guard: Guard = (value: unknown): value is unknown =>
     guards.some((g) => g(value));

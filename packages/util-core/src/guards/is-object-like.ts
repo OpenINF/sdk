@@ -5,6 +5,7 @@ import type { Guard, Tagged } from '../types';
 
 /**
  * A value that is object-like.
+ * @since 3.0.0
  * @category Data Types and Values
  */
 export type ObjectLike = Tagged<Record<string, unknown>, '__ObjectLike__'>;

@@ -5,6 +5,7 @@ import type { Guard, Tagged } from '@openinf/util-core';
 
 /**
  * The number `-0`, which the specification writes as `-0𝔽`.
+ * @since 3.0.0
  * @category Numbers and Dates
  */
 export type NegativeZero = Tagged<number, '__NegativeZero__'>;

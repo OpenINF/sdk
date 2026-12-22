@@ -8,9 +8,17 @@
 /**
  * The Unicode characters the text helpers print, such as the curly quotes
  * `curlyQuote` wraps a string in.
+ * @since 1.0.0
  * @category Text Processing
  * @see https://console.spec.whatwg.org/#assert
  * @see https://developer.mozilla.org/en-US/docs/Tools/Web_Console/Console_messages
+ * @example
+ * ```ts
+ * import { UnicodeEscapes } from '@openinf/util-text';
+ *
+ * UnicodeEscapes.ellipsis; // ↪ '…'
+ * UnicodeEscapes.warningSymbol; // ↪ '⚠'
+ * ```
  */
 export const UnicodeEscapes = {
   infoSymbol: 'ⓘ',

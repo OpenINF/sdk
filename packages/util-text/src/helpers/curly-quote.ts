@@ -6,10 +6,18 @@ import { UnicodeEscapes } from '../types';
 
 /**
  * Returns the supplied string as curly quoted if Unicode is supported.
+ * @since 1.0.0
  * @category Text Processing
  * @param text The string to quote.
  * @returns `text` in curly double quotes, or in straight ones where Unicode
  * is not supported.
+ * @example
+ * ```ts
+ * import { curlyQuote } from '@openinf/util-text';
+ *
+ * console.log(`Unknown option ${curlyQuote('--verbose')}`);
+ * // Unknown option “--verbose”, or "--verbose" where Unicode is not supported
+ * ```
  */
 export function curlyQuote(text: string): string {
   // Detected once: both quotes answer the same question, and `hasUnicode`

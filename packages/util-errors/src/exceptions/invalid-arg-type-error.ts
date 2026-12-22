@@ -9,6 +9,12 @@ import { curlyQuote } from '@openinf/util-text';
 import { _getInvalidTypeSubMsg } from '../_internal/_get-invalid-type-sub-msg';
 import { NodeTypeError } from '../abstractions/node-type-error';
 
+/**
+ * Thrown in case an argument of the wrong type was passed for a given
+ * argument.
+ * @since 1.0.0
+ * @category Fundamental Objects
+ */
 export class InvalidArgTypeError extends NodeTypeError {
   /**
    * Thrown in case an argument of the wrong type was passed for a given argument.

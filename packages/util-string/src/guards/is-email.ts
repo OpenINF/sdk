@@ -7,6 +7,7 @@ import type { Guard, Tagged } from '@openinf/util-core';
 
 /**
  * A string accepted by {@link isEmail}'s email syntax check.
+ * @since 3.0.0
  * @category Text Processing
  */
 export type Email = Tagged<string, '__Email__'>;

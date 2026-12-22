@@ -12,12 +12,33 @@ import { assertValue } from '../helpers/assert-value';
 /**
  * Asserts that a function was called with between `minCount` and `maxCount`
  * arguments.
+ * @since 3.0.0
  * @category Fundamental Objects
  * @param fnName The function's name, used in the error message.
  * @param minCount The fewest arguments the function accepts.
  * @param maxCount The most arguments the function accepts.
  * @param argCount How many it was actually given.
  * @throws {InvalidArgsNumberError} if `argCount` falls outside the range.
+ * @example
+ * ```ts
+ * import { validateArgCount } from '@openinf/util';
+ * import { isInteger } from '@openinf/util-number';
+ *
+ * function copy(...args: unknown[]): void {
+ *   const [count, min, max] = [args.length, 2, 3];
+ *   if (isInteger(count) && isInteger(min) && isInteger(max)) {
+ *     validateArgCount('copy', min, max, count);
+ *   }
+ * }
+ *
+ * copy('a.txt', 'b.txt'); // passes
+ *
+ * try {
+ *   copy('a.txt');
+ * } catch (error) {
+ *   (error as { code?: string }).code; // ↪ 'ERR_INVALID_ARGS_NUMBER'
+ * }
+ * ```
  */
 export function validateArgCount(
   fnName: string,

@@ -3,10 +3,20 @@
 
 /**
  * Removes a single element from `list` at `index`, in place.
+ * @since 3.0.0
  * @category Indexed Collections
  * @param list The array to remove the element from.
  * @param index The index of the element to remove.
  * @throws {RangeError} If `index` is not an integer within `list`.
+ * @example
+ * ```ts
+ * import { spliceOne } from '@openinf/util-array';
+ *
+ * const queue = ['a', 'b', 'c'];
+ * spliceOne(queue, 1);
+ *
+ * queue; // ↪ ['a', 'c']
+ * ```
  */
 export function spliceOne<T>(list: T[], index: number): void {
   if (!Number.isInteger(index) || index < 0 || index >= list.length) {

@@ -14,6 +14,8 @@ import { NodeTypeError } from '../abstractions/node-type-error';
  * its returned object properties on execution. Node.js throws the same code
  * for a returned property of the wrong type, which is
  * {@link InvalidReturnPropertyTypeError} here.
+ * @since 1.0.0
+ * @category Fundamental Objects
  * @see https://nodejs.org/api/errors.html#ERR_INVALID_RETURN_PROPERTY_VALUE
  */
 export class InvalidReturnPropertyValueError extends NodeTypeError {

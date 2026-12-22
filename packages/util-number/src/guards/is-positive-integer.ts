@@ -9,6 +9,7 @@ import { isInteger } from './is-integer';
 
 /**
  * An integer that is positive.
+ * @since 3.0.0
  * @category Numbers and Dates
  */
 export type PositiveInteger = Tagged<number, '__PositiveInteger__'>;

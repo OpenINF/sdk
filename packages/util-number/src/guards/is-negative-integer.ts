@@ -9,6 +9,7 @@ import { isInteger } from './is-integer';
 
 /**
  * An integer that is negative.
+ * @since 3.0.0
  * @category Numbers and Dates
  */
 export type NegativeInteger = Tagged<number, '__NegativeInteger__'>;

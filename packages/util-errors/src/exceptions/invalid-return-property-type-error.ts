@@ -12,6 +12,8 @@ import { NodeTypeError } from '../abstractions/node-type-error';
 /**
  * Thrown in case a function does not provide an expected value type for
  * one of its returned object properties on execution.
+ * @since 1.0.0
+ * @category Fundamental Objects
  */
 export class InvalidReturnPropertyTypeError extends NodeTypeError {
   /**

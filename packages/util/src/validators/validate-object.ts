@@ -10,6 +10,7 @@ import { assertValue } from '../helpers/assert-value';
 
 /**
  * Which borderline values `validateObject` accepts as an object.
+ * @since 3.0.0
  * @category Data Types and Values
  */
 export interface ConformanceDescriptor {
@@ -21,6 +22,7 @@ export interface ConformanceDescriptor {
 /**
  * Asserts that `value` is an object, with `null`, arrays and functions each
  * refused unless the descriptor allows them.
+ * @since 3.0.0
  * @category Data Types and Values
  * @param value The argument to check.
  * @param argName The argument's name, used in the error message.
@@ -30,6 +32,18 @@ export interface ConformanceDescriptor {
  * @param descriptor.allowFunction Whether a function is accepted.
  * @throws {InvalidArgTypeError} if `value` is not an object the descriptor
  * allows.
+ * @example
+ * ```ts
+ * import { validateObject } from '@openinf/util';
+ *
+ * validateObject({}, 'options', { nullable: false, allowArray: false, allowFunction: false }); // passes
+ *
+ * try {
+ *   validateObject([], 'options', { nullable: false, allowArray: false, allowFunction: false });
+ * } catch (error) {
+ *   (error as { code?: string }).code; // ↪ 'ERR_INVALID_ARG_TYPE'
+ * }
+ * ```
  */
 export function validateObject(
   value: unknown,

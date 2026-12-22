@@ -12,6 +12,8 @@ import { NodeTypeError } from '../abstractions/node-type-error';
 /**
  * Thrown in case an object property is assigned a value of an invalid or
  * unsupported type.
+ * @since 1.0.0
+ * @category Fundamental Objects
  */
 export class InvalidPropertyTypeError extends NodeTypeError {
   /**

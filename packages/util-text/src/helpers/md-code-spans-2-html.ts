@@ -88,9 +88,17 @@ function findMatchingRuns(runs: readonly BacktickRun[]): number[] {
  * Backtick runs and their next equal-length run are indexed before rendering,
  * keeping unmatched fence patterns linear instead of repeatedly scanning the
  * remaining input.
+ * @since 1.1.1
  * @category Text Processing
  * @param text The Markdown text to process.
  * @returns The processed text.
+ * @example
+ * ```ts
+ * import { mdCodeSpans2html } from '@openinf/util-text';
+ *
+ * mdCodeSpans2html('Call `run()` once.'); // ↪ 'Call <code>run()</code> once.'
+ * mdCodeSpans2html('`a < b`'); // ↪ '<code>a &lt; b</code>'
+ * ```
  */
 export function mdCodeSpans2html(text: string): string {
   const runs = findBacktickRuns(text);

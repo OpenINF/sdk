@@ -7,6 +7,8 @@ import type { Equatable, Guard } from '@openinf/util-core';
 /**
  * Detects whether `value` implements the {@link @openinf/util!Equatable | Equatable} interface, i.e.
  * has an `equals` method.
+ * @since 3.0.0
+ * @category Testing and Comparison Operations
  * @param value The value to identify.
  * @returns `true` if `value` is Equatable; else, `false`.
  * @example

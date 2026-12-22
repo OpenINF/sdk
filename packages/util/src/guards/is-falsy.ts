@@ -10,6 +10,7 @@ import { type NaN as NaNType } from '@openinf/util-number';
  * The type cannot name every one. An object whose `[[IsHTMLDDA]]` internal
  * slot is present, which in a browser is `document.all`, is falsy too, and no
  * type describes it.
+ * @since 3.0.0
  * @category Type Conversion
  */
 export type Falsy =

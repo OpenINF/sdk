@@ -5,6 +5,8 @@ import { getMessage } from '../helpers/get-message';
 
 /**
  * Options accepted by the {@link AssertionError} constructor.
+ * @since 3.0.0
+ * @category Fundamental Objects
  */
 export interface AssertionErrorConstructorOptions {
   /**
@@ -26,6 +28,8 @@ export interface AssertionErrorConstructorOptions {
  * Indicates the failure of an assertion. Every assertion in this package
  * that fails throws an `AssertionError`, unless a message callback passed to
  * it throws first, in which case that error propagates unchanged.
+ * @since 3.0.0
+ * @category Fundamental Objects
  */
 export class AssertionError extends Error {
   public actual: unknown;

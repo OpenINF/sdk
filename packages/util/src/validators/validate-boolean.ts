@@ -10,10 +10,23 @@ import { assertValue } from '../helpers/assert-value';
 
 /**
  * Asserts that `value` is a boolean primitive. A `Boolean` object is refused.
+ * @since 3.0.0
  * @category Data Types and Values
  * @param value The argument to check.
  * @param argName The argument's name, used in the error message.
  * @throws {InvalidArgTypeError} if `value` is not a boolean.
+ * @example
+ * ```ts
+ * import { validateBoolean } from '@openinf/util';
+ *
+ * validateBoolean(true, 'verbose'); // passes
+ *
+ * try {
+ *   validateBoolean('yes', 'verbose');
+ * } catch (error) {
+ *   (error as { code?: string }).code; // ↪ 'ERR_INVALID_ARG_TYPE'
+ * }
+ * ```
  */
 export function validateBoolean(value: unknown, argName: string): void {
   assertValue(isString, argName);

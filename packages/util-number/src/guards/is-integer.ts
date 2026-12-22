@@ -8,6 +8,7 @@ import type { Guard, Tagged } from '@openinf/util-core';
 
 /**
  * A number that is an integer.
+ * @since 3.0.0
  * @category Numbers and Dates
  */
 export type Integer = Tagged<number, '__Integer__'>;

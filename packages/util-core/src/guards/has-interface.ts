@@ -27,6 +27,7 @@ type SupportsInterface<T, Whole = T> = T extends object
  * Validators for every required property of a finite, non-callable interface.
  * Call signatures, constructors, index signatures, and unions cannot be
  * established by checking a fixed list of properties and are rejected.
+ * @since 3.0.0
  * @category Testing and Comparison Operations
  */
 export type InterfaceValidators<T extends object> = [T] extends [never]

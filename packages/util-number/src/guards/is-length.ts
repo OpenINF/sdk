@@ -7,6 +7,7 @@ import { isInteger } from './is-integer';
 
 /**
  * A number usable as the length of an array-like value.
+ * @since 3.0.0
  * @category Type Conversion
  */
 export type Length = Tagged<number, '__Length__'>;

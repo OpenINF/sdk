@@ -1,6 +1,12 @@
 {
   "$schema": "https://typedoc.org/schema.json",
-  "plugin": ["typedoc-plugin-markdown"],
+  "plugin": [
+    "typedoc-plugin-markdown",
+    "./tools/typedoc-navigation-by-category.mjs",
+    "./tools/typedoc-type-code.mjs"
+  ],
+  "useCodeBlocks": true,
+  "parametersFormat": "table",
   "entryPointStrategy": "packages",
   "entryPoints": [
     "packages/assert",

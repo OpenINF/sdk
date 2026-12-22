@@ -21,11 +21,24 @@ function describe(value: unknown): string {
 /**
  * Asserts that `value` is one of the values in `oneOf`, compared with
  * `Array.prototype.includes`, which counts `NaN` as equal to itself.
+ * @since 3.0.0
  * @category Testing and Comparison Operations
  * @param value The argument to check.
  * @param argName The argument's name, used in the error message.
  * @param oneOf The values accepted.
  * @throws {InvalidArgValueError} if `value` is none of them.
+ * @example
+ * ```ts
+ * import { validateOneOf } from '@openinf/util';
+ *
+ * validateOneOf('utf8', 'encoding', ['utf8', 'latin1']); // passes
+ *
+ * try {
+ *   validateOneOf('ascii', 'encoding', ['utf8', 'latin1']);
+ * } catch (error) {
+ *   (error as { code?: string }).code; // ↪ 'ERR_INVALID_ARG_VALUE'
+ * }
+ * ```
  */
 export function validateOneOf(
   value: unknown,

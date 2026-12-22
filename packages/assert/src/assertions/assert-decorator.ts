@@ -38,6 +38,8 @@ function decoratedName<This, Value>(
  * accept `undefined` and assert elsewhere that it was set -- a constructor
  * that assigns the accessor does not run early enough to stand in for an
  * initializer.
+ * @since 3.0.0
+ * @category Testing and Comparison Operations
  * @param validator The guard or validator to assert.
  * @param name The name to use for the value. Defaults to the class and accessor
  * name.
