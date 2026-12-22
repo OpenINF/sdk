@@ -82,6 +82,8 @@ function deepEqual(
  * and arrays/plain objects are compared recursively, own-property by
  * own-property. Inherited and non-enumerable members are not compared, so a
  * match does not establish the expected value's complete type.
+ * @since 3.0.0
+ * @category Testing and Comparison Operations
  * @param expected The value to compare against.
  * @returns The validator.
  * @example

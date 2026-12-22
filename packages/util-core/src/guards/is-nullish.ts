@@ -5,6 +5,7 @@ import type { Guard } from '../types';
 
 /**
  * A value that is [nullish](https://mdn.io/Glossary/Nullish).
+ * @since 3.0.0
  * @category Data Types and Values
  */
 export type Nullish = null | undefined;

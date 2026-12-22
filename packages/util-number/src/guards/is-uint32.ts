@@ -5,6 +5,7 @@ import type { Guard, Tagged } from '@openinf/util-core';
 
 /**
  * A value that is a Uint32.
+ * @since 3.0.0
  * @category Type Conversion
  */
 export type Uint32 = Tagged<number, '__Uint32__'>;

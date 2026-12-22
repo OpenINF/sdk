@@ -7,10 +7,18 @@ import type { EqualityComparer } from '../types';
 
 /**
  * Compares two values with strict equality (`===`).
+ * @since 3.0.0
  * @category Testing and Comparison Operations
  * @param a The first value.
  * @param b The second value.
  * @returns `true` if `a === b`; else, `false`.
+ * @example
+ * ```ts
+ * import { equateValues } from '@openinf/util-array';
+ *
+ * equateValues(1, 1); // ↪ true
+ * equateValues({}, {}); // ↪ false
+ * ```
  */
 export function equateValues<T>(a: T, b: T): boolean {
   return a === b;
@@ -19,12 +27,21 @@ export function equateValues<T>(a: T, b: T): boolean {
 /**
  * Detects whether every element of `array` equals its first element, as
  * `comparer` judges equality.
+ * @since 3.0.0
  * @category Indexed Collections
  * @param array The array to inspect.
  * @param comparer Decides whether two elements are equal. Defaults to
  * `equateValues`.
  * @returns `true` if every element equals the first, or if `array` has
  * fewer than two elements; else, `false`.
+ * @example
+ * ```ts
+ * import { arrayIsHomogeneous } from '@openinf/util-array';
+ *
+ * arrayIsHomogeneous([3, 3, 3]); // ↪ true
+ * arrayIsHomogeneous([3, 4]); // ↪ false
+ * arrayIsHomogeneous(['a', 'A'], (x, y) => x.toLowerCase() === y.toLowerCase()); // ↪ true
+ * ```
  */
 export function arrayIsHomogeneous<T>(
   array: readonly T[],

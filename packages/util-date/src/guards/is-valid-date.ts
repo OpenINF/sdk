@@ -11,6 +11,7 @@ const { apply } = Reflect;
 
 /**
  * A Date whose time value was valid when checked.
+ * @since 3.0.0
  * @category Numbers and Dates
  */
 export type ValidDate = Tagged<Date, '__ValidDate__'>;

@@ -13,12 +13,21 @@ function equateValues<T>(a: T, b: T): boolean {
  * Detects whether two arrays have the same length, holes at the same
  * indices, and equal elements everywhere else, as `equalityComparer` judges
  * equality.
+ * @since 3.0.0
  * @category Indexed Collections
  * @param a The first array.
  * @param b The second array.
  * @param equalityComparer Decides whether two elements are equal. Defaults
  * to strict equality.
  * @returns `true` if the arrays are equal; else, `false`.
+ * @example
+ * ```ts
+ * import { arraysEqual } from '@openinf/util-array';
+ *
+ * arraysEqual([1, 2], [1, 2]); // ↪ true
+ * arraysEqual([1, 2], [2, 1]); // ↪ false
+ * arraysEqual(['a'], ['A'], (x, y) => x.toLowerCase() === y.toLowerCase()); // ↪ true
+ * ```
  */
 export function arraysEqual<T>(
   a: readonly T[],

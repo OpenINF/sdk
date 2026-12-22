@@ -12,6 +12,8 @@ import { isEquatable } from './is-equatable';
  * otherwise, values are compared with `===`.
  * Equality does not establish a type: an `equals` method can accept another
  * type, and a different value can still have the expected value's type.
+ * @since 3.0.0
+ * @category Testing and Comparison Operations
  * @param expected The value to compare against.
  * @returns The validator.
  * @example

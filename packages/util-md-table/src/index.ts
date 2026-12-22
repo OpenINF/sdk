@@ -1,6 +1,11 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
+/**
+ * A function run on the text of a table cell, returning the text to keep.
+ * @since 3.0.0
+ * @category Text Processing
+ */
 export type CellTransform = (value: string) => string;
 
 function splitRow(row: string): string[] {
@@ -40,10 +45,27 @@ function splitRow(row: string): string[] {
 
 /**
  * Parses a Markdown table into an array of row objects keyed by header cell.
+ * @since 1.0.0
+ * @category Text Processing
  * @param mdTbl A markdown table as a string.
  * @param cellTransform A function run on the contents of each cell.
  * @param attribCellTransform A transform only for attribute (header) cells.
  * @returns An array of objects, one per data row.
+ * @example
+ * ```ts
+ * import { mdTbl2json } from '@openinf/util-md-table';
+ *
+ * const rows = mdTbl2json(`
+ * | Name | Role |
+ * | ---- | ---- |
+ * | Ada  | lead |
+ * | Alan | dev  |
+ * `);
+ *
+ * rows.length; // ↪ 2
+ * rows[0]?.['Name']; // ↪ 'Ada'
+ * mdTbl2json('| A |\n| - |\n| x |', (cell) => cell.toUpperCase())[0]?.['A']; // ↪ 'X'
+ * ```
  */
 export function mdTbl2json(
   mdTbl: string,

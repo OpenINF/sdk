@@ -11,6 +11,8 @@ import { NodeTypeError } from '../abstractions/node-type-error';
 /**
  * For APIs that accept options objects, some options might be mandatory. This
  * error is thrown if a required option is missing.
+ * @since 1.0.0
+ * @category Fundamental Objects
  * @see https://nodejs.org/api/errors.html#ERR_MISSING_OPTION
  */
 export class MissingOptionError extends NodeTypeError {

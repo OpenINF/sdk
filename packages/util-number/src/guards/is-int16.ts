@@ -7,6 +7,7 @@ import { isInteger } from './is-integer';
 
 /**
  * A number in the range of a 16-bit two’s complement signed integer, which is what ToInt16 produces.
+ * @since 3.0.0
  * @category Type Conversion
  */
 export type Int16 = Tagged<number, '__Int16__'>;

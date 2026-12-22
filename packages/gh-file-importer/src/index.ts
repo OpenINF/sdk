@@ -37,6 +37,11 @@ export type { LogLevelName, Logger } from './_internal/console-log-level';
 // Types
 // -----------------------------------------------------------------------------
 
+/**
+ * Options for a new {@link GhFileImporter}.
+ * @since 3.0.0
+ * @category Hosts and Implementations
+ */
 export interface GhFileImporterOptions {
   /** Directory that imported files are written into. */
   destDir: string;
@@ -61,7 +66,11 @@ export interface GhFileImporterOptions {
   log?: Logger;
 }
 
-/** Identifies a location within a GitHub repository. */
+/**
+ * Identifies a location within a GitHub repository.
+ * @since 3.0.0
+ * @category Hosts and Implementations
+ */
 export interface RepoLocation {
   owner: string;
   repo: string;
@@ -72,7 +81,11 @@ export interface RepoLocation {
 type GetContentParams = NonNullable<
   Parameters<Octokit['repos']['getContent']>[0]
 >;
-/** The full response from GitHub's contents API, including status and headers. */
+/**
+ * The full response from GitHub's contents API, including status and headers.
+ * @since 3.0.0
+ * @category Hosts and Implementations
+ */
 export type GetContentResponse = Awaited<
   ReturnType<Octokit['repos']['getContent']>
 >;
@@ -80,15 +93,41 @@ export type GetContentResponse = Awaited<
 /**
  * Whatever GitHub's contents API returns: a file, symlink, submodule, or
  * (when the requested path is a directory) an array of directory entries.
+ * @since 3.0.0
+ * @category Hosts and Implementations
  */
 export type GetContentData = GetContentResponse['data'];
+
+/**
+ * A single file entry from GitHub's contents API, as narrowed by
+ * {@link isContentFile}.
+ * @since 3.0.0
+ * @category Hosts and Implementations
+ */
 export type ContentFile = Extract<GetContentData, { type: 'file' }>;
 
 /**
  * Narrows a {@link GetContentData} value to a single file entry.
+ * @since 3.0.0
+ * @category Hosts and Implementations
  * @param data The value returned by {@link GhFileImporter.fetchContent}.
  * @returns `true` when `data` describes a single file (not a directory
  *  listing, symlink, or submodule).
+ * @example
+ * ```ts
+ * import { GhFileImporter, isContentFile } from '@openinf/gh-file-importer';
+ *
+ * const importer = new GhFileImporter({ destDir: './tmp' });
+ * const data = await importer.fetchContent({
+ *   owner: 'tc39',
+ *   repo: 'proposals',
+ *   path: 'README.md',
+ * });
+ *
+ * if (isContentFile(data)) {
+ *   console.log(data.size); // a single file, not a directory listing
+ * }
+ * ```
  */
 export function isContentFile(data: GetContentData): data is ContentFile {
   return !Array.isArray(data) && data.type === 'file';
@@ -411,6 +450,24 @@ function validateUrl(url: string): void {
 // Public API
 // -----------------------------------------------------------------------------
 
+/**
+ * Fetches files from GitHub repositories and writes them to a local
+ * directory.
+ * @since 1.0.0
+ * @category Hosts and Implementations
+ * @example
+ * ```ts
+ * import { GhFileImporter } from '@openinf/gh-file-importer';
+ *
+ * const importer = new GhFileImporter({ destDir: './tmp' });
+ *
+ * await importer.importFile({
+ *   owner: 'tc39',
+ *   repo: 'proposals',
+ *   path: 'README.md',
+ * });
+ * ```
+ */
 export class GhFileImporter {
   readonly #octokit: Octokit;
   readonly #destDir: string;

@@ -5,12 +5,20 @@
 
 /**
  * Filters the elements of an array-like using a callback function.
+ * @since 3.0.0
  * @category Indexed Collections
  * @param elems The elements to filter.
  * @param callback The function to test each element with.
  * @param invert If `true`, keeps elements for which `callback` returns
  * falsy instead of truthy.
  * @returns The elements that were kept, in their original order.
+ * @example
+ * ```ts
+ * import { grep } from '@openinf/util-array';
+ *
+ * grep([1, 2, 3, 4], (n) => n % 2 === 0); // ↪ [2, 4]
+ * grep([1, 2, 3, 4], (n) => n % 2 === 0, true); // ↪ [1, 3]
+ * ```
  */
 export function grep<T>(
   elems: ArrayLike<T>,

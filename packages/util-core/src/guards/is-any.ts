@@ -11,6 +11,13 @@ import type { Guard } from '../types';
  * @category Data Types and Values
  * @param _value The value to identify.
  * @returns `true` if `value` is `any` (always).
+ * @example
+ * ```ts
+ * import { isAny } from '@openinf/util-core';
+ *
+ * isAny(undefined); // ↪ true
+ * isAny({ any: 'thing' }); // ↪ true
+ * ```
  */
 export function isAny(_value: unknown): _value is any {
   return true;

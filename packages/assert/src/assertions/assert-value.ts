@@ -25,11 +25,32 @@ function expectationOf(validator: Validator): string {
 /**
  * Asserts that a value satisfies a provided guard and is therefore of the type
  * returned by the guard.
+ * @since 3.0.0
+ * @category Testing and Comparison Operations
  * @param guard The guard to call with the value.
  * @param value The value to check.
  * @param name An optional name for the value to use in the error message.
  * @param expectation An optional expectation string to use in the error
  * message. Will override the expectation string attached to the guard.
+ * @example
+ * ```ts
+ * import { assertValue } from '@openinf/assert';
+ * import { isString } from '@openinf/util-core';
+ *
+ * function greet(name: unknown): string {
+ *   assertValue(isString, name, 'name');
+ *   return `Hello, ${name}`; // narrowed to `string`
+ * }
+ *
+ * greet('Ada'); // ↪ 'Hello, Ada'
+ *
+ * try {
+ *   greet(42);
+ * } catch (error) {
+ *   // The name is quoted with curly quotes where the terminal supports them.
+ *   (error as Error).message.includes('to be a String primitive'); // ↪ true
+ * }
+ * ```
  */
 export function assertValue<T>(
   guard: Guard<T> | (() => Guard<T>),

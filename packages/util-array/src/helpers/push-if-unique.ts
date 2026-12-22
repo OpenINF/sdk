@@ -8,12 +8,23 @@ import { contains } from './contains';
 
 /**
  * Pushes `toAdd` onto `array` unless an equal element is already there.
+ * @since 3.0.0
  * @category Indexed Collections
  * @param array The array to potentially push to.
  * @param toAdd The value to potentially push.
  * @param equalityComparer Decides whether two elements are equal. Defaults
  * to strict equality.
  * @returns Whether the value was added.
+ * @example
+ * ```ts
+ * import { pushIfUnique } from '@openinf/util-array';
+ *
+ * const tags = ['a'];
+ *
+ * pushIfUnique(tags, 'b'); // ↪ true
+ * pushIfUnique(tags, 'a'); // ↪ false
+ * tags; // ↪ ['a', 'b']
+ * ```
  */
 export function pushIfUnique<T>(
   array: T[],

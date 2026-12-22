@@ -12,6 +12,7 @@ import { assertValue } from '../helpers/assert-value';
 /**
  * Asserts that `value` is an integer between `min` and `max`, which default to
  * the safe integer range.
+ * @since 3.0.0
  * @category Numbers and Dates
  * @param value The argument to check.
  * @param argName The argument's name, used in the error message.
@@ -19,6 +20,18 @@ import { assertValue } from '../helpers/assert-value';
  * @param max The largest value accepted.
  * @throws {InvalidArgTypeError} if `value` is not a number.
  * @throws {OutOfRangeError} if it is not an integer, or is outside the range.
+ * @example
+ * ```ts
+ * import { validateInteger } from '@openinf/util';
+ *
+ * validateInteger(8, 'port', 1, 65535); // passes
+ *
+ * try {
+ *   validateInteger(70000, 'port', 1, 65535);
+ * } catch (error) {
+ *   (error as { code?: string }).code; // ↪ 'ERR_OUT_OF_RANGE'
+ * }
+ * ```
  */
 export function validateInteger(
   value: unknown,

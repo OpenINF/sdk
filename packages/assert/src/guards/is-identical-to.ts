@@ -12,6 +12,8 @@ import { _stringifyValue } from '../_internal/_stringify-value';
  * `Equatable`'s `equals` method.
  * A different value can have the same type, so this does not narrow either
  * branch to or away from the expected value's type.
+ * @since 3.0.0
+ * @category Testing and Comparison Operations
  * @param expected The value to compare against.
  * @returns The validator.
  * @example

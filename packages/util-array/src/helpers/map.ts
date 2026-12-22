@@ -9,12 +9,20 @@ import { isArrayLike } from '../guards/is-array-like';
  * Translates the elements of an array-like or object into a new array,
  * flattening any nested arrays produced by `callback` one level deep. A
  * `null` or `undefined` result is left out.
+ * @since 3.0.0
  * @category Indexed Collections
  * @param elems The array-like or object to map over.
  * @param callback The function used to translate each element.
  * @param arg An extra argument passed through to `callback`; for internal
  * usage only.
  * @returns The mapped, one-level-flattened array.
+ * @example
+ * ```ts
+ * import { map } from '@openinf/util-array';
+ *
+ * map([1, 2, 3], (n) => (n === 2 ? null : [n, n])); // ↪ [1, 1, 3, 3]
+ * map({ a: 1, b: 2 }, (n, key) => `${key}=${n}`); // ↪ ['a=1', 'b=2']
+ * ```
  */
 export function map<T, R>(
   elems: ArrayLike<T> | Record<string, T>,

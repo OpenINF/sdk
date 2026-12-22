@@ -10,6 +10,7 @@ const isWellFormed = String.prototype.isWellFormed;
 
 /**
  * A string with no lone surrogates.
+ * @since 3.0.0
  * @category Text Processing
  */
 export type WellFormedString = Tagged<string, '__WellFormedString__'>;

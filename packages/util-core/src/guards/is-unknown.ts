@@ -11,6 +11,13 @@ import type { Guard } from '../types';
  * @category Data Types and Values
  * @param _value The value to identify.
  * @returns `true` if `value` is `unknown` (always).
+ * @example
+ * ```ts
+ * import { isUnknown } from '@openinf/util-core';
+ *
+ * isUnknown(null); // ↪ true
+ * isUnknown(Symbol('x')); // ↪ true
+ * ```
  */
 export function isUnknown(_value: unknown): _value is unknown {
   return true;

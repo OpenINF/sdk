@@ -14,11 +14,19 @@
 
 import { format } from 'node:util';
 
-/** The log levels, ordered from most to least verbose. */
+/**
+ * The log levels, ordered from most to least verbose.
+ * @since 3.0.0
+ * @category Hosts and Implementations
+ */
 export type LogLevelName =
   'trace' | 'debug' | 'info' | 'warn' | 'error' | 'fatal';
 
-/** A minimal leveled logger. */
+/**
+ * A minimal leveled logger.
+ * @since 3.0.0
+ * @category Hosts and Implementations
+ */
 export type Logger = Record<LogLevelName, (...args: unknown[]) => void>;
 
 /** Level order, used to decide whether a given level is enabled. */

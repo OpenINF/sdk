@@ -11,9 +11,18 @@ const numberValueOf = (value: Number): number =>
 
 /**
  * Unboxes a number if it is a boxed primitive object.
+ * @since 3.0.0
  * @category Numbers and Dates
  * @param value A number primitive or number boxed primitive.
  * @returns A number primitive.
+ * @example
+ * ```ts
+ * import { maybeUnboxNumber } from '@openinf/util-number';
+ *
+ * // oxlint-disable-next-line no-new-wrappers -- a boxed number is the point
+ * maybeUnboxNumber(new Number(7)); // ↪ 7
+ * maybeUnboxNumber(7); // ↪ 7
+ * ```
  */
 export function maybeUnboxNumber(value: number | Number): number {
   return isNumberObject(value) ? numberValueOf(value) : (value as number);

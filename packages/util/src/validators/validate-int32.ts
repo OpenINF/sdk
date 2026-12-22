@@ -11,6 +11,7 @@ import { assertValue } from '../helpers/assert-value';
 
 /**
  * Asserts that `value` is a signed 32-bit integer between `min` and `max`.
+ * @since 3.0.0
  * @category Type Conversion
  * @param value The argument to check.
  * @param argName The argument's name, used in the error message.
@@ -18,6 +19,18 @@ import { assertValue } from '../helpers/assert-value';
  * @param max The largest value accepted, by default the int32 maximum.
  * @throws {InvalidArgTypeError} if `value` is not a number.
  * @throws {OutOfRangeError} if it is not an integer, or is outside the range.
+ * @example
+ * ```ts
+ * import { validateInt32 } from '@openinf/util';
+ *
+ * validateInt32(-1, 'offset'); // passes
+ *
+ * try {
+ *   validateInt32(2 ** 31, 'offset');
+ * } catch (error) {
+ *   (error as { code?: string }).code; // ↪ 'ERR_OUT_OF_RANGE'
+ * }
+ * ```
  */
 export function validateInt32(
   value: unknown,

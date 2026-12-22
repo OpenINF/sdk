@@ -12,24 +12,28 @@
  * Safer version of `Function` which should not be called.
  * Every callable function is assignable to this, but a class, which can only be
  * constructed, is not, and this is not assignable to every function.
+ * @since 3.0.0
  * @category Data Types and Values
  */
 export type AnyFunction = (...args: never[]) => void;
 
 /**
  * Any constructor, whatever arguments it takes and whatever it constructs.
+ * @since 3.0.0
  * @category Data Types and Values
  */
 export type AnyConstructor = new (...args: any[]) => unknown;
 
 /**
  * An object with string keys and values of any type.
+ * @since 3.0.0
  * @category Data Types and Values
  */
 export type AnyObject = Record<string, any>;
 
 /**
  * A string, or an array-like of numbers.
+ * @since 3.0.0
  * @category Indexed Collections
  */
 export type Arrayish = string | ArrayLike<number>;
@@ -40,6 +44,7 @@ export type Arrayish = string | ArrayLike<number>;
 
 /**
  * An object that has an optional expectation string.
+ * @since 3.0.0
  * @category Testing and Comparison Operations
  */
 export interface HasExpectation {
@@ -52,6 +57,7 @@ export interface HasExpectation {
 /**
  * A function that performs a validation on an unknown value and returns a
  * boolean.
+ * @since 3.0.0
  * @category Testing and Comparison Operations
  */
 export type Validator = ((value: unknown) => boolean) & HasExpectation;
@@ -59,6 +65,7 @@ export type Validator = ((value: unknown) => boolean) & HasExpectation;
 /**
  * A function that performs a validation on an unknown value and returns a
  * boolean indicating the type of the value.
+ * @since 3.0.0
  * @category Testing and Comparison Operations
  */
 export type Guard<T = unknown> = ((value: unknown) => value is T) &
@@ -66,6 +73,7 @@ export type Guard<T = unknown> = ((value: unknown) => value is T) &
 
 /**
  * Interface for defining a type-specific method for determining equality.
+ * @since 3.0.0
  * @category Testing and Comparison Operations
  */
 export interface Equatable {
@@ -79,6 +87,7 @@ export interface Equatable {
 
 /**
  * Interface for defining a type-specific method for relation.
+ * @since 3.0.0
  * @category Testing and Comparison Operations
  */
 export interface Comparable {
@@ -96,12 +105,14 @@ export interface Comparable {
  * * `-1` if the current instance is less than the other.
  * * `1` if the current instance is greater than the other.
  * * `undefined` if the objects are not comparable to each other.
+ * @since 3.0.0
  * @category Testing and Comparison Operations
  */
 export type ComparisonResult = -1 | 0 | 1 | undefined;
 
 /**
  * Union of types that TypeScript can narrow to literal types.
+ * @since 3.0.0
  * @category Data Types and Values
  */
 export type Narrowable =
@@ -111,6 +122,7 @@ export type Narrowable =
  * The phantom property a {@link Tagged} type carries.
  *
  * Exists only in the type system; there is no such property at runtime.
+ * @since 3.0.0
  * @category Data Types and Values
  * @template T The tag's unique string name.
  */
@@ -175,6 +187,7 @@ export type Tag<T extends string> = {
  * interface, and a runtime guard rejects impostors anyway. So
  * `Tagged<string, '__String__'>` and `Tagged<Date, '__Date__'>` buy nothing
  * that `string` and `Date` don't already provide.
+ * @since 3.0.0
  * @category Data Types and Values
  * @template TValue The underlying runtime type.
  * @template TTag A unique string identifying the brand, by convention

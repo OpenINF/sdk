@@ -6,6 +6,7 @@ import { isObjectLike } from './is-object-like';
 
 /**
  * A value that is of a primitive data type.
+ * @since 3.0.0
  * @category Data Types and Values
  */
 export type Primitive =

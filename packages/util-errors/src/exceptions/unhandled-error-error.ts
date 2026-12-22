@@ -8,6 +8,8 @@ import { NodeError } from '../abstractions/node-error';
 /**
  * Thrown in case an unhandled error occurred (for instance, when an 'error'
  * event is emitted by an EventEmitter without an 'error' handler registered).
+ * @since 1.0.0
+ * @category Fundamental Objects
  * @see https://nodejs.org/api/errors.html#ERR_UNHANDLED_ERROR
  */
 export class UnhandledErrorError extends NodeError {

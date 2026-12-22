@@ -13,9 +13,19 @@ const LINE_BREAK = /\r\n|\n|\r/;
 
 /**
  * Returns a human-readable string representation of `token`.
+ * @since 3.0.0
  * @category Text Processing
  * @param token The value to stringify.
  * @returns The string representation.
+ * @example
+ * ```ts
+ * import { stringify } from '@openinf/util-text';
+ *
+ * stringify('plain'); // ↪ 'plain'
+ * stringify(undefined); // ↪ 'undefined'
+ * stringify(Math.max); // ↪ 'max'
+ * stringify(new Error('a\nb')); // ↪ 'Error: a'
+ * ```
  */
 export function stringify(token: unknown): string {
   if (isString(token)) {

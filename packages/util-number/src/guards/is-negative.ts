@@ -8,6 +8,7 @@ import type { Guard, Tagged } from '@openinf/util-core';
 
 /**
  * A number that is negative.
+ * @since 3.0.0
  * @category Numbers and Dates
  */
 export type Negative = Tagged<number, '__Negative__'>;

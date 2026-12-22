@@ -3,12 +3,14 @@
 
 /**
  * A function that decides whether two values are equal.
+ * @since 3.0.0
  * @category Testing and Comparison Operations
  */
 export type EqualityComparer<T> = (a: T, b: T) => boolean;
 
 /**
  * Matches any [typed array](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray), like `Uint8Array` or `Float64Array`.
+ * @since 3.0.0
  * @category Indexed Collections
  */
 export type TypedArray =

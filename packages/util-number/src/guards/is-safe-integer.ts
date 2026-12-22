@@ -5,6 +5,7 @@ import type { Guard, Tagged } from '@openinf/util-core';
 
 /**
  * An integer that JavaScript can tell from every other integer.
+ * @since 3.0.0
  * @category Numbers and Dates
  */
 export type SafeInteger = Tagged<number, '__SafeInteger__'>;

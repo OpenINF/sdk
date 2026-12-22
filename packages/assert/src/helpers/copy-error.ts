@@ -49,8 +49,22 @@ function v8StackOf(
 /**
  * Creates a copy of `source`, preserving its prototype and every own
  * property descriptor.
+ * @since 3.0.0
+ * @category Testing and Comparison Operations
  * @param source The error to copy.
  * @returns The copy.
+ * @example
+ * ```ts
+ * import { copyError } from '@openinf/assert';
+ *
+ * const original = new RangeError('out of bounds');
+ * const copy = copyError(original);
+ *
+ * copy === original; // ↪ false
+ * copy instanceof RangeError; // ↪ true
+ * copy.message; // ↪ 'out of bounds'
+ * copy.stack === original.stack; // ↪ true
+ * ```
  */
 export function copyError(source: Error): Error {
   const descriptors = Object.getOwnPropertyDescriptors(source);

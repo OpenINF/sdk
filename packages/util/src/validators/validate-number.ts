@@ -13,10 +13,23 @@ import { assertValue } from '../helpers/assert-value';
  *
  * `NaN` passes, since it is a number; use `validateInt32` or `validateUint32`
  * where the value also has to be a usable integer.
+ * @since 3.0.0
  * @category Data Types and Values
  * @param value The argument to check.
  * @param argName The argument's name, used in the error message.
  * @throws {InvalidArgTypeError} if `value` is not a number.
+ * @example
+ * ```ts
+ * import { validateNumber } from '@openinf/util';
+ *
+ * validateNumber(3.5, 'ratio'); // passes
+ *
+ * try {
+ *   validateNumber('3.5', 'ratio');
+ * } catch (error) {
+ *   (error as { code?: string }).code; // ↪ 'ERR_INVALID_ARG_TYPE'
+ * }
+ * ```
  */
 export function validateNumber(value: unknown, argName: string): void {
   assertValue(isString, argName);

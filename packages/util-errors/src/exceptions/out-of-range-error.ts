@@ -14,6 +14,8 @@ import { NodeRangeError } from '../abstractions/node-range-error';
 
 /**
  * Thrown in case a given value is out of the accepted range.
+ * @since 3.0.0
+ * @category Fundamental Objects
  * @see https://nodejs.org/api/errors.html#ERR_OUT_OF_RANGE
  */
 export class OutOfRangeError extends NodeRangeError {

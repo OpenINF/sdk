@@ -9,6 +9,12 @@ import { curlyQuote } from '@openinf/util-text';
 import { _getReceivedSubMsg } from '../_internal/_get-received-sub-msg';
 import { NodeTypeError } from '../abstractions/node-type-error';
 
+/**
+ * Thrown in case an invalid or unsupported value was passed for a given
+ * argument.
+ * @since 1.0.0
+ * @category Fundamental Objects
+ */
 export class InvalidArgValueError extends NodeTypeError {
   /**
    * Thrown in case an invalid or unsupported value was passed for a given

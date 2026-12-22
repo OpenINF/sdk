@@ -7,6 +7,7 @@ import { isInteger } from './is-integer';
 
 /**
  * A number in the range of an 8-bit two’s complement signed integer, which is what ToInt8 produces.
+ * @since 3.0.0
  * @category Type Conversion
  */
 export type Int8 = Tagged<number, '__Int8__'>;
