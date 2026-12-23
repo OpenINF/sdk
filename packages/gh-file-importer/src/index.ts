@@ -108,6 +108,9 @@ export type ContentFile = Extract<GetContentData, { type: 'file' }>;
 
 /**
  * Narrows a {@link GetContentData} value to a single file entry.
+ *
+ * GitHub follows a symlink to a file in the same repository and returns that
+ * file, so only a symlink to anything else is reported as a symlink.
  * @since 3.0.0
  * @category Hosts and Implementations
  * @param data The value returned by {@link GhFileImporter.fetchContent}.
@@ -563,8 +566,8 @@ export class GhFileImporter {
    *  `location` is not a string.
    * @throws {InvalidArgValueError} if `owner`, `repo`, `path`, or `ref` on
    *  `location` is an empty string.
-   * @throws {Error} if `path` resolves to a directory, symlink, or submodule
-   *  instead of a file.
+   * @throws {Error} if `path` resolves to a directory, a submodule, or a
+   *  symlink that GitHub does not follow, instead of a file.
    */
   public async fetchFileText(
     location: RepoLocation & { path: string }
@@ -652,8 +655,8 @@ export class GhFileImporter {
    *  `location` is not a string.
    * @throws {InvalidArgValueError} if `owner`, `repo`, `path`, or `ref` on
    *  `location` is an empty string.
-   * @throws {Error} if `location.path` resolves to a directory, symlink, or
-   *  submodule instead of a file.
+   * @throws {Error} if `location.path` resolves to a directory, a submodule, or
+   *  a symlink that GitHub does not follow, instead of a file.
    */
   public async importFile(
     location: RepoLocation & { path: string },
