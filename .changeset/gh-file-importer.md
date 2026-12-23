@@ -1,0 +1,51 @@
+---
+'@openinf/gh-file-importer': major
+---
+
+First release from the OpenINF SDK repository.
+
+**Breaking changes:**
+
+- Node.js 22.12.0 or newer is required, and the package can only be imported
+  from its root. Both `import` and `require` work.
+- The methods that read a repository take one `RepoLocation` object,
+  `{ owner, repo, path, ref }`, instead of four arguments. The ones that read a
+  URL still take it as a string.
+- Methods have new names:
+  - `fetchMetadata` is `fetchContent`
+  - `fetchFileContents` is `fetchFileText`
+  - `fetchFileContentsFromUrl` is `fetchUrlText`
+  - `importContents` is `importFile`
+  - `importContentsFromUrl` is `importUrl`
+- `fetchContent` returns what GitHub answered with, which was the `data` of the
+  response `fetchMetadata` returned.
+- `importFile` and `importUrl` return the path they wrote to, instead of the
+  contents of the file.
+- `octokit` and `options` are no longer public.
+- A download that does not succeed throws, instead of writing the error page to
+  disk.
+
+**Security:**
+
+- `importFile` and `importUrl` refuse a destination outside `destDir`, whether
+  it gets there through `..`, an absolute path or a symbolic link. Use a
+  `destDir` that nobody less trusted than you can change while an import runs:
+  the README says what a directory swapped at that moment can still do.
+
+**Fixed:**
+
+- Files are written byte for byte, so images and other binary files arrive
+  intact.
+- Repository files larger than 1 MB can be fetched and imported, up to the 100
+  MB that GitHub's API allows.
+- The default file name leaves out the query string and fragment of the URL.
+- Parent directories are created as needed.
+
+**Added:**
+
+- `options.auth`, an access token to use instead of the `GITHUB_TOKEN`
+  environment variable.
+- A second argument to `importFile` and `importUrl`, the path to write to inside
+  `destDir`.
+- `isContentFile`, which tells a file from a directory, a submodule or a
+  symbolic link that GitHub does not follow.
