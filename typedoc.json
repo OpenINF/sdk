@@ -3,9 +3,11 @@
   "plugin": [
     "typedoc-plugin-markdown",
     "./tools/typedoc-navigation-by-category.mjs",
-    "./tools/typedoc-type-code.mjs"
+    "./tools/typedoc-type-code.mjs",
+    "./tools/typedoc-source-links.mjs"
   ],
   "useCodeBlocks": true,
+  "expandParameters": true,
   "parametersFormat": "table",
   "entryPointStrategy": "packages",
   "entryPoints": [
@@ -31,7 +33,7 @@
   "out": "docs/api",
   "name": "OpenINF",
   "readme": "documentation/api-overview.md",
-  "disableSources": true,
+  "sourceLinkTemplate": "https://github.com/OpenINF/sdk/blob/{gitRevision}/{path}#L{line}",
   "sanitizeComments": true,
   "navigationJson": "docs/api/navigation.json",
   "cleanOutputDir": true,
