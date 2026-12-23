@@ -138,6 +138,7 @@ describe('documented tag fallback boundary', () => {
   it('still treats carefully shaped opaque objects as best-effort matches', () => {
     const args = withTag({}, 'Arguments');
     Object.defineProperties(args, {
+      [Symbol.iterator]: { value() {} },
       callee: { value() {} },
       length: { value: 0 },
     });

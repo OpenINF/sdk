@@ -8,7 +8,8 @@ import { _tagTester, isObjectLike } from '@openinf/util-core';
  * [`Set Iterator`](https://mdn.io/Global_Objects/Set/@@iterator).
  * This is a tag-and-shape heuristic, not an internal-brand guarantee. It
  * avoids calling ordinary getters, but a carefully constructed object or
- * proxy can produce false positives. Do not use it as a security boundary.
+ * proxy can produce false positives, and a genuine one given another
+ * `Symbol.toStringTag` is refused. Do not use it as a security boundary.
  * @since 2.0.0
  * @category Keyed Collections
  * @param value The value to identify.

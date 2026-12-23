@@ -31,7 +31,10 @@ import { assertValue } from '../helpers/assert-value';
  * }
  * ```
  */
-export function validateNumber(value: unknown, argName: string): void {
+export function validateNumber(
+  value: unknown,
+  argName: string
+): asserts value is number {
   assertValue(isString, argName);
   if (!isNumber(value)) throw new InvalidArgTypeError(argName, 'number', value);
 }

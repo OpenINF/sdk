@@ -16,7 +16,7 @@ import { NodeTypeError } from '../abstractions/node-type-error';
  * {@link InvalidReturnPropertyTypeError} here.
  * @since 1.0.0
  * @category Fundamental Objects
- * @see https://nodejs.org/api/errors.html#ERR_INVALID_RETURN_PROPERTY_VALUE
+ * @see [`ERR_INVALID_RETURN_PROPERTY_VALUE`](https://nodejs.org/api/errors.html#ERR_INVALID_RETURN_PROPERTY_VALUE) in the Node.js documentation
  */
 export class InvalidReturnPropertyValueError extends NodeTypeError {
   /**
@@ -47,8 +47,8 @@ export class InvalidReturnPropertyValueError extends NodeTypeError {
       `The value of the ${curlyQuote(propName)} property ` +
         `returned by the ${curlyQuote(
           funcName
-        )} function ${reason}${_getReceivedSubMsg(value)}`
+        )} function ${reason}${_getReceivedSubMsg(value)}`,
+      'InvalidReturnPropertyValueError'
     );
-    this.name = 'InvalidReturnPropertyValueError';
   }
 }

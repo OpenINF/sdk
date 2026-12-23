@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import { _tagTester, isObjectLike } from '@openinf/util-core';
+import { _tagTester, isObjectLike, type Guard } from '@openinf/util-core';
 
 /**
  * Detects whether `value` is classified as a
@@ -11,7 +11,8 @@ import { _tagTester, isObjectLike } from '@openinf/util-core';
  * can be obtained from existing instances/declarations.
  * This is a tag-and-shape heuristic, not an internal-brand guarantee. It
  * avoids calling ordinary getters, but a carefully constructed object or
- * proxy can produce false positives. Do not use it as a security boundary.
+ * proxy can produce false positives, and a genuine one given another
+ * `Symbol.toStringTag` is refused. Do not use it as a security boundary.
  * @since 2.0.0
  * @category Control Abstraction Objects
  * @param value The value to identify.
@@ -25,6 +26,9 @@ import { _tagTester, isObjectLike } from '@openinf/util-core';
  * isGeneratorFunction(function foo() {}); // ↪ false
  * ```
  */
-export function isGeneratorFunction(value: unknown): boolean {
+export function isGeneratorFunction(
+  value: unknown
+): value is GeneratorFunction {
   return isObjectLike(value) && _tagTester('GeneratorFunction')(value);
 }
+(isGeneratorFunction as Guard).expectation = 'be a generator function';

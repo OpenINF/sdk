@@ -43,8 +43,8 @@ export class InvalidPropertyTypeError extends NodeTypeError {
       'ERR_INVALID_PROPERTY_TYPE',
       `The ${curlyQuote(propName)} property of the ${curlyQuote(objName)} ` +
         `object must be ` +
-        _getInvalidTypeSubMsg(expected, value)
+        _getInvalidTypeSubMsg(expected, value),
+      'InvalidPropertyTypeError'
     );
-    this.name = 'InvalidPropertyTypeError';
   }
 }

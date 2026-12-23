@@ -18,16 +18,13 @@
  * ```ts
  * import { propertyIsEnumerable } from '@openinf/util-object';
  *
- * const child: Record<string, number> = Object.create({ inherited: 1 });
+ * const child: object = Object.create({ inherited: 1 });
  *
  * propertyIsEnumerable(child, 'inherited'); // ↪ true
- * propertyIsEnumerable([] as unknown as Record<string, unknown>, 'length'); // ↪ false
+ * propertyIsEnumerable([], 'length'); // ↪ false
  * ```
  */
-export function propertyIsEnumerable<P extends PropertyKey>(
-  obj: Record<P, unknown>,
-  key: P
-): boolean {
+export function propertyIsEnumerable(obj: object, key: PropertyKey): boolean {
   if (!(key in obj)) {
     return false;
   }

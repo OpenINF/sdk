@@ -46,4 +46,22 @@ describe(MissingArgsError.name, () => {
   it('should throw when called with no arguments', () => {
     assert.throws(() => new MissingArgsError());
   });
+
+  it('should throw when an argument has no name', () => {
+    assert.throws(() => new MissingArgsError([]), /needs a name/);
+    assert.throws(() => new MissingArgsError('foo', []), /needs a name/);
+    assert.throws(() => new MissingArgsError(''), /needs a name/);
+    assert.throws(() => new MissingArgsError(['']), /needs a name/);
+    assert.throws(() => new MissingArgsError(['', 'bar']), /needs a name/);
+  });
+
+  it('should join alternatives given as an array with "or"', () => {
+    const err = new MissingArgsError(['foo', 'bar'], 'baz');
+    assert.strictEqual(
+      err.message,
+      `The ${curlyQuote('foo')} or ${curlyQuote('bar')} and ${curlyQuote(
+        'baz'
+      )} arguments must be specified`
+    );
+  });
 });

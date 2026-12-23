@@ -46,7 +46,7 @@ import { assertValue } from '../helpers/assert-value';
 export function validateBuffer(
   buffer: unknown,
   argName: string = 'buffer'
-): void {
+): asserts buffer is ArrayBufferView {
   assertValue(isString, argName);
   if (!ArrayBuffer.isView(buffer)) {
     throw new InvalidArgTypeError(

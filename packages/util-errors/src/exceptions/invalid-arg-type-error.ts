@@ -18,7 +18,7 @@ import { NodeTypeError } from '../abstractions/node-type-error';
 export class InvalidArgTypeError extends NodeTypeError {
   /**
    * Thrown in case an argument of the wrong type was passed for a given argument.
-   * @see https://nodejs.org/api/errors.html#ERR_INVALID_ARG_TYPE
+   * @see [`ERR_INVALID_ARG_TYPE`](https://nodejs.org/api/errors.html#ERR_INVALID_ARG_TYPE) in the Node.js documentation
    * @param argName The name of the argument of invalid type.
    * @param expected The argument type(s) expected.
    * @param value The actual argument value of invalid type.
@@ -39,8 +39,8 @@ export class InvalidArgTypeError extends NodeTypeError {
       // "of type X", "one of X or Y", or "an instance of X" -- so naming them
       // again here would produce "must be string.of type 'string'".
       `The ${curlyQuote(argName)} argument must be ` +
-        `${_getInvalidTypeSubMsg(expected, value)}`
+        `${_getInvalidTypeSubMsg(expected, value)}`,
+      'InvalidArgTypeError'
     );
-    this.name = 'InvalidArgTypeError';
   }
 }

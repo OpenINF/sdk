@@ -39,8 +39,8 @@ export class InvalidArgsNumberError extends NodeTypeError {
     super(
       'ERR_INVALID_ARGS_NUMBER',
       `The number of arguments expected by the ${curlyQuote(funcName)} ` +
-        `function is ${expected}, but ${value} were passed`
+        `function is ${expected}, but ${value} were passed`,
+      'InvalidArgsNumberError'
     );
-    this.name = 'InvalidArgsNumberError';
   }
 }

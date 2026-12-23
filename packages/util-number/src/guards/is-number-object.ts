@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import { _tagTester, isObjectLike } from '@openinf/util-core';
+import { _tagTester, isObjectLike, type Guard } from '@openinf/util-core';
 
 /**
  * Detects whether `value` is classified as a
@@ -19,6 +19,8 @@ import { _tagTester, isObjectLike } from '@openinf/util-core';
  * isNumberObject(Object(123)); // ↪ true
  * ```
  */
-export function isNumberObject(value: unknown): boolean {
+// oxlint-disable-next-line typescript/no-wrapper-object-types -- the wrapper object is what this detects.
+export function isNumberObject(value: unknown): value is object & Number {
   return isObjectLike(value) && _tagTester('Number')(value);
 }
+(isNumberObject as Guard).expectation = 'be a Number object';

@@ -5,6 +5,14 @@ import { describe, it } from 'node:test';
 
 import { has } from '../../src/guards/has';
 
+function checkHasTypes(value: object, options: { depth?: number }): void {
+  // An object of unknown shape is accepted, and narrows.
+  if (has(value, 'id')) void value.id;
+  // Without the key, the object is still what it was.
+  if (!has(options, 'depth')) void options.depth;
+}
+void checkHasTypes;
+
 describe(has.name, () => {
   it('should return true for an own property', () => {
     assert.strictEqual(has({ a: 1 }, 'a'), true);
@@ -16,6 +24,6 @@ describe(has.name, () => {
   });
 
   it('should return false for a missing property', () => {
-    assert.strictEqual(has<string>({}, 'a'), false);
+    assert.strictEqual(has({}, 'a'), false);
   });
 });

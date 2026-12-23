@@ -6,7 +6,8 @@
 
 /**
  * The base of this package's errors, which carry a `code` property and render
- * as `Name [CODE]: message`, as Node.js errors do.
+ * as `Name [CODE]: message`, as Node.js errors do. The name goes in before the
+ * stack is rewritten, so the stack, the `name` property and `toString` agree.
  */
 export class NodeErrorAbstraction extends Error {
   public code: string;
@@ -31,13 +32,7 @@ export class NodeErrorAbstraction extends Error {
     }
   }
 
-  // Declared as an own instance property, not a prototype method: subclasses
-  // like NodeTypeError splice a built-in error's prototype (e.g.
-  // TypeError.prototype) into their static prototype chain so `instanceof
-  // TypeError` works, which puts NodeErrorAbstraction.prototype out of reach
-  // for lookup. An own property is unaffected by where `[[Prototype]]`
-  // points, so it survives that splice.
-  public override toString = (): string => {
+  public override toString(): string {
     return `${this.name} [${this.code}]: ${this.message}`;
-  };
+  }
 }

@@ -85,7 +85,7 @@ describe(mdTbl2json.name, () => {
     ]);
   });
 
-  it('should not split cells at escaped pipes', () => {
+  it('should not split cells at escaped pipes, and should unescape them', () => {
     const table = [
       '| Name | Expression |',
       '|:-----|:-----------|',
@@ -93,8 +93,13 @@ describe(mdTbl2json.name, () => {
     ].join('\n');
 
     assert.deepStrictEqual(mdTbl2json(table), [
-      { Name: 'OR', Expression: 'left \\| right' },
+      { Name: 'OR', Expression: 'left | right' },
     ]);
+  });
+
+  it('should end a cell at a pipe that follows an escaped backslash', () => {
+    const table = ['| A | B |', '| - | - |', '| x \\\\| y |'].join('\n');
+    assert.deepStrictEqual(mdTbl2json(table), [{ A: 'x \\\\', B: 'y' }]);
   });
 
   it('should support tables without leading or trailing pipes', () => {

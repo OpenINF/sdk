@@ -1,0 +1,7 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+
+  // The errors here extend `Error`, and without this each of their pages
+  // repeats what Node.js documents about it, `Error.captureStackTrace` included.
+  "excludeExternals": true
+}

@@ -35,4 +35,10 @@ describe(assertEqual.name, () => {
       message: /Expected .* === 1/,
     });
   });
+
+  it('should tell a string from the number it spells', () => {
+    assert.throws(() => assertEqual<unknown>('4', 4), {
+      message: "Expected '4' === 4",
+    });
+  });
 });

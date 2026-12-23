@@ -3,7 +3,7 @@
 
 // Adapted from Node.js
 
-import { isFunction, isString } from '@openinf/util-core';
+import { isFunction, isString, type AnyFunction } from '@openinf/util-core';
 import { InvalidArgTypeError } from '@openinf/util-errors';
 
 import { assertValue } from '../helpers/assert-value';
@@ -28,7 +28,10 @@ import { assertValue } from '../helpers/assert-value';
  * }
  * ```
  */
-export function validateFunction(value: unknown, argName: string): void {
+export function validateFunction(
+  value: unknown,
+  argName: string
+): asserts value is AnyFunction {
   assertValue(isString, argName);
   if (!isFunction(value))
     throw new InvalidArgTypeError(argName, 'Function', value);

@@ -13,7 +13,7 @@ import { NodeTypeError } from '../abstractions/node-type-error';
  * error is thrown if a required option is missing.
  * @since 1.0.0
  * @category Fundamental Objects
- * @see https://nodejs.org/api/errors.html#ERR_MISSING_OPTION
+ * @see [`ERR_MISSING_OPTION`](https://nodejs.org/api/errors.html#ERR_MISSING_OPTION) in the Node.js documentation
  */
 export class MissingOptionError extends NodeTypeError {
   /** @param optName The name of the missing option. */
@@ -25,8 +25,8 @@ export class MissingOptionError extends NodeTypeError {
     );
     super(
       'ERR_MISSING_OPTION',
-      `${curlyQuote(optName)} is a missing option that is required`
+      `${curlyQuote(optName)} is a missing option that is required`,
+      'MissingOptionError'
     );
-    this.name = 'MissingOptionError';
   }
 }

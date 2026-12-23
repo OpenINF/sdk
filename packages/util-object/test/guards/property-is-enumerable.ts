@@ -11,7 +11,7 @@ describe(propertyIsEnumerable.name, () => {
   });
 
   it('should return false for a missing property', () => {
-    assert.strictEqual(propertyIsEnumerable<string>({}, 'a'), false);
+    assert.strictEqual(propertyIsEnumerable({}, 'a'), false);
   });
 
   it('should return false for an own non-enumerable property', () => {

@@ -43,8 +43,8 @@ export class InvalidReturnPropertyTypeError extends NodeTypeError {
       'ERR_INVALID_RETURN_PROPERTY_TYPE',
       `The ${curlyQuote(propName)} property returned by the ` +
         `${curlyQuote(funcName)} function must be ` +
-        _getInvalidTypeSubMsg(expected, value)
+        _getInvalidTypeSubMsg(expected, value),
+      'InvalidReturnPropertyTypeError'
     );
-    this.name = 'InvalidReturnPropertyTypeError';
   }
 }

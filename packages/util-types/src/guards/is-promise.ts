@@ -10,7 +10,8 @@ import type { Guard } from '../types';
  * [`Promise`](https://mdn.io/Global_Objects/Promise).
  * This is a tag-and-shape heuristic, not an internal-brand guarantee. It
  * avoids calling ordinary getters, but a carefully constructed object or
- * proxy can produce false positives. Do not use it as a security boundary.
+ * proxy can produce false positives, and a genuine one given another
+ * `Symbol.toStringTag` is refused. Do not use it as a security boundary.
  * @since 2.0.0
  * @category Control Abstraction Objects
  * @param value The value to identify.
@@ -26,7 +27,7 @@ import type { Guard } from '../types';
  * isPromise(100); // ↪ false
  * ```
  */
-export function isPromise(value: unknown): boolean {
+export function isPromise(value: unknown): value is Promise<unknown> {
   return isObjectLike(value) && _tagTester('Promise')(value);
 }
 (isPromise as Guard).expectation = 'be a promise object';

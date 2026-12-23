@@ -10,6 +10,18 @@ function getArguments(): unknown {
 }
 
 describe(isArgumentsObject.name, () => {
+  it('should refuse a look-alike that cannot be iterated', () => {
+    const fake = Object.defineProperties(
+      {},
+      {
+        [Symbol.toStringTag]: { value: 'Arguments' },
+        length: { value: 0 },
+        callee: { value() {} },
+      }
+    );
+    assert.strictEqual(isArgumentsObject(fake), false);
+  });
+
   it('should detect an arguments object', () => {
     assert.strictEqual(isArgumentsObject(getArguments()), true);
   });

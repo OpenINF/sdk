@@ -12,6 +12,7 @@ import {
   isTypedArrayName,
   objectTypeNames,
   typedArrayTypeNames,
+  type ObjectOfType,
 } from '../src/types';
 
 describe('isTypedArrayName', () => {
@@ -195,5 +196,34 @@ describe('isObjectOfType', () => {
 
     // @ts-expect-error -- a tag can be forged, so it cannot establish this type.
     isObjectOfType<Date>('Array');
+  });
+
+  it('should leave an object it refuses usable', () => {
+    const value: object = {};
+    if (!isObjectOfType('Set')(value)) {
+      assert.strictEqual(value.constructor, Object);
+    } else {
+      assert.fail('a plain object is not a Set');
+    }
+  });
+
+  it('should claim one of several types, not all of them', () => {
+    const type = 'Set' as 'Map' | 'Set';
+    const value: object = new Set();
+    if (isObjectOfType(type)(value)) {
+      // @ts-expect-error -- it may be a Set instead.
+      const map: ObjectOfType<'Map'> = value;
+      assert.strictEqual(map, value);
+    } else {
+      assert.fail('a Set is a Set');
+    }
+  });
+
+  it('should say what was expected', () => {
+    assert.strictEqual(
+      isObjectOfType('Set').expectation,
+      "be an object of type 'Set'"
+    );
+    assert.strictEqual(isOfType('string').expectation, "be of type 'string'");
   });
 });

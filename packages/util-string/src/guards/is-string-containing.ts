@@ -3,10 +3,24 @@
 
 // Adapted from TypeShield.
 
-import type { Guard } from '@openinf/util-core';
+import type { Guard, Tagged } from '@openinf/util-core';
+
+/**
+ * A string that contains `S`. When `S` is only known to be a `string`, there is
+ * no pattern to write, so the type is a brand instead.
+ * @since 3.0.0
+ * @category Text Processing
+ * @template S The substring.
+ */
+export type StringContaining<S extends string> = string extends S
+  ? Tagged<string, '__StringContaining__'>
+  : `${string}${S}${string}`;
 
 /**
  * Creates a guard that tests if a string value contains `substring`.
+ *
+ * A failed check can still be a string, so the guard refines to
+ * {@link StringContaining} rather than excluding all strings.
  * @since 3.0.0
  * @category Text Processing
  * @param substring The substring to search for.
@@ -22,8 +36,12 @@ import type { Guard } from '@openinf/util-core';
  * isStringContainingFoo('barbaz'); // ↪ false
  * ```
  */
-export function isStringContaining(substring: string): Guard<string> {
-  const guard: Guard<string> = (value: unknown): value is string =>
+export function isStringContaining<const S extends string>(
+  substring: S
+): Guard<StringContaining<S>> {
+  const guard: Guard<StringContaining<S>> = (
+    value: unknown
+  ): value is StringContaining<S> =>
     typeof value === 'string' && value.includes(substring);
   guard.expectation = () => `contain '${substring}'`;
   return guard;

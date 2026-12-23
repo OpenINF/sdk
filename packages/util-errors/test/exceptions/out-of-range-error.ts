@@ -45,4 +45,9 @@ describe(OutOfRangeError.name, () => {
   it('should throw when range is empty', () => {
     assert.throws(() => new OutOfRangeError('foo', '', -1));
   });
+
+  it('should leave a number written with an exponent as it is', () => {
+    const err = new OutOfRangeError('foo', '>= 0', 1e21);
+    assert.ok(err.message.endsWith('Received 1e+21'));
+  });
 });

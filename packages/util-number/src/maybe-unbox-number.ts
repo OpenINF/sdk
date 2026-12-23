@@ -25,5 +25,5 @@ const numberValueOf = (value: Number): number =>
  * ```
  */
 export function maybeUnboxNumber(value: number | Number): number {
-  return isNumberObject(value) ? numberValueOf(value) : (value as number);
+  return isNumberObject(value) ? numberValueOf(value) : value;
 }

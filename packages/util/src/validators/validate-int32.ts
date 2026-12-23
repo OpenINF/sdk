@@ -5,7 +5,7 @@
 
 import { isNumber, isString } from '@openinf/util-core';
 import { InvalidArgTypeError, OutOfRangeError } from '@openinf/util-errors';
-import { isInt32, isInteger } from '@openinf/util-number';
+import { isInt32, isInteger, type Int32 } from '@openinf/util-number';
 
 import { assertValue } from '../helpers/assert-value';
 
@@ -37,7 +37,7 @@ export function validateInt32(
   argName: string,
   min = -2147483648,
   max = 2147483647
-): void {
+): asserts value is Int32 {
   assertValue(isString, argName);
   assertValue(isInteger, min);
   assertValue(isInteger, max);

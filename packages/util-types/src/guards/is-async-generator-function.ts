@@ -3,7 +3,7 @@
 
 // Missing from Node.js
 
-import { _tagTester, isObjectLike } from '@openinf/util-core';
+import { _tagTester, isObjectLike, type Guard } from '@openinf/util-core';
 
 /**
  * Detects whether `value` is classified as an
@@ -13,7 +13,8 @@ import { _tagTester, isObjectLike } from '@openinf/util-core';
  * accessible, but can be obtained from existing instances/declarations.
  * This is a tag-and-shape heuristic, not an internal-brand guarantee. It
  * avoids calling ordinary getters, but a carefully constructed object or
- * proxy can produce false positives. Do not use it as a security boundary.
+ * proxy can produce false positives, and a genuine one given another
+ * `Symbol.toStringTag` is refused. Do not use it as a security boundary.
  * @since 3.0.0
  * @category Control Abstraction Objects
  * @param value The value to identify.
@@ -31,6 +32,10 @@ import { _tagTester, isObjectLike } from '@openinf/util-core';
  * isAsyncGeneratorFunction(async function* foo() {}); // ↪ true
  * ```
  */
-export function isAsyncGeneratorFunction(value: unknown): boolean {
+export function isAsyncGeneratorFunction(
+  value: unknown
+): value is AsyncGeneratorFunction {
   return isObjectLike(value) && _tagTester('AsyncGeneratorFunction')(value);
 }
+(isAsyncGeneratorFunction as Guard).expectation =
+  'be an async generator function';

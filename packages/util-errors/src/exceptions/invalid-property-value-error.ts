@@ -42,8 +42,8 @@ export class InvalidPropertyValueError extends NodeTypeError {
     super(
       'ERR_INVALID_PROPERTY_VALUE',
       `The value for the ${curlyQuote(propName)} property of the ` +
-        `${curlyQuote(objName)} object ${reason}${_getReceivedSubMsg(value)}`
+        `${curlyQuote(objName)} object ${reason}${_getReceivedSubMsg(value)}`,
+      'InvalidPropertyValueError'
     );
-    this.name = 'InvalidPropertyValueError';
   }
 }

@@ -3,10 +3,26 @@
 
 // Adapted from TypeShield.
 
-import type { Guard } from '@openinf/util-core';
+import type { Guard, Tagged } from '@openinf/util-core';
+
+/**
+ * A string that does not contain `S`.
+ * @since 3.0.0
+ * @category Text Processing
+ * @template S The substring.
+ */
+export type StringNotContaining<S extends string> = string extends S
+  ? Tagged<string, '__StringNotContaining__'>
+  : // One brand per substring, so that a union says "one of these", not "all".
+    S extends string
+    ? Tagged<string, `__StringNotContaining:${S}__`>
+    : never;
 
 /**
  * Creates a guard that tests if a string value does not contain `substring`.
+ *
+ * A failed check can still be a string, so the guard refines to
+ * {@link StringNotContaining} rather than excluding all strings.
  * @since 3.0.0
  * @category Text Processing
  * @param substring The substring to search for.
@@ -22,8 +38,12 @@ import type { Guard } from '@openinf/util-core';
  * isStringNotContainingFoo('foobar'); // ↪ false
  * ```
  */
-export function isStringNotContaining(substring: string): Guard<string> {
-  const guard: Guard<string> = (value: unknown): value is string =>
+export function isStringNotContaining<const S extends string>(
+  substring: S
+): Guard<StringNotContaining<S>> {
+  const guard: Guard<StringNotContaining<S>> = (
+    value: unknown
+  ): value is StringNotContaining<S> =>
     typeof value === 'string' && !value.includes(substring);
   guard.expectation = () => `not contain '${substring}'`;
   return guard;

@@ -3,7 +3,15 @@
 
 // Adapted from jQuery
 
-import { _isPlainObject } from '@openinf/util-core';
+import { _isPlainObject, type Guard, type Tagged } from '@openinf/util-core';
+
+/**
+ * An object {@link isPlainObject} accepted. The values of its properties are
+ * not checked, so each one is `unknown`.
+ * @since 3.0.0
+ * @category Fundamental Objects
+ */
+export type PlainObject = Tagged<Record<string, unknown>, '__PlainObject__'>;
 
 /**
  * Detects whether `value` is a plain object: an object whose `[[Prototype]]`
@@ -24,6 +32,9 @@ import { _isPlainObject } from '@openinf/util-core';
  * here. Proving that an object has no `[[MapData]]`, or any of the other
  * slots, would take a probe that throws for every kind of built-in, on every
  * plain object this is asked about.
+ *
+ * The type of a class instance and of an object literal can be the same, so a
+ * failed check excludes no type: the guard refines to {@link PlainObject}.
  * @since 3.0.0
  * @category Fundamental Objects
  * @param value The value to identify.
@@ -45,6 +56,7 @@ import { _isPlainObject } from '@openinf/util-core';
  * isPlainObject(Object.create(null)); // ↪ true
  * ```
  */
-export function isPlainObject(value: unknown): boolean {
+export function isPlainObject(value: unknown): value is PlainObject {
   return _isPlainObject(value);
 }
+(isPlainObject as Guard).expectation = 'be a plain object';

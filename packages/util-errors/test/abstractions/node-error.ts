@@ -2,8 +2,12 @@
 // This code is available under the MIT license found in the LICENSE file.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { inspect } from 'node:util';
 
 import { NodeError } from '../../src/abstractions/node-error';
+import { InvalidArgTypeError } from '../../src/exceptions/invalid-arg-type-error';
+import { OutOfRangeError } from '../../src/exceptions/out-of-range-error';
+import { UnhandledErrorError } from '../../src/exceptions/unhandled-error-error';
 
 describe(NodeError.name, () => {
   it('should replace only the stack header', () => {
@@ -32,5 +36,24 @@ describe(NodeError.name, () => {
     ]);
     assert.match(lines[2] ?? '', /^\s+at /);
     assert.ok(lines.slice(2).every((line) => line !== 'second line'));
+  });
+
+  it('should use one name in the stack, the name property and toString', () => {
+    for (const [error, name] of [
+      [new InvalidArgTypeError('a', 'string', 1), 'InvalidArgTypeError'],
+      [new OutOfRangeError('a', '>= 0', -1), 'OutOfRangeError'],
+      [new UnhandledErrorError('a'), 'UnhandledErrorError'],
+    ] as const) {
+      const header = `${name} [${error.code}]: ${error.message}`;
+      assert.strictEqual(error.name, name);
+      assert.strictEqual(String(error), header);
+      assert.strictEqual(error.stack?.split('\n')[0], header);
+    }
+  });
+
+  it('should print nothing beyond the stack and the code', () => {
+    const printed = inspect(new InvalidArgTypeError('a', 'string', 1));
+    assert.doesNotMatch(printed, /toString|name:/);
+    assert.match(printed, /code: 'ERR_INVALID_ARG_TYPE'/);
   });
 });

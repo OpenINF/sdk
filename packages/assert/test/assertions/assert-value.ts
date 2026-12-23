@@ -19,21 +19,21 @@ describe(assertValue.name, () => {
   it('should throw when the value fails the guard', () => {
     assert.throws(
       () => assertValue(isNumber, 'x'),
-      /Expected value to be a number but received: x/
+      /Expected value to be a number but received: 'x'/
     );
   });
 
   it('should use the provided name in the error message', () => {
     assert.throws(
       () => assertValue(isNumber, 'x', 'myVar'),
-      /Expected .myVar. to be a number but received: x/
+      /Expected .myVar. to be a number but received: 'x'/
     );
   });
 
   it('should use the provided expectation to override the default', () => {
     assert.throws(
       () => assertValue(isNumber, 'x', 'myVar', 'be a numeric value'),
-      /Expected .myVar. to be a numeric value but received: x/
+      /Expected .myVar. to be a numeric value but received: 'x'/
     );
   });
 

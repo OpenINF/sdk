@@ -5,7 +5,7 @@
 
 import { isNumber, isString } from '@openinf/util-core';
 import { InvalidArgTypeError, OutOfRangeError } from '@openinf/util-errors';
-import { isInteger, isUint32 } from '@openinf/util-number';
+import { isInteger, isUint32, type Uint32 } from '@openinf/util-number';
 
 import { assertValue } from '../helpers/assert-value';
 
@@ -36,7 +36,7 @@ export function validateUint32(
   value: unknown,
   argName: string,
   positive: boolean
-): void {
+): asserts value is Uint32 {
   assertValue(isString, argName);
   if (!isUint32(value)) {
     if (!isNumber(value)) {

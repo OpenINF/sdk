@@ -4,8 +4,18 @@
 import { NodeErrorAbstraction } from './node-error-abstraction';
 
 export class NodeRangeError extends NodeErrorAbstraction {
-  public constructor(code: string, message: string) {
-    super(RangeError.prototype.name, code, message);
+  public constructor(
+    code: string,
+    message: string,
+    name: string = RangeError.prototype.name
+  ) {
+    super(name, code, message);
+  }
+
+  // Repeated here because the wiring below puts the inherited one out of
+  // reach. On the prototype, it stays out of what `console.log` prints.
+  public override toString(): string {
+    return `${this.name} [${this.code}]: ${this.message}`;
   }
 }
 

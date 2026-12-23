@@ -1,7 +1,7 @@
 {
   "name": "@openinf/util-date",
   "version": "0.0.0",
-  "description": "Guards for ECMAScript dates: Date objects and the validity of their time value",
+  "description": "Guards for ECMAScript dates: Date objects, the validity of their time value, and Temporal types",
   "main": "./dist/cjs/index.js",
   "types": "./dist/cjs/index.d.ts",
   "exports": {

@@ -1,9 +1,19 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
+import type { Guard } from '@openinf/util-core';
 import { isBigIntObject, isNumberObject } from '@openinf/util-number';
 import { isBooleanObject, isSymbolObject } from '@openinf/util-object';
 import { isStringObject } from '@openinf/util-string';
+
+/**
+ * A primitive wrapped by its object equivalent.
+ * @since 3.0.0
+ * @category Type Conversion
+ */
+export type BoxedPrimitive = object &
+  // oxlint-disable-next-line typescript/no-wrapper-object-types -- the wrapper objects are what this names.
+  (Boolean | Number | String | Symbol | BigInt);
 
 /**
  * Detects whether `value` is a primitive wrapped by its object equivalent
@@ -32,7 +42,7 @@ import { isStringObject } from '@openinf/util-string';
  * isBoxedPrimitive(0); // ↪ false
  * ```
  */
-export function isBoxedPrimitive(value: unknown): boolean {
+export function isBoxedPrimitive(value: unknown): value is BoxedPrimitive {
   return (
     isBooleanObject(value) ||
     isStringObject(value) ||
@@ -41,3 +51,4 @@ export function isBoxedPrimitive(value: unknown): boolean {
     isBigIntObject(value)
   );
 }
+(isBoxedPrimitive as Guard).expectation = 'be a boxed primitive';

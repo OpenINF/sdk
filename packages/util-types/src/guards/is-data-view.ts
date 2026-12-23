@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import { _tagTester, isObjectLike } from '@openinf/util-core';
+import { _tagTester, isObjectLike, type Guard } from '@openinf/util-core';
 
 /**
  * Detects whether `value` is classified as a
@@ -19,6 +19,7 @@ import { _tagTester, isObjectLike } from '@openinf/util-core';
  * isDataView([]); // ↪ false
  * ```
  */
-export function isDataView(value: unknown): boolean {
+export function isDataView(value: unknown): value is DataView {
   return isObjectLike(value) && _tagTester('DataView')(value);
 }
+(isDataView as Guard).expectation = 'be a DataView object';

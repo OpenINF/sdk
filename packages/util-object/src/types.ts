@@ -6,6 +6,7 @@ import {
   type AnyFunction,
   type AnyObject,
   type Guard,
+  type Tagged,
 } from '@openinf/util-core';
 
 import { _toString } from './_internal/_to-string';
@@ -51,6 +52,28 @@ export interface PropertyDescriptor {
   writable?: boolean;
   get?(): any;
   set?(v: any): void;
+}
+
+/**
+ * A {@link PropertyDescriptor} for a property that is read and written through
+ * functions, as `isAccessorDescriptor` detects.
+ * @since 3.0.0
+ * @category Fundamental Objects
+ */
+export interface AccessorDescriptor extends PropertyDescriptor {
+  value?: never;
+  writable?: never;
+}
+
+/**
+ * A {@link PropertyDescriptor} for a property that holds a value, as
+ * `isDataDescriptor` detects.
+ * @since 3.0.0
+ * @category Fundamental Objects
+ */
+export interface DataDescriptor extends PropertyDescriptor {
+  get?: never;
+  set?: never;
 }
 
 /**
@@ -480,8 +503,14 @@ type TypeOfName = keyof TypeOfNameMap;
  * isBigInt(10); // ↪ false
  * ```
  */
-export function isOfType<T extends TypeOfName>(type: T) {
-  return (value: unknown): value is TypeOfNameMap[T] => typeof value === type;
+export function isOfType<T extends TypeOfName>(
+  type: T
+): Guard<TypeOfNameMap[T]> {
+  const guard: Guard<TypeOfNameMap[T]> = (
+    value: unknown
+  ): value is TypeOfNameMap[T] => typeof value === type;
+  guard.expectation = `be of type '${type}'`;
+  return guard;
 }
 
 /**
@@ -521,8 +550,21 @@ export const getObjectType = (value: unknown): ObjectTypeName | undefined => {
 };
 
 /**
+ * An object whose tag, as `getObjectType` reports it, is `T`.
+ * @since 3.0.0
+ * @category Data Types and Values
+ * @template T The type name.
+ */
+export type ObjectOfType<T extends ObjectTypeName> =
+  // One brand per name, so that a union says "one of these", not "all".
+  T extends ObjectTypeName ? Tagged<object, `__${T}__`> : never;
+
+/**
  * Creates a guard that tests whether `getObjectType` reports `type` for a
  * value.
+ *
+ * A failed check can still be an object, so the guard refines to
+ * {@link ObjectOfType} rather than excluding all objects.
  * @since 3.0.0
  * @category Data Types and Values
  * @param type The type name to test for.
@@ -537,7 +579,12 @@ export const getObjectType = (value: unknown): ObjectTypeName | undefined => {
  * isSetLike([]); // ↪ false
  * ```
  */
-export const isObjectOfType =
-  (type: ObjectTypeName) =>
-  (value: unknown): value is object =>
-    getObjectType(value) === type;
+export function isObjectOfType<T extends ObjectTypeName>(
+  type: T
+): Guard<ObjectOfType<T>> {
+  const guard: Guard<ObjectOfType<T>> = (
+    value: unknown
+  ): value is ObjectOfType<T> => getObjectType(value) === type;
+  guard.expectation = `be an object of type '${type}'`;
+  return guard;
+}

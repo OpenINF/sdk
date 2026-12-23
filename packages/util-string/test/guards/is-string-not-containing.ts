@@ -3,7 +3,33 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { isStringNotContaining } from '../../src/guards/is-string-not-containing';
+import {
+  isStringNotContaining,
+  type StringNotContaining,
+} from '../../src/guards/is-string-not-containing';
+
+function checkStringNotContainingTypes(
+  value: string,
+  substring: string,
+  either: 'foo' | 'bar'
+): void {
+  // A string with the substring is still possible, so `value` is still a
+  // string, whether or not the compiler knows what the substring is.
+  if (!isStringNotContaining('foo')(value)) void value.length;
+  if (!isStringNotContaining(substring)(value)) void value.length;
+  if (
+    isStringNotContaining('foo')(value) &&
+    !isStringNotContaining('bar')(value)
+  ) {
+    void value.length;
+  }
+  if (isStringNotContaining(either)(value)) {
+    // @ts-expect-error -- only one of the two was looked for.
+    const withoutBar: StringNotContaining<'bar'> = value;
+    void withoutBar;
+  }
+}
+void checkStringNotContainingTypes;
 
 describe(isStringNotContaining.name, () => {
   const isStringNotContainingFoo = isStringNotContaining('foo');

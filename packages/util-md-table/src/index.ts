@@ -26,7 +26,10 @@ function splitRow(row: string): string[] {
       consecutiveBackslashes = 0;
       endsWithDelimiter = true;
     } else {
-      cell += character;
+      // The backslash is there to keep the pipe from ending the cell, so it is
+      // not part of the content.
+      cell =
+        character === '|' ? `${cell.slice(0, -1)}|` : `${cell}${character}`;
       consecutiveBackslashes =
         character === '\\' ? consecutiveBackslashes + 1 : 0;
       endsWithDelimiter = false;
@@ -45,6 +48,9 @@ function splitRow(row: string): string[] {
 
 /**
  * Parses a Markdown table into an array of row objects keyed by header cell.
+ *
+ * A pipe escaped as `\|` is part of the cell's content, where it reads as a
+ * plain `|`. Any other Markdown in a cell is left as written.
  * @since 1.0.0
  * @category Text Processing
  * @param mdTbl A markdown table as a string.

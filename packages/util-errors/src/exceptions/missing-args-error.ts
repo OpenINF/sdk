@@ -17,36 +17,47 @@ import { NodeTypeError } from '../abstractions/node-type-error';
  * `InvalidArgTypeError` may be used instead.
  * @since 1.0.0
  * @category Fundamental Objects
- * @see https://nodejs.org/api/errors.html#ERR_MISSING_ARGS
+ * @see [`ERR_MISSING_ARGS`](https://nodejs.org/api/errors.html#ERR_MISSING_ARGS) in the Node.js documentation
  */
 export class MissingArgsError extends NodeTypeError {
-  /** @param args The names of the missing arguments. */
-  public constructor(...args: string[]) {
+  /**
+   * Creates a `MissingArgsError`.
+   * @param args The names of the missing arguments. An array lists
+   * alternatives, any one of which would do, and reads as `"a" or "b"`. No
+   * name, and no array, may be empty.
+   */
+  public constructor(...args: (string | readonly string[])[]) {
     assert(args.length > 0, 'At least one argument needs to be specified');
+    assert(
+      args.every(
+        (value) =>
+          value.length > 0 && [value].flat().every((name) => name !== '')
+      ),
+      'Every argument needs a name'
+    );
     let msg = 'The ';
     const len = args.length;
     const wrap = (a: string): string => curlyQuote(a);
 
-    args = args.map((value: string | string[]): string =>
-      Array.isArray(value)
-        ? [...value].map(wrap).join(' or ')
+    const names = args.map((value) =>
+      typeof value === 'object'
+        ? value.map(wrap).join(' or ')
         : wrap(String(value))
     );
 
     switch (len) {
       case 1:
-        msg += `${args[0]} argument`;
+        msg += `${names[0]} argument`;
         break;
       case 2:
-        msg += `${args[0]} and ${args[1]} arguments`;
+        msg += `${names[0]} and ${names[1]} arguments`;
         break;
       default:
-        msg += args.slice(0, len - 1).join(', ');
-        msg += `, and ${args[len - 1]} arguments`;
+        msg += names.slice(0, len - 1).join(', ');
+        msg += `, and ${names[len - 1]} arguments`;
         break;
     }
 
-    super('ERR_MISSING_ARGS', `${msg} must be specified`);
-    this.name = 'MissingArgsError';
+    super('ERR_MISSING_ARGS', `${msg} must be specified`, 'MissingArgsError');
   }
 }

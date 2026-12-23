@@ -5,6 +5,12 @@ import { describe, it } from 'node:test';
 
 import { isNonEmptyString } from '../../src/guards/is-non-empty-string';
 
+function checkNonEmptyStringTypes(value: string): void {
+  // The empty string is still possible, so `value` is still a string.
+  if (!isNonEmptyString(value)) void value.length;
+}
+void checkNonEmptyStringTypes;
+
 describe(isNonEmptyString.name, () => {
   it('should detect a non-empty string', () => {
     assert.strictEqual(isNonEmptyString('foo'), true);
