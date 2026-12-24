@@ -1,7 +1,11 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import { _tagTester, isObjectLike, type Guard } from '@openinf/util-core';
+import { isObjectLike, type Guard } from '@openinf/util-core';
+
+import { _functionKind } from '../_internal/_function-kind';
+
+const isKind = _functionKind('GeneratorFunction');
 
 /**
  * Detects whether `value` is classified as a
@@ -29,6 +33,6 @@ import { _tagTester, isObjectLike, type Guard } from '@openinf/util-core';
 export function isGeneratorFunction(
   value: unknown
 ): value is GeneratorFunction {
-  return isObjectLike(value) && _tagTester('GeneratorFunction')(value);
+  return isObjectLike(value) && isKind(value);
 }
 (isGeneratorFunction as Guard).expectation = 'be a generator function';

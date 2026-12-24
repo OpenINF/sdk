@@ -14,6 +14,7 @@ export * from './assertions/assert';
 
 // guards
 export * from './guards/is-comparable';
+export * from './guards/is-deep-equal';
 export * from './guards/is-deep-equal-to';
 export * from './guards/is-equal-to';
 export * from './guards/is-equatable';

@@ -138,6 +138,144 @@ function sourcePathIncludes(
   return false;
 }
 
+// How many pairs to merge before keeping track of the ones already merged. Most
+// merges are smaller than this, and tracking costs more than merging does. It
+// saves work only in a graph that reaches one object along many paths.
+const UNTRACKED = 64;
+
+/**
+ * Remembers which pairs of target and source are merged already.
+ *
+ * It counts the assignments that have changed a target and the getters that have
+ * been run, and keeps, for each pair at each depth, what that count was when the
+ * pair was last merged there. A pair reached again at the same depth with
+ * nothing changed and no getter run since would make the same assignments to the
+ * same values, and queue the same work, so it can be skipped, provided its own
+ * merge ran no getter, and no getter on either side, at or below the pair, could
+ * answer differently the second time. Without this, a source and a target that
+ * both reach one object along several paths queue it along every one of them,
+ * and a few such levels within the default depth multiply into more work than
+ * anyone would wait for.
+ */
+class SettledPairs {
+  #changes = 0;
+  #getterRuns = 0;
+  #getterRunsBefore = 0;
+  #lastQueued: TargetSourceDepth | undefined;
+  readonly #settled = new Map<
+    number,
+    WeakMap<object, WeakMap<object, number>>
+  >();
+  readonly #steadySource;
+  readonly #steadyTarget;
+
+  public constructor(depth: number, lastQueued: TargetSourceDepth | undefined) {
+    this.#lastQueued = lastQueued;
+    const version = (): number => this.#version();
+    this.#steadySource = steadinessWithin(
+      depth,
+      Object.keys,
+      isPlainObject,
+      version
+    );
+    this.#steadyTarget = steadinessWithin(
+      depth,
+      Object.getOwnPropertyNames,
+      (value) => !Array.isArray(value) && isObjectLike(value),
+      version
+    );
+  }
+
+  #version(): number {
+    return this.#changes + this.#getterRuns;
+  }
+
+  /**
+   * Notes that a property is about to be read.
+   * @param object The object it is on.
+   * @param key Its key.
+   */
+  public reading(object: object, key: string): void {
+    if (isAccessor(object, key)) this.#getterRuns += 1;
+  }
+
+  /**
+   * Notes that a property of a target is about to be assigned.
+   * @param target The target.
+   * @param key The property's key.
+   * @param value The new value.
+   */
+  public assigning(
+    target: Record<string, unknown>,
+    key: string,
+    value: unknown
+  ): void {
+    if (!holdsAlready(target, key, value)) this.#changes += 1;
+  }
+
+  /**
+   * Notes that a pair is about to be queued. One queued right after a different
+   * one changes what the queue will do, even though no target has changed yet: a
+   * pair skipped later as settled would otherwise lose its place after that
+   * other pair, and the other pair's values would win where this one's should.
+   * Queuing the pair just queued again changes nothing, which keeps shared
+   * objects cheap.
+   * @param next The pair.
+   */
+  public queuing(next: TargetSourceDepth): void {
+    const last = this.#lastQueued;
+    if (next.t !== last?.t || next.s !== last.s || next.d !== last.d) {
+      this.#changes += 1;
+    }
+    this.#lastQueued = next;
+  }
+
+  /**
+   * Whether merging a pair would change nothing. If it would, the merge is taken
+   * to start now.
+   * @param t The target.
+   * @param s The source.
+   * @param level The depth they are merged at.
+   * @returns `true` if the pair can be skipped.
+   */
+  public has(
+    t: Record<string, unknown>,
+    s: Record<string, unknown>,
+    level: number
+  ): boolean {
+    this.#getterRunsBefore = this.#getterRuns;
+    return (
+      this.#settled.get(level)?.get(t)?.get(s) === this.#version() &&
+      this.#steadySource(s, level) &&
+      this.#steadyTarget(t, level)
+    );
+  }
+
+  /**
+   * Records that a pair has been merged.
+   * @param t The target.
+   * @param s The source.
+   * @param level The depth they were merged at.
+   */
+  public add(t: object, s: object, level: number): void {
+    let byTarget = this.#settled.get(level);
+    if (byTarget === undefined) {
+      byTarget = new WeakMap();
+      this.#settled.set(level, byTarget);
+    }
+    let bySource = byTarget.get(t);
+    if (bySource === undefined) {
+      bySource = new WeakMap();
+      byTarget.set(t, bySource);
+    }
+    if (this.#getterRuns === this.#getterRunsBefore) {
+      bySource.set(s, this.#version());
+    } else {
+      bySource.delete(s);
+    }
+  }
+}
+
 /**
  * Deep merges source into target.
  *
@@ -188,141 +326,61 @@ export function deepMerge<T extends object, U extends object>(
   // it reindexes the array, and would make the traversal quadratic. An
   // array iterator rechecks `length` on each step, so entries
   // pushed below are still visited and the traversal stays breadth-first.
-  const root: TargetSourceDepth = {
-    t: target as Record<string, unknown>,
-    s: source as Record<string, unknown>,
-    d: 0,
-  };
-  const queue: TargetSourceDepth[] = [root];
-  // How many assignments so far have changed a target and getters have been
-  // run, and, for each pair of target and source at each depth, what that
-  // count was when the pair was last merged there. A pair reached again at
-  // the same depth with nothing changed and no getter run since would make
-  // the same assignments to the same values, and queue the same work, so it
-  // is skipped -- provided its own merge ran no getter, and no getter on
-  // either side, at or below the pair, could answer differently the second
-  // time. Without this, a source and a target that both reach one object
-  // along several paths queue it along every one of them, and a few such
-  // levels within the default depth multiply into more work than anyone
-  // would wait for.
-  let changes = 0;
-  let getterRuns = 0;
-  const settled = new Map<number, WeakMap<object, WeakMap<object, number>>>();
-  const version = (): number => changes + getterRuns;
-  const steadySource = steadinessWithin(
-    depth,
-    Object.keys,
-    isPlainObject,
-    version
-  );
-  const steadyTarget = steadinessWithin(
-    depth,
-    Object.getOwnPropertyNames,
-    (value) => !Array.isArray(value) && isObjectLike(value),
-    version
-  );
-  const read = (object: Record<string, unknown>, key: string): unknown => {
-    if (isAccessor(object, key)) getterRuns += 1;
-    return object[key];
-  };
-  // A pair queued right after a different one changes what the queue will
-  // do, even though no target has changed yet: a pair skipped later as
-  // settled would otherwise lose its place after that other pair, and the
-  // other pair's values would win where this one's should. Queuing the pair
-  // just queued again changes nothing, which keeps shared objects cheap.
-  let lastQueued = root;
-  const enqueue = (next: TargetSourceDepth): void => {
-    if (
-      next.t !== lastQueued.t ||
-      next.s !== lastQueued.s ||
-      next.d !== lastQueued.d
-    ) {
-      changes += 1;
-    }
-    lastQueued = next;
-    queue.push(next);
-  };
-  const assign = (
-    t: Record<string, unknown>,
-    key: string,
-    value: unknown
-  ): void => {
-    if (!holdsAlready(t, key, value)) changes += 1;
-    t[key] = value;
-  };
+  const queue: TargetSourceDepth[] = [
+    {
+      t: target as Record<string, unknown>,
+      s: source as Record<string, unknown>,
+      d: 0,
+    },
+  ];
+  let merged = 0;
+  let settled: SettledPairs | undefined;
 
   // BFS to ensure objects don't have recursive references at shallower depths.
   for (const { t, s, d, p } of queue) {
     if (sourcePathIncludes(p, s)) {
       throw new Error('Source object has a circular reference.');
     }
-    const path: SourcePath = { source: s, parent: p };
     if (t === s) {
       continue;
     }
+    merged += 1;
+    if (merged > UNTRACKED) {
+      settled ??= new SettledPairs(depth, queue.at(-1));
+    }
     // Past the depth limit every pair is assigned over alike.
     const level = Math.min(d, depth + 1);
-    let settledByTarget = settled.get(level);
-    if (settledByTarget === undefined) {
-      settledByTarget = new WeakMap();
-      settled.set(level, settledByTarget);
-    }
-    let settledFor = settledByTarget.get(t);
-    if (
-      settledFor?.get(s) === changes + getterRuns &&
-      steadySource(s, level) &&
-      steadyTarget(t, level)
-    ) {
+    if (settled?.has(t, s, level)) {
       continue;
     }
-    if (settledFor === undefined) {
-      settledFor = new WeakMap();
-      settledByTarget.set(t, settledFor);
-    }
-    const getterRunsBefore = getterRuns;
-    const settle = (): void => {
-      if (getterRuns === getterRunsBefore) {
-        settledFor.set(s, changes + getterRuns);
-      } else {
-        settledFor.delete(s);
-      }
-    };
-    if (d > depth) {
-      for (const key of Object.keys(s)) {
-        if (!_isUnsafeKey(key)) {
-          assign(t, key, read(s, key));
-        }
-      }
-      settle();
-      continue;
-    }
-    Object.keys(s).forEach((key) => {
+    const path: SourcePath = { source: s, parent: p };
+    for (const key of Object.keys(s)) {
       // Skipped silently: writing these would reach the target's prototype.
       if (_isUnsafeKey(key)) {
-        return;
+        continue;
       }
-      const newValue = read(s, key);
+      settled?.reading(s, key);
+      const newValue = s[key];
       // Perform a deep merge IFF both target and source have the same key,
       // the source's value is a plain object and the target's is an object.
-      if (hasOwn(t, key)) {
-        const oldValue = read(t, key);
+      if (d <= depth && hasOwn(t, key)) {
+        settled?.reading(t, key);
+        const oldValue = t[key];
         if (
           isPlainObject(newValue) &&
           !Array.isArray(oldValue) &&
           isObjectLike(oldValue)
         ) {
-          enqueue({
-            t: oldValue,
-            s: newValue,
-            d: d + 1,
-            p: path,
-          });
-          return;
+          const next = { t: oldValue, s: newValue, d: d + 1, p: path };
+          settled?.queuing(next);
+          queue.push(next);
+          continue;
         }
       }
-      assign(t, key, newValue);
-    });
-    settle();
+      settled?.assigning(t, key, newValue);
+      t[key] = newValue;
+    }
+    settled?.add(t, s, level);
   }
   return target as T & U;
 }

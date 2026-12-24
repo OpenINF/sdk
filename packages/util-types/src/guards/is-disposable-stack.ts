@@ -3,7 +3,9 @@
 
 // Missing from Node.js
 
-import { _tagTester, isObjectLike } from '@openinf/util-core';
+import { _globals, _slotCheck, isObjectLike } from '@openinf/util-core';
+
+const hasSlot = _slotCheck(_globals['DisposableStack'], 'disposed', 'get');
 
 /**
  * Detects whether `value` is
@@ -27,5 +29,5 @@ import { _tagTester, isObjectLike } from '@openinf/util-core';
  * ```
  */
 export function isDisposableStack(value: unknown): boolean {
-  return isObjectLike(value) && _tagTester('DisposableStack')(value);
+  return isObjectLike(value) && hasSlot(value);
 }

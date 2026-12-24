@@ -27,7 +27,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-import ts from 'typescript';
+import { importedModules } from './imported-modules.mts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
@@ -73,10 +73,7 @@ for (const directory of directories) {
 
   if (!NODE_ONLY.has(manifest.name)) {
     for (const file of fs.globSync(`${path.dirname(esmFile)}/**/*.mjs`)) {
-      const { importedFiles } = ts.preProcessFile(
-        fs.readFileSync(file, 'utf8')
-      );
-      for (const { fileName: source } of importedFiles) {
+      for (const source of importedModules(fs.readFileSync(file, 'utf8'))) {
         if (isBuiltin(source)) {
           failures.push(
             `${path.relative(ROOT, file)} imports ${source}, so a browser ` +

@@ -3,7 +3,14 @@
 
 // Adapted from jQuery
 
-import { _tagTester, isObject } from '@openinf/util-core';
+import { _isError, _isRegExp, _slotCheck, isObject } from '@openinf/util-core';
+
+import { isBooleanObject } from './is-boolean-object';
+import { isSymbolObject } from './is-symbol-object';
+
+const isDate = _slotCheck(Date, 'getTime', 'value', 'isDate');
+const isNumberObject = _slotCheck(Number, 'valueOf', 'value', 'isNumberObject');
+const isStringObject = _slotCheck(String, 'valueOf', 'value', 'isStringObject');
 
 /**
  * Names the kind of value `obj` is, in lower case: a `typeof` result for a
@@ -47,12 +54,12 @@ export function type(obj: unknown): string {
   } catch {
     return 'object';
   }
-  if (_tagTester('Boolean')(obj)) return 'boolean';
-  if (_tagTester('Number')(obj)) return 'number';
-  if (_tagTester('String')(obj)) return 'string';
-  if (_tagTester('Symbol')(obj)) return 'symbol';
-  if (_tagTester('Date')(obj)) return 'date';
-  if (_tagTester('RegExp')(obj)) return 'regexp';
-  if (_tagTester('Error')(obj)) return 'error';
+  if (isBooleanObject(obj)) return 'boolean';
+  if (isNumberObject(obj)) return 'number';
+  if (isStringObject(obj)) return 'string';
+  if (isSymbolObject(obj)) return 'symbol';
+  if (isDate(obj)) return 'date';
+  if (_isRegExp(obj)) return 'regexp';
+  if (_isError(obj)) return 'error';
   return 'object';
 }

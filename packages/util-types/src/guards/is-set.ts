@@ -1,7 +1,9 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import { _tagTester, isObjectLike, type Guard } from '@openinf/util-core';
+import { _slotCheck, isObjectLike, type Guard } from '@openinf/util-core';
+
+const hasSlot = _slotCheck(Set, 'has', 'value', 'isSet');
 
 /**
  * Detects whether `value` is classified as a
@@ -19,6 +21,6 @@ import { _tagTester, isObjectLike, type Guard } from '@openinf/util-core';
  * ```
  */
 export function isSet(value: unknown): value is Set<unknown> {
-  return isObjectLike(value) && _tagTester('Set')(value);
+  return isObjectLike(value) && hasSlot(value);
 }
 (isSet as Guard).expectation = 'be a Set object';

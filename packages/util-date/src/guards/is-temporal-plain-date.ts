@@ -1,7 +1,11 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import { _tagTester, isObjectLike, type Guard } from '@openinf/util-core';
+import { isObjectLike, type Guard } from '@openinf/util-core';
+
+import { _temporalCheck } from '../_internal/_temporal-check';
+
+const hasSlot = _temporalCheck('PlainDate', 'day');
 
 /**
  * Detects whether `value` is a
@@ -28,6 +32,6 @@ import { _tagTester, isObjectLike, type Guard } from '@openinf/util-core';
 export function isTemporalPlainDate(
   value: unknown
 ): value is Temporal.PlainDate {
-  return isObjectLike(value) && _tagTester('Temporal.PlainDate')(value);
+  return isObjectLike(value) && hasSlot(value);
 }
 (isTemporalPlainDate as Guard).expectation = 'be a Temporal.PlainDate';

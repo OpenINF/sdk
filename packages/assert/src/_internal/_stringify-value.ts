@@ -27,11 +27,11 @@ const UNAVAILABLE = /* safe */ '<unavailable value>';
  * @returns The description.
  */
 export function _stringifyValue(value: unknown): string {
-  if (
-    typeof value === 'string' ||
-    typeof value === 'number' ||
-    typeof value === 'bigint'
-  ) {
+  if (typeof value === 'number') {
+    return Object.is(value, -0) ? '-0' : String(value);
+  }
+  if (typeof value === 'bigint') return `${value}n`;
+  if (typeof value === 'string') {
     // Without these limits a long string is split into lines joined by `+`, and
     // a very long one is cut short, which can hide the part that differs.
     return _inspect(value, {

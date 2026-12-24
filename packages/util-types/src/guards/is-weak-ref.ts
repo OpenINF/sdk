@@ -3,7 +3,14 @@
 
 // Missing from Node.js
 
-import { _tagTester, isObjectLike, type Guard } from '@openinf/util-core';
+import {
+  _globals,
+  _slotCheck,
+  isObjectLike,
+  type Guard,
+} from '@openinf/util-core';
+
+const hasSlot = _slotCheck(_globals['WeakRef'], 'deref');
 
 /**
  * Detects whether `value` is
@@ -27,6 +34,6 @@ import { _tagTester, isObjectLike, type Guard } from '@openinf/util-core';
  * ```
  */
 export function isWeakRef(value: unknown): value is WeakRef<WeakKey> {
-  return isObjectLike(value) && _tagTester('WeakRef')(value);
+  return isObjectLike(value) && hasSlot(value);
 }
 (isWeakRef as Guard).expectation = 'be a WeakRef object';

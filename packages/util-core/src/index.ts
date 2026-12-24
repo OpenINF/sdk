@@ -27,7 +27,14 @@ export * from './guards/or';
 // is shared with the other @openinf packages rather than published for general
 // use, which is why its declarations are marked private and left out of the
 // API reference.
+export { _getPropertyDescriptor } from './_internal/_get-property-descriptor';
+export { _globals, _hostCheck, _slotCheck } from './_internal/_slot-check';
+export { _hasMethod } from './_internal/_has-method';
 export { _tagTester } from './_internal/_tag-tester';
+export { _isArguments } from './_internal/_is-arguments';
+export { _isError } from './_internal/_is-error';
+export { _isModule } from './_internal/_is-module';
+export { _isRegExp } from './_internal/_is-reg-exp';
 export { _hostModule } from './_internal/_host-module';
 export { _inspect } from './_internal/_inspect';
 export { _isPlainObject } from './_internal/_is-plain-object';

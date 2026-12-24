@@ -56,4 +56,16 @@ describe(NodeError.name, () => {
     assert.doesNotMatch(printed, /toString|name:/);
     assert.match(printed, /code: 'ERR_INVALID_ARG_TYPE'/);
   });
+
+  it('should let the stack be replaced, and give what was set', () => {
+    const error = new NodeError('ERR_TEST', '');
+    assert.match(error.stack ?? '', /^Error \[ERR_TEST\]\n\s+at /);
+    error.stack = 'replaced';
+    assert.strictEqual(error.stack, 'replaced');
+    assert.strictEqual(Object.keys(error).includes('stack'), false);
+    assert.match(
+      structuredClone(new NodeError('ERR_TEST', 'copied')).stack ?? '',
+      /copied/
+    );
+  });
 });

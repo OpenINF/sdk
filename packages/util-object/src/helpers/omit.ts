@@ -3,6 +3,9 @@
 
 import { _isUnsafeKey } from '../_internal/_is-unsafe-key';
 
+/** The keys that are never copied, whatever is asked for. */
+type NeverCopied = symbol | '__proto__' | 'constructor' | 'prototype';
+
 /**
  * What is left of `T` when any of its keys may have been removed: each property
  * it names may be missing, and an index signature stays as it is, since it
@@ -17,7 +20,9 @@ type AnyOmitted<T> = {
 /**
  * Creates an object with the given properties removed. Only own enumerable
  * string-keyed properties are kept; symbol keys and the keys `__proto__`,
- * `constructor` and `prototype` are always left out.
+ * `constructor` and `prototype` are always left out. So are the methods an
+ * instance gets from its class, which the result's type cannot tell apart from
+ * its own properties.
  * @since 1.0.0
  * @category Fundamental Objects
  * @param obj An object to remove properties from.
@@ -38,11 +43,10 @@ export function omit<T extends object, const K extends keyof T>(
   obj: T,
   props: readonly K[]
 ): string extends K
-  ? AnyOmitted<T>
+  ? AnyOmitted<Omit<T, NeverCopied>>
   : number extends K
-    ? AnyOmitted<T>
-    : // Symbol keys are never copied.
-      Omit<T, K | symbol>;
+    ? AnyOmitted<Omit<T, NeverCopied>>
+    : Omit<T, K | NeverCopied>;
 /**
  * Creates an object without the given properties, which are not known to be
  * keys of it, so any of its own may be missing from the result.
@@ -53,7 +57,7 @@ export function omit<T extends object, const K extends keyof T>(
 export function omit<T extends object>(
   obj: T,
   props: readonly PropertyKey[]
-): Partial<T>;
+): Partial<Omit<T, NeverCopied>>;
 export function omit(
   obj: object,
   props: readonly PropertyKey[]

@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import { _tagTester, isObjectLike, type Guard } from '@openinf/util-core';
+import { _isRegExp, isObjectLike, type Guard } from '@openinf/util-core';
 
 /**
  * Detects whether `value` is classified as a
@@ -29,6 +29,6 @@ import { _tagTester, isObjectLike, type Guard } from '@openinf/util-core';
  * ```
  */
 export function isRegExp(value: unknown): value is RegExp {
-  return isObjectLike(value) && _tagTester('RegExp')(value);
+  return isObjectLike(value) && _isRegExp(value);
 }
 (isRegExp as Guard).expectation = 'be a RegExp object';

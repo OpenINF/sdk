@@ -2,11 +2,13 @@
 // This code is available under the MIT license found in the LICENSE file.
 
 import {
-  _tagTester,
+  _slotCheck,
   isObjectLike,
   type Guard,
   type Tagged,
 } from '@openinf/util-core';
+
+const hasSlot = _slotCheck(WeakMap, 'has', 'value', 'isWeakMap');
 
 /**
  * Detects whether `value` is classified as a
@@ -28,6 +30,6 @@ import {
 export function isWeakMap(
   value: unknown
 ): value is Tagged<WeakMap<WeakKey, unknown>, '__WeakMap__'> {
-  return isObjectLike(value) && _tagTester('WeakMap')(value);
+  return isObjectLike(value) && hasSlot(value);
 }
 (isWeakMap as Guard).expectation = 'be a WeakMap object';

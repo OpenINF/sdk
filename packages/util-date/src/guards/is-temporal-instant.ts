@@ -1,7 +1,11 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import { _tagTester, isObjectLike, type Guard } from '@openinf/util-core';
+import { isObjectLike, type Guard } from '@openinf/util-core';
+
+import { _temporalCheck } from '../_internal/_temporal-check';
+
+const hasSlot = _temporalCheck('Instant', 'epochNanoseconds');
 
 /**
  * Detects whether `value` is a
@@ -26,6 +30,6 @@ import { _tagTester, isObjectLike, type Guard } from '@openinf/util-core';
  * ```
  */
 export function isTemporalInstant(value: unknown): value is Temporal.Instant {
-  return isObjectLike(value) && _tagTester('Temporal.Instant')(value);
+  return isObjectLike(value) && hasSlot(value);
 }
 (isTemporalInstant as Guard).expectation = 'be a Temporal.Instant';

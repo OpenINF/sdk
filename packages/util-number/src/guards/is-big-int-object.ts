@@ -1,7 +1,9 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import { _tagTester, isObjectLike, type Guard } from '@openinf/util-core';
+import { _slotCheck, isObjectLike, type Guard } from '@openinf/util-core';
+
+const hasSlot = _slotCheck(BigInt, 'valueOf', 'value', 'isBigIntObject');
 
 /**
  * Detects whether `value` is classified as a
@@ -21,6 +23,6 @@ import { _tagTester, isObjectLike, type Guard } from '@openinf/util-core';
  */
 // oxlint-disable-next-line typescript/no-wrapper-object-types -- the wrapper object is what this detects.
 export function isBigIntObject(value: unknown): value is object & BigInt {
-  return isObjectLike(value) && _tagTester('BigInt')(value);
+  return isObjectLike(value) && hasSlot(value);
 }
 (isBigIntObject as Guard).expectation = 'be a BigInt object';

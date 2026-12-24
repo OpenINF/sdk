@@ -3,7 +3,11 @@
 
 // Missing from Node.js
 
-import { _tagTester, isObjectLike, type Guard } from '@openinf/util-core';
+import { isObjectLike, type Guard } from '@openinf/util-core';
+
+import { _functionKind } from '../_internal/_function-kind';
+
+const isKind = _functionKind('AsyncGeneratorFunction');
 
 /**
  * Detects whether `value` is classified as an
@@ -35,7 +39,7 @@ import { _tagTester, isObjectLike, type Guard } from '@openinf/util-core';
 export function isAsyncGeneratorFunction(
   value: unknown
 ): value is AsyncGeneratorFunction {
-  return isObjectLike(value) && _tagTester('AsyncGeneratorFunction')(value);
+  return isObjectLike(value) && isKind(value);
 }
 (isAsyncGeneratorFunction as Guard).expectation =
   'be an async generator function';

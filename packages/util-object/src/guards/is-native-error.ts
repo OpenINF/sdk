@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import { _tagTester, isObjectLike, type Guard } from '@openinf/util-core';
+import { _isError, isObjectLike, type Guard } from '@openinf/util-core';
 
 /**
  * Determines whether the passed value is one of the native error types:
@@ -35,6 +35,6 @@ import { _tagTester, isObjectLike, type Guard } from '@openinf/util-core';
  * ```
  */
 export function isNativeError(value: unknown): value is globalThis.Error {
-  return isObjectLike(value) && _tagTester('Error')(value);
+  return isObjectLike(value) && _isError(value);
 }
 (isNativeError as Guard).expectation = 'be a native Error object';

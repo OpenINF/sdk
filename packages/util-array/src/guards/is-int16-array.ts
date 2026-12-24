@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import { _tagTester, isObjectLike, type Guard } from '@openinf/util-core';
+import { _typedArrayName, isObjectLike, type Guard } from '@openinf/util-core';
 
 /**
  * Detects whether `value` is classified as an
@@ -20,6 +20,6 @@ import { _tagTester, isObjectLike, type Guard } from '@openinf/util-core';
  * ```
  */
 export function isInt16Array(value: unknown): value is Int16Array {
-  return isObjectLike(value) && _tagTester('Int16Array')(value);
+  return isObjectLike(value) && _typedArrayName(value) === 'Int16Array';
 }
 (isInt16Array as Guard).expectation = 'be an Int16Array object';

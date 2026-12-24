@@ -1,7 +1,19 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import { _tagTester, isObjectLike, type Guard } from '@openinf/util-core';
+import {
+  _globals,
+  _slotCheck,
+  isObjectLike,
+  type Guard,
+} from '@openinf/util-core';
+
+const hasSlot = _slotCheck(
+  _globals['SharedArrayBuffer'],
+  'byteLength',
+  'get',
+  'isSharedArrayBuffer'
+);
 
 /**
  * Detects whether `value` is classified as a
@@ -24,6 +36,6 @@ import { _tagTester, isObjectLike, type Guard } from '@openinf/util-core';
 export function isSharedArrayBuffer(
   value: unknown
 ): value is SharedArrayBuffer {
-  return isObjectLike(value) && _tagTester('SharedArrayBuffer')(value);
+  return isObjectLike(value) && hasSlot(value);
 }
 (isSharedArrayBuffer as Guard).expectation = 'be a SharedArrayBuffer object';

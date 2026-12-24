@@ -3,7 +3,21 @@
 
 // Missing from Node.js
 
-import { _tagTester, isObjectLike, type Guard } from '@openinf/util-core';
+import {
+  _globals,
+  _slotCheck,
+  isObjectLike,
+  type Guard,
+} from '@openinf/util-core';
+
+// Unregistering a symbol that nothing was registered with removes nothing.
+const hasSlot = _slotCheck(
+  _globals['FinalizationRegistry'],
+  'unregister',
+  'value',
+  '',
+  [Symbol('unregistered')]
+);
 
 /**
  * Detects whether `value` is
@@ -29,7 +43,7 @@ import { _tagTester, isObjectLike, type Guard } from '@openinf/util-core';
 export function isFinalizationRegistry(
   value: unknown
 ): value is FinalizationRegistry<unknown> {
-  return isObjectLike(value) && _tagTester('FinalizationRegistry')(value);
+  return isObjectLike(value) && hasSlot(value);
 }
 (isFinalizationRegistry as Guard).expectation =
   'be a FinalizationRegistry object';

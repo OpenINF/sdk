@@ -40,15 +40,16 @@ predicate catches that exception and returns `false`.
 | Maps, sets, weak maps, weak sets                                                                           | Captured `has` methods                                                        | Internal-slot check                                           |
 | Dates, boxed primitives                                                                                    | Captured `getTime` or `valueOf`                                               | Internal-slot check                                           |
 | Regular expressions                                                                                        | Captured `source` getter                                                      | Internal-slot check; does not change `lastIndex`              |
-| Buffers, data views                                                                                        | Captured `byteLength` or `buffer` getter                                      | Internal-slot check; accepts detached and out-of-bounds views |
+| Data views                                                                                                 | Captured `ArrayBuffer.isView`                                                 | Internal-slot check; accepts detached and out-of-bounds views |
+| Buffers                                                                                                    | Captured `byteLength` getter                                                  | Internal-slot check; accepts detached buffers                 |
 | Typed arrays                                                                                               | Captured `%TypedArray%` tag getter                                            | Reads the internal element type, not the object's tag         |
 | Weak refs, finalization registries, disposable stacks                                                      | Captured `deref`, `unregister`, `disposed`                                    | Internal-slot check; leaves the value as it found it          |
 | WebAssembly modules                                                                                        | Captured `WebAssembly.Module.exports`                                         | Host brand check; returns `false` if WebAssembly is absent    |
 | Errors                                                                                                     | `Error.isError`, or Node.js's `types.isNativeError`                           | Internal brand check; tag fallback on other older engines     |
-| Arguments, promises, async/generator functions and objects, iterators, iterator helpers, module namespaces | Tag, source, and descriptor checks                                            | Best effort; an object inheriting the real prototype passes   |
+| Arguments, promises, async/generator functions and objects, iterators, iterator helpers, module namespaces | Tag, source, and descriptor checks                                            | Best effort, unless the host can say, as described below      |
 | Buffer state, raw JSON                                                                                     | Captured `detached`, `resizable` and `growable` getters, and `JSON.isRawJSON` | Internal-slot check; reads state without changing it          |
-| Proxies                                                                                                    | Captured `Array.isArray`                                                      | Detects revoked proxies only; live proxies remain opaque      |
-| Native external values                                                                                     | Compatibility stub                                                            | Always `false`; detection requires engine support             |
+| Proxies                                                                                                    | The host's `types.isProxy`, or captured `Array.isArray`                       | Any proxy where the host can say; only revoked ones elsewhere |
+| Native external values                                                                                     | The host's `types.isExternal`                                                 | `false` where the host cannot say                             |
 
 The internal-slot checks accept values from other realms, including subclasses
 and genuine objects with custom tags or overridden methods. They reject proxies
@@ -58,9 +59,12 @@ package is loaded; this is not a defense against a compromised host environment.
 
 Where the host has `node:util`, as Node.js, Deno and Bun do, its `types` answer
 for maps, sets, weak maps, weak sets, dates, boxed primitives, regular
-expressions, buffers and data views. They read the same internal slots and give
-the same answers, without the cost of the exception that a captured method
-throws for every value of another type.
+expressions and buffers. They read the same internal slots and give the same
+answers, without the cost of the exception that a captured method throws for
+every value of another type. They also answer for promises, map and set
+iterators, arguments objects, module namespaces, proxies and external values,
+and there the answer is certain rather than a best effort, for a look-alike or a
+genuine object with a custom tag as well.
 
 On the Node.js 22 line, which has no `Error.isError`, `node:util`'s
 `types.isNativeError` asks V8 the same question, reached through
@@ -70,19 +74,20 @@ cross-realm error tag, which only an object with `[[ErrorData]]` reports, and
 fall back to local `Error.prototype` ancestry when a custom tag hides it. Forged
 prototypes and proxy traps can still fool that fallback.
 
-For opaque types, the Underscore tag fallback reads property descriptors instead
-of invoking ordinary tag or method getters. It also checks expected methods and
-descriptors, uses captured `Function.prototype.toString` for async/generator
-function syntax, and validates the observable invariants of module namespace
-objects. These filters reject a plain object that only sets a tag, but a
-carefully constructed object or proxy can still pass. `isPromise`,
-`isGeneratorObject`, `isAsyncGenerator`, `isIteratorHelper` and the array,
-string, RegExp string, map and set iterator guards only ask for the methods
-their type has, so an object made with `Object.create` from the real prototype
-inherits those methods and the tag, and passes. Thrown proxy traps return
-`false`. `isProxy` can identify revoked proxies because the standard `IsArray`
-operation exposes revocation without invoking user traps; it cannot identify a
-live proxy. None of these best-effort checks is a security boundary.
+For the other opaque types, and for all of them where there is no `node:util`,
+the Underscore tag fallback reads property descriptors instead of invoking
+ordinary tag or method getters. It also checks expected methods and descriptors,
+uses captured `Function.prototype.toString` for async/generator function syntax,
+and validates the observable invariants of module namespace objects. These
+filters reject a plain object that only sets a tag, but a carefully constructed
+object or proxy can still pass. `isPromise`, `isGeneratorObject`,
+`isAsyncGenerator`, `isIteratorHelper` and the array, string, RegExp string, map
+and set iterator guards only ask for the methods their type has, so an object
+made with `Object.create` from the real prototype inherits those methods and the
+tag, and passes. Thrown proxy traps return `false`. Without a host to ask,
+`isProxy` can identify revoked proxies because the standard `IsArray` operation
+exposes revocation without invoking user traps; it cannot identify a live proxy.
+None of these best-effort checks is a security boundary.
 
 ## Why this approach
 
