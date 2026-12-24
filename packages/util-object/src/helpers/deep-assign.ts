@@ -25,13 +25,13 @@ import { _mixin } from '../_internal/_mixin';
  * ```
  */
 export function deepAssign<
-  T extends Record<string, unknown>,
-  U extends Record<string, unknown>,
-  V extends Record<string, unknown>,
-  W extends Record<string, unknown>,
-  X extends Record<string, unknown>,
-  Y extends Record<string, unknown>,
-  Z extends Record<string, unknown>,
+  T extends object,
+  U extends object,
+  V extends object,
+  W extends object,
+  X extends object,
+  Y extends object,
+  Z extends object,
 >(
   target: T,
   source1: U,
@@ -42,12 +42,12 @@ export function deepAssign<
   source6: Z
 ): T & U & V & W & X & Y & Z;
 export function deepAssign<
-  T extends Record<string, unknown>,
-  U extends Record<string, unknown>,
-  V extends Record<string, unknown>,
-  W extends Record<string, unknown>,
-  X extends Record<string, unknown>,
-  Y extends Record<string, unknown>,
+  T extends object,
+  U extends object,
+  V extends object,
+  W extends object,
+  X extends object,
+  Y extends object,
 >(
   target: T,
   source1: U,
@@ -57,27 +57,27 @@ export function deepAssign<
   source5: Y
 ): T & U & V & W & X & Y;
 export function deepAssign<
-  T extends Record<string, unknown>,
-  U extends Record<string, unknown>,
-  V extends Record<string, unknown>,
-  W extends Record<string, unknown>,
-  X extends Record<string, unknown>,
+  T extends object,
+  U extends object,
+  V extends object,
+  W extends object,
+  X extends object,
 >(target: T, source1: U, source2: V, source3: W, source4: X): T & U & V & W & X;
 export function deepAssign<
-  T extends Record<string, unknown>,
-  U extends Record<string, unknown>,
-  V extends Record<string, unknown>,
-  W extends Record<string, unknown>,
+  T extends object,
+  U extends object,
+  V extends object,
+  W extends object,
 >(target: T, source1: U, source2: V, source3: W): T & U & V & W;
 export function deepAssign<
-  T extends Record<string, unknown>,
-  U extends Record<string, unknown>,
-  V extends Record<string, unknown>,
+  T extends object,
+  U extends object,
+  V extends object,
 >(target: T, source1: U, source2: V): T & U & V;
-export function deepAssign<
-  T extends Record<string, unknown>,
-  U extends Record<string, unknown>,
->(target: T, source: U): T & U;
+export function deepAssign<T extends object, U extends object>(
+  target: T,
+  source: U
+): T & U;
 export function deepAssign(
   target: Record<string, unknown>,
   ...sources: Record<string, unknown>[]

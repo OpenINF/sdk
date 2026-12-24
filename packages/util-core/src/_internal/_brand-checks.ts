@@ -1,9 +1,18 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
+import { _hostModule } from './_host-module';
 import { _typedArrayName } from './_typed-array-name';
 
 type Predicate = (value: unknown) => boolean;
+
+// Node.js, Deno and Bun can read an internal slot without calling a method that
+// throws when it is missing. The answers are the same as the probes below give,
+// but a probe that fails has to build an error and its stack first, which costs
+// a hundred times more, and a guard is asked about other types all the time.
+const hostTypes = _hostModule<{ types?: Record<string, Predicate> }>(
+  'node:util'
+)?.['types'];
 
 const { apply } = Reflect;
 const { getOwnPropertyDescriptor } = Object;
@@ -53,24 +62,8 @@ const errorIsError = (Error as ErrorConstructor & { isError?: Predicate })[
 
 // The Node.js 22 line has no Error.isError, but its util.types.isNativeError
 // asks V8 the same question about [[ErrorData]], so a supported Node.js answers
-// alike on every line. process.getBuiltinModule reaches it without importing a
-// host module, and anywhere else, this is undefined.
-const hostIsNativeError = ((): Predicate | undefined => {
-  try {
-    const host = globalThis as unknown as {
-      process?: {
-        getBuiltinModule?(
-          id: string
-        ): { types?: { isNativeError?: Predicate } } | undefined;
-      };
-    };
-    return host['process']?.['getBuiltinModule']?.('node:util')?.['types']?.[
-      'isNativeError'
-    ];
-  } catch {
-    return undefined;
-  }
-})();
+// alike on every line.
+const hostIsNativeError = hostTypes?.['isNativeError'];
 const moduleExports = (
   globalThis as unknown as {
     WebAssembly?: { Module: { exports(this: void, value: unknown): unknown } };
@@ -140,27 +133,62 @@ const globals = globalThis as unknown as Record<
  * @private
  */
 export const _brandChecks: ReadonlyMap<string, Predicate> = new Map([
-  ['ArrayBuffer', receiverCheck(ArrayBuffer.prototype, 'byteLength', 'get')],
-  ['BigInt', receiverCheck(BigInt.prototype, 'valueOf')],
-  ['Boolean', receiverCheck(Boolean.prototype, 'valueOf')],
+  [
+    'ArrayBuffer',
+    hostTypes?.['isArrayBuffer'] ??
+      receiverCheck(ArrayBuffer.prototype, 'byteLength', 'get'),
+  ],
+  [
+    'BigInt',
+    hostTypes?.['isBigIntObject'] ?? receiverCheck(BigInt.prototype, 'valueOf'),
+  ],
+  [
+    'Boolean',
+    hostTypes?.['isBooleanObject'] ??
+      receiverCheck(Boolean.prototype, 'valueOf'),
+  ],
   // The buffer getter still succeeds when the view is detached or out of bounds.
-  ['DataView', receiverCheck(DataView.prototype, 'buffer', 'get')],
-  ['Date', receiverCheck(Date.prototype, 'getTime')],
-  ['Map', receiverCheck(Map.prototype, 'has')],
-  ['Number', receiverCheck(Number.prototype, 'valueOf')],
+  [
+    'DataView',
+    hostTypes?.['isDataView'] ??
+      receiverCheck(DataView.prototype, 'buffer', 'get'),
+  ],
+  ['Date', hostTypes?.['isDate'] ?? receiverCheck(Date.prototype, 'getTime')],
+  ['Map', hostTypes?.['isMap'] ?? receiverCheck(Map.prototype, 'has')],
+  [
+    'Number',
+    hostTypes?.['isNumberObject'] ?? receiverCheck(Number.prototype, 'valueOf'),
+  ],
   // The source getter specially accepts its own prototype, which has no slots.
-  ['RegExp', (value) => value !== regExpPrototype && regExpSource(value)],
-  ['Set', receiverCheck(Set.prototype, 'has')],
+  [
+    'RegExp',
+    hostTypes?.['isRegExp'] ??
+      ((value) => value !== regExpPrototype && regExpSource(value)),
+  ],
+  ['Set', hostTypes?.['isSet'] ?? receiverCheck(Set.prototype, 'has')],
   [
     'SharedArrayBuffer',
     typeof SharedArrayBuffer === 'undefined'
       ? () => false
-      : receiverCheck(SharedArrayBuffer.prototype, 'byteLength', 'get'),
+      : (hostTypes?.['isSharedArrayBuffer'] ??
+        receiverCheck(SharedArrayBuffer.prototype, 'byteLength', 'get')),
   ],
-  ['String', receiverCheck(String.prototype, 'valueOf')],
-  ['Symbol', receiverCheck(Symbol.prototype, 'valueOf')],
-  ['WeakMap', receiverCheck(WeakMap.prototype, 'has')],
-  ['WeakSet', receiverCheck(WeakSet.prototype, 'has')],
+  [
+    'String',
+    hostTypes?.['isStringObject'] ?? receiverCheck(String.prototype, 'valueOf'),
+  ],
+  [
+    'Symbol',
+    hostTypes?.['isSymbolObject'] ?? receiverCheck(Symbol.prototype, 'valueOf'),
+  ],
+  [
+    'WeakMap',
+    hostTypes?.['isWeakMap'] ?? receiverCheck(WeakMap.prototype, 'has'),
+  ],
+  [
+    'WeakSet',
+    hostTypes?.['isWeakSet'] ?? receiverCheck(WeakSet.prototype, 'has'),
+  ],
   [
     'Error',
     errorIsError ??

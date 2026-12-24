@@ -32,4 +32,45 @@ describe(omit.name, () => {
       false
     );
   });
+
+  it('should type the result without the properties removed', () => {
+    interface User {
+      name: string;
+      password: string;
+    }
+    const user: User = { name: 'Ada', password: 'hunter2' };
+    const shown = omit(user, ['password']);
+    const name: string = shown.name;
+    assert.strictEqual(name, 'Ada');
+    // @ts-expect-error The property is gone, from the type as well.
+    assert.strictEqual(shown.password, undefined);
+
+    const counts: Record<string, number> = { a: 1, b: 2 };
+    const names: string[] = ['b'];
+    const rest: Record<string, number> = omit(counts, names);
+    assert.deepStrictEqual(rest, { a: 1 });
+
+    // Which of its properties are left is not known, so each may be missing.
+    const some: { name?: string } = omit(user, names);
+    assert.strictEqual(some.name, 'Ada');
+
+    // A property named beside an index signature may be missing too.
+    const labels: { [key: string]: string; name: string } = { name: 'Ada' };
+    const left = omit(labels, ['name'] as string[]);
+    // @ts-expect-error It was removed here, and the type allows for that.
+    const missing: string = left.name;
+    assert.strictEqual(missing, undefined);
+  });
+
+  it('should leave symbol keys out of the type as well', () => {
+    const id = Symbol('id');
+    const rest = omit({ [id]: 'x', a: 1, b: 2 }, ['a']);
+    // @ts-expect-error It is not copied.
+    assert.strictEqual(rest[id], undefined);
+    assert.strictEqual(rest.b, 2);
+  });
+
+  it('should take a number for the property it names', () => {
+    assert.deepStrictEqual(omit({ 1: 'a', 2: 'b' }, [1]), { 2: 'b' });
+  });
 });

@@ -14,7 +14,7 @@
 //     `is-mingw` dependency. That removes a synchronous subprocess launch
 //     from what should be a cheap string helper.
 
-import { release } from 'node:os';
+import { _hostModule } from '@openinf/util-core';
 
 /**
  * Terminal types known to understand ANSI/VT100 escape sequences, matched
@@ -75,7 +75,8 @@ export function supportsAnsi(): boolean {
   const env = process.env;
 
   if (process.platform === 'win32') {
-    if (windowsSupportsAnsi(release())) return true;
+    const release = _hostModule<{ release(): string }>('node:os')?.['release'];
+    if (windowsSupportsAnsi(release?.() ?? '')) return true;
 
     // MSYS2/MinGW shells (Mintty) set MSYSTEM, e.g. `MINGW64` or `MSYS`.
     if (env['MSYSTEM']) return true;

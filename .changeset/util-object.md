@@ -12,6 +12,8 @@ First release from the OpenINF SDK repository.
 - `deepMerge` merges plain objects only. Any other object on the source, such as
   a class instance, replaces what the target holds. Its properties were copied
   into the target's object.
+- `omit` returns the type of the object without the properties removed, rather
+  than a `Record`.
 - `objectsEqualShallow` tells a property set to `undefined` from a missing one.
 
 **Security:**
@@ -30,6 +32,8 @@ First release from the OpenINF SDK repository.
 
 **Added:**
 
+- `deepMerge` and `omit` accept an object typed with an `interface`, and what
+  `deepMerge` returns has the types of both objects.
 - `hasOwn` narrows the object it is given, so the property can be read without a
   cast.
 - Copying and merging: `clone`, `create`, `mixin`, `deepMixin` and `deepAssign`.

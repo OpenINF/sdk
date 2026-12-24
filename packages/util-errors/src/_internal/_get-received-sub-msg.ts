@@ -3,8 +3,7 @@
 
 // Adapted from Node.js
 
-import { inspect as utilInspect } from 'node:util';
-
+import { _inspect } from '@openinf/util-core';
 import { hasOwn } from '@openinf/util-object';
 import { curlyQuote } from '@openinf/util-text';
 
@@ -35,7 +34,7 @@ export function _getReceivedSubMsg(value: unknown): string {
     // that already quotes the value. Unwrap only that placeholder form:
     // slicing unconditionally would empty out `{}` and `[]`, and chop the
     // first and last character off a Date, RegExp, or Error.
-    const inspected = utilInspect(value, { depth: -1, colors: false });
+    const inspected = _inspect(value, { depth: -1, colors: false });
     const unwrapped = /^\[[^[\]]+\]$/.test(inspected)
       ? inspected.slice(1, -1)
       : inspected;

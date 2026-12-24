@@ -39,7 +39,7 @@ export function _getInvalidTypeSubMsg(
   for (const value of expected) {
     assert(
       typeof value === 'string',
-      `All expected entries have to be of type ${curlyQuote('string')}`
+      () => `All expected entries have to be of type ${curlyQuote('string')}`
     );
     if (kTypes.includes(value)) {
       types.push(value.toLowerCase());
@@ -48,7 +48,8 @@ export function _getInvalidTypeSubMsg(
     } else {
       assert(
         value !== 'object',
-        `The value ${curlyQuote('object')} should be written as ` +
+        () =>
+          `The value ${curlyQuote('object')} should be written as ` +
           `${curlyQuote('Object')}`
       );
       other.push(value);

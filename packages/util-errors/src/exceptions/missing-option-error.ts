@@ -20,7 +20,8 @@ export class MissingOptionError extends NodeTypeError {
   public constructor(optName: string) {
     assert(
       typeof optName === 'string',
-      `The ${curlyQuote('optName')} argument must be of type ` +
+      () =>
+        `The ${curlyQuote('optName')} argument must be of type ` +
         curlyQuote('string')
     );
     super(

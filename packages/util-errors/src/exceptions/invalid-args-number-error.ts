@@ -23,17 +23,20 @@ export class InvalidArgsNumberError extends NodeTypeError {
   public constructor(funcName: string, expected: number, value: number) {
     assert(
       typeof funcName === 'string',
-      `The ${curlyQuote('funcName')} argument must be of type ` +
+      () =>
+        `The ${curlyQuote('funcName')} argument must be of type ` +
         `${curlyQuote('string')}`
     );
     assert(
       typeof expected === 'number',
-      `The ${curlyQuote('expected')} argument must be of type ` +
+      () =>
+        `The ${curlyQuote('expected')} argument must be of type ` +
         `${curlyQuote('number')}`
     );
     assert(
       typeof value === 'number',
-      `The ${curlyQuote('value')} argument must be of type ` +
+      () =>
+        `The ${curlyQuote('value')} argument must be of type ` +
         `${curlyQuote('number')}`
     );
     super(

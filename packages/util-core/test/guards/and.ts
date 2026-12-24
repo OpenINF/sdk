@@ -30,4 +30,17 @@ describe(and.name, () => {
         : isPositiveNumber.expectation;
     assert.strictEqual(expectation, 'be a number and be a positive number');
   });
+
+  it('should combine any number of guards, keeping the types', () => {
+    const has =
+      <K extends string>(key: K) =>
+      (value: unknown): value is Record<K, number> =>
+        typeof value === 'object' && value !== null && key in value;
+    const guard = and(has('a'), has('b'), has('c'), has('d'), has('e'));
+    const value: unknown = { a: 1, b: 2, c: 3, d: 4, e: 5 };
+    assert.ok(guard(value));
+    const sum: number = value.a + value.b + value.c + value.d + value.e;
+    assert.strictEqual(sum, 15);
+    assert.strictEqual(guard({ a: 1, b: 2, c: 3, d: 4 }), false);
+  });
 });

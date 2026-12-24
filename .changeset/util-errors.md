@@ -23,5 +23,6 @@ First release from the OpenINF SDK repository.
 
 **Added:**
 
+- The package can be bundled for a browser.
 - `OutOfRangeError`, for a value outside the accepted range.
 - `MissingArgsError` accepts an array of alternatives for an argument.

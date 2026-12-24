@@ -16,11 +16,18 @@
 // names for `import`, and compares what it exports with what `require` of the
 // same package returns. The two builds come from one source, so they should
 // agree exactly.
+//
+// It also refuses an import of a Node.js module from any package that is meant
+// to run elsewhere. One such import, anywhere in what an entry point reaches,
+// makes a bundler targeting browsers fail on every consumer of the package,
+// while everything that runs here goes on working.
 import fs from 'node:fs';
-import { createRequire } from 'node:module';
+import { createRequire, isBuiltin } from 'node:module';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+
+import ts from 'typescript';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
@@ -31,6 +38,9 @@ interface Manifest {
   main?: string;
   exports?: { '.'?: { import?: { default?: string } } };
 }
+
+/** The packages that read and write files, and so only run on Node.js. */
+const NODE_ONLY = new Set(['@openinf/gh-file-importer']);
 
 const failures: string[] = [];
 let checked = 0;
@@ -59,6 +69,22 @@ for (const directory of directories) {
       `${manifest.name} is not built; run \`pnpm run build\` first.\n`
     );
     process.exit(1);
+  }
+
+  if (!NODE_ONLY.has(manifest.name)) {
+    for (const file of fs.globSync(`${path.dirname(esmFile)}/**/*.mjs`)) {
+      const { importedFiles } = ts.preProcessFile(
+        fs.readFileSync(file, 'utf8')
+      );
+      for (const { fileName: source } of importedFiles) {
+        if (isBuiltin(source)) {
+          failures.push(
+            `${path.relative(ROOT, file)} imports ${source}, so a browser ` +
+              'bundle of it fails; reach it with _hostModule instead'
+          );
+        }
+      }
+    }
   }
 
   let namespace: Record<string, unknown>;

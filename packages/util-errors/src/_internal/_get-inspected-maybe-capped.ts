@@ -3,8 +3,7 @@
 
 // Adapted from Node.js
 
-import { inspect as utilInspect } from 'node:util';
-
+import { _inspect } from '@openinf/util-core';
 import { curlyQuote, ellipsify } from '@openinf/util-text';
 
 /**
@@ -23,7 +22,7 @@ export function getInspectedMaybeCapped(
   value: unknown,
   maxLen: number
 ): string {
-  const raw = utilInspect(value, { colors: false });
+  const raw = _inspect(value, { colors: false });
   let inspected = typeof value === 'string' ? raw.slice(1, -1) : raw;
   if (inspected.length > maxLen) {
     inspected = ellipsify(inspected.slice(0, maxLen));

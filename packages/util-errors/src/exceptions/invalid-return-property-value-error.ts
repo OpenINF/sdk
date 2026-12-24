@@ -34,12 +34,14 @@ export class InvalidReturnPropertyValueError extends NodeTypeError {
   ) {
     assert(
       typeof funcName === 'string',
-      `The ${curlyQuote('funcName')} argument must be of type ` +
+      () =>
+        `The ${curlyQuote('funcName')} argument must be of type ` +
         `${curlyQuote('string')}`
     );
     assert(
       typeof propName === 'string',
-      `The ${curlyQuote('propName')} argument must be of type ` +
+      () =>
+        `The ${curlyQuote('propName')} argument must be of type ` +
         `${curlyQuote('string')}`
     );
     super(
