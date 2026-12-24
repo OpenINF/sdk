@@ -134,6 +134,13 @@ import.
 consumer through re-exports from a package that did not itself change;
 independent versioning would report that as a patch bump and understate it.
 
+**Stable unless it says otherwise.** The packages follow
+[semantic versioning](https://semver.org). Because they share a version, a new
+idea cannot announce itself with a `0.x` of its own, so the doc comment does it:
+an export marked `@experimental` may change in any release, and one marked
+`@deprecated` works until the next major release at the earliest. Editors and
+the API reference show both.
+
 ## What CI enforces
 
 Every change runs the build, [oxlint](https://oxc.rs) with type-aware rules, and

@@ -238,6 +238,34 @@ second heading beside `Fundamental Objects`. `pnpm run lint:categories` refuses
 a category that is not in this table, and an export left without one, and runs
 as part of `pnpm run lint`.
 
+## Marking what is not stable
+
+An export is stable unless its doc comment says otherwise, and stable needs no
+tag. There are two exceptions, and no other levels:
+
+- **`@experimental`** is for a design that is not settled. It may change or be
+  removed in any release, so such a change takes a `minor` changeset rather than
+  a `major` one. The tag comes off, also in a `minor`, once nobody expects the
+  design to change.
+- **`@deprecated`** is for something with a better replacement. Name it in one
+  sentence, with a link: `@deprecated Use {@link isNullish} instead.` That is a
+  `minor` changeset, and removing the export is a `major` one.
+
+```ts
+/**
+ * Reads a value the new way.
+ * @since 3.1.0
+ * @experimental
+ */
+```
+
+In a package that is experimental as a whole, every export carries the tag, and
+the README says so in its first paragraph. All the packages share a version, so
+the number cannot say it.
+
+The guards and helpers print no warning at run time. The tags are in the types,
+where an editor shows them before the code runs, and in the API reference.
+
 ## Changesets
 
 Any change that affects a published package needs a changeset:

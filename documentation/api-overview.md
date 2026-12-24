@@ -22,6 +22,21 @@ the address of this page, and every release keeps the reference it was published
 with: a link into an older version keeps describing that version rather than
 following the latest source.
 
+## What you can rely on
+
+Everything in this reference is stable unless its page says otherwise. The
+packages follow [semantic versioning](https://semver.org), so code that uses
+what is stable keeps working until the next major release. Two labels say
+otherwise:
+
+- **Experimental** means that the design is not settled. It may change or be
+  removed in any release, minor and patch releases included.
+- **Deprecated** means that there is something better, which the page names. It
+  keeps working until the next major release at the earliest.
+
+Your editor shows the same labels, because they are written in the doc comments
+that ship with the types.
+
 ## Need help
 
 For installation, guides, and the reference for other releases, see
