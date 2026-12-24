@@ -192,64 +192,76 @@ Verify it actually landed, rather than assuming:
 npm view @openinf/util --json | grep -A3 attestations
 ```
 
-Two constraints make the first release different from every later one:
+Three rules of npm's shape the first release of a package:
 
-- **Trusted publishing is configured per package**, not per org. Thirteen
-  packages means thirteen setups on npmjs.com.
+- **Trusted publishing is configured per package**, not per organization.
 - **A package must already exist on npm before you can configure it.** There's
   no way to pre-authorize a name that has never been published.
+- **A new configuration lasts 48 hours** unless a publish succeeds with it.
+  After that it
+  [expires](https://github.blog/changelog/2026-10-02-unvalidated-npm-trusted-publishing-configurations-now-expire/)
+  and has to be deleted and made again. The first publish makes it permanent.
 
-So a package that has never been published goes through one release by hand, and
-it has to be the release itself rather than whatever version `main` currently
-carries. Published from `main` before the "Version packages" PR has merged, a
-new package would go out at the version `main` carries for it, with its
-`workspace:*` dependencies pinned to the versions `main` carries for them, which
-for an already-published dependency is an old release that predates this code.
+So a new name is claimed with an empty placeholder, and the release itself goes
+out from CI. Publishing the release by hand would work too, but a laptop can't
+sign provenance, and nobody could check that the package came from here.
 
 Once, for the release that first includes a new package:
 
-1. For each package that **is** already on npm, add a trusted publisher now (see
-   step 4 for the settings). These can be set up before anything else.
+1. Run **Release** and merge the "Version packages" PR it opens, as usual.
 
-2. Run **Release** and merge the "Version packages" PR it opens, as usual.
-
-3. From an up-to-date `main`, publish only the new packages, authenticated
-   locally with an npm account that can create packages under the `@openinf`
-   scope. Name each one with `--filter`; pnpm publishes them in dependency
-   order:
+2. Sign in with an npm account that can publish under the `@openinf` scope and
+   has two-factor authentication on. Work outside this repository, whose
+   `devEngines` stops npm from running, with npm 11.15 or newer:
 
    ```bash
-   git pull
-   pnpm install --frozen-lockfile
-   pnpm run build
-   pnpm --filter @openinf/<new-package> --filter @openinf/<another> \
-        publish --no-git-checks
+   dir=$(mktemp -d) && cd "$dir" && npm login
    ```
 
-   Leave out `--provenance`: it needs the CI's OIDC token and fails on a laptop,
-   so these first versions are the only ones without an attestation.
-   `publishConfig.access` is set to `public` in each `package.json`, so no
-   `--access` flag is needed; without it npm would reject a scoped package as
-   private.
+3. In the same terminal, claim each new name with a placeholder, and mark it as
+   one, so nobody takes it for the package. The release replaces it as `latest`:
 
-4. For each package you just published, on npmjs.com → package → Settings → add
-   a trusted publisher:
-   - Publisher: GitHub Actions
-   - Organization or user: `OpenINF`
-   - Repository: `sdk`
-   - Workflow filename: `release.yml`, just the filename and **not** the full
-     `.github/workflows/release.yml` path, which is a common cause of an E404
-     that looks like a missing package rather than an auth failure
-   - Environment name: leave it empty; the release job does not run in a GitHub
-     environment, and a name the job does not declare makes the token exchange
-     fail
+   ```bash
+   dir=$(mktemp -d) && cd "$dir" && for name in <new-package> <another>; do
+     mkdir -p "$name"
+     echo "{\"name\":\"@openinf/$name\",\"version\":\"0.0.0\"}" >"$name/package.json"
+     echo "Placeholder. The first release replaces it." >"$name/README.md"
+     npm publish "./$name" --access public ||
+       { echo "Stopped at $name"; break; }
+   done
+   for name in <new-package> <another>; do
+     npm deprecate "@openinf/$name@0.0.0" "Placeholder, use a later version" ||
+       { echo "Stopped at $name"; break; }
+   done
+   ```
+
+   If a loop stops, fix that package and run the loop again from there, until it
+   has been through every name.
+
+4. Add a trusted publisher to every package that has none yet. npm asks for a
+   second factor at the first one and offers to skip it for the next five
+   minutes:
+
+   ```bash
+   for name in <package> <another>; do
+     npm trust github "@openinf/$name" --repo OpenINF/sdk --file release.yml \
+       --allow-publish --yes || { echo "Stopped at $name"; break; }
+     sleep 2
+   done
+   ```
+
+   This one has to reach the last name too: the release publishes every package,
+   and fails on one it isn't trusted for.
+
+   The same form is on npmjs.com under package → Settings → Trusted publisher.
+   There, give the workflow as `release.yml` and not its full path, leave the
+   environment empty, and allow `npm publish`, not only staged publishing.
 
 5. Confirm no `NPM_TOKEN` secret remains configured for the repo. If one exists,
    it may take precedence over OIDC and defeat the point.
 
-6. Run **Release** again. With no changesets pending, it publishes the packages
-   whose new version is not on the registry yet, which is every package except
-   the ones from step 3.
+6. Within 48 hours, run **Release** again. With no changesets pending, it
+   publishes every package, each with its provenance.
 
 After that, both steps run from the Actions tab and no npm credentials live in
 CI.

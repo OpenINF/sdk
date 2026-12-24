@@ -372,7 +372,9 @@ the API for the branch's commits rather than fetching them.
 
 ## Reporting bugs and vulnerabilities
 
-Ordinary bugs go in the issue tracker. For anything security related, follow
-[SECURITY.md](SECURITY.md) instead of opening a public issue.
+Ordinary bugs go in the issue tracker. For anything security related, follow the
+[security policy](https://github.com/OpenINF/.github/blob/HEAD/SECURITY.md)
+instead of opening a public issue.
 
-By participating you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).
+By participating you agree to the
+[Code of Conduct](https://github.com/OpenINF/.github/blob/HEAD/CODE_OF_CONDUCT.md).
