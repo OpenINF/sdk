@@ -242,4 +242,16 @@ describe(deepMerge.name, () => {
 
     assert.strictEqual(reads, 2);
   });
+
+  it('should accept interfaces and type the result as both', () => {
+    interface Options {
+      retry: { times: number };
+    }
+    const options: Options = { retry: { times: 3 } };
+    const merged = deepMerge(options, { retry: { delay: 5 }, verbose: true });
+    const times: number = merged.retry.times;
+    const delay: number = merged.retry.delay;
+    const verbose: boolean = merged.verbose;
+    assert.deepStrictEqual([times, delay, verbose], [3, 5, true]);
+  });
 });

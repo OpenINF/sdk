@@ -30,7 +30,8 @@ export class InvalidArgTypeError extends NodeTypeError {
   ) {
     assert(
       typeof argName === 'string',
-      `The ${curlyQuote('argName')} argument must be of type ` +
+      () =>
+        `The ${curlyQuote('argName')} argument must be of type ` +
         `${curlyQuote('string')}`
     );
     super(

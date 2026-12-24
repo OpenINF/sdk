@@ -31,12 +31,14 @@ export class InvalidArgValueError extends NodeTypeError {
   ) {
     assert(
       typeof argName === 'string',
-      `The ${curlyQuote('argName')} argument must be of type ` +
+      () =>
+        `The ${curlyQuote('argName')} argument must be of type ` +
         `${curlyQuote('string')}`
     );
     assert(
       typeof reason === 'string',
-      `The ${curlyQuote('reason')} argument must be of type ` +
+      () =>
+        `The ${curlyQuote('reason')} argument must be of type ` +
         `${curlyQuote('string')}`
     );
     super(

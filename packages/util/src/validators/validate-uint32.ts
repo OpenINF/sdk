@@ -15,7 +15,7 @@ import { assertValue } from '../helpers/assert-value';
  * @category Type Conversion
  * @param value The argument to check.
  * @param argName The argument's name, used in the error message.
- * @param positive Whether zero is refused as well.
+ * @param positive Whether zero is refused as well. It is accepted by default.
  * @throws {InvalidArgTypeError} if `value` is not a number.
  * @throws {OutOfRangeError} if it is not an integer, is outside the uint32
  * range, or is zero when `positive` is set.
@@ -35,7 +35,7 @@ import { assertValue } from '../helpers/assert-value';
 export function validateUint32(
   value: unknown,
   argName: string,
-  positive: boolean
+  positive = false
 ): asserts value is Uint32 {
   assertValue(isString, argName);
   if (!isUint32(value)) {

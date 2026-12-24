@@ -18,7 +18,7 @@ import { assertValue } from '../helpers/assert-value';
  * @category Indexed Collections
  * @param value The argument to check.
  * @param argName The argument's name, used in the error message.
- * @param minLength The fewest elements the array may hold.
+ * @param minLength The fewest elements the array may hold, none by default.
  * @throws {InvalidArgTypeError} if `value` is not an array.
  * @throws {InvalidArgValueError} if it holds fewer than `minLength` elements.
  * @example
@@ -37,7 +37,7 @@ import { assertValue } from '../helpers/assert-value';
 export function validateArray(
   value: unknown,
   argName: string,
-  minLength: number
+  minLength = 0
 ): asserts value is unknown[] {
   assertValue(isString, argName);
   assertValue(isLength, minLength);

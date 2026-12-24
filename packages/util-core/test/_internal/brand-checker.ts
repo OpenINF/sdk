@@ -13,6 +13,13 @@ describe('host-independent brand checker', () => {
     // are these local files; there is no process, Buffer, or host loader.
     const sources = new Map([
       [
+        './_host-module',
+        readFileSync(
+          require.resolve('../../src/_internal/_host-module'),
+          'utf8'
+        ),
+      ],
+      [
         './_get-property-descriptor',
         readFileSync(
           require.resolve('../../src/_internal/_get-property-descriptor'),

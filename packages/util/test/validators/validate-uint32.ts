@@ -21,4 +21,8 @@ describe(validateUint32.name, () => {
   it('should throw for zero when positive is required', () => {
     assert.throws(() => validateUint32(0, 'argName', true));
   });
+
+  it('should accept zero unless told otherwise', () => {
+    assert.doesNotThrow(() => validateUint32(0, 'argName'));
+  });
 });

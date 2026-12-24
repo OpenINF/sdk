@@ -146,9 +146,15 @@ function sourcePathIncludes(
  * replaces whatever the target holds at that key, and is assigned as it stands
  * rather than copied, so the target and the source share it afterwards. A
  * plain object is shared the same way wherever the target holds nothing at
- * that key to merge it into, such as a key it lacks. The keys `__proto__`,
+ * that key to merge it into, such as a key it lacks. Any object but an array
+ * will do for that: into a `Date` or a class instance on the target, a plain
+ * object is merged like into any other. The keys `__proto__`,
  * `constructor` and `prototype` are skipped, since writing them could reach a
  * prototype, and symbol keys are not copied.
+ *
+ * The result is typed as both objects at once. Where the source's value replaces
+ * one of another kind, as an array replaces a plain object, only the source's half of
+ * the type is true.
  * @since 1.0.0
  * @category Fundamental Objects
  * @param target The object to merge properties into.
@@ -165,22 +171,28 @@ function sourcePathIncludes(
  * import { deepMerge } from '@openinf/util-object';
  *
  * const target = { db: { host: 'localhost', port: 5432 } };
- * deepMerge(target, { db: { port: 6543 } });
+ * const merged = deepMerge(target, { db: { port: 6543, tls: true } });
  *
- * target.db.host; // ↪ 'localhost'
- * target.db.port; // ↪ 6543
+ * merged === target; // ↪ true
+ * merged.db.host; // ↪ 'localhost'
+ * merged.db.port; // ↪ 6543
+ * merged.db.tls; // ↪ true
  * ```
  */
-export function deepMerge(
-  target: Record<string, unknown>,
-  source: Record<string, unknown>,
+export function deepMerge<T extends object, U extends object>(
+  target: T,
+  source: U,
   depth = 10
-): Record<string, unknown> {
+): T & U {
   // Iterated rather than drained with `shift()`, which is O(n) on V8 because
   // it reindexes the array, and would make the traversal quadratic. An
   // array iterator rechecks `length` on each step, so entries
   // pushed below are still visited and the traversal stays breadth-first.
-  const root: TargetSourceDepth = { t: target, s: source, d: 0 };
+  const root: TargetSourceDepth = {
+    t: target as Record<string, unknown>,
+    s: source as Record<string, unknown>,
+    d: 0,
+  };
   const queue: TargetSourceDepth[] = [root];
   // How many assignments so far have changed a target and getters have been
   // run, and, for each pair of target and source at each depth, what that
@@ -312,5 +324,5 @@ export function deepMerge(
     });
     settle();
   }
-  return target;
+  return target as T & U;
 }

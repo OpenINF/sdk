@@ -122,6 +122,10 @@ package that resolves correctly from `import` but hands CJS consumers ESM-only
 types is a common and near-invisible failure, so CI checks all four resolution
 modes against the real packed tarball rather than trusting the config.
 
+**They run outside Node.js too.** Only `gh-file-importer`, which writes files,
+imports a Node.js module. The rest ask the host for `node:util` when it is there
+and do without when it is not, so they bundle for a browser as they are.
+
 **`sideEffects: false` everywhere, and it is true.** Established by auditing
 every top-level statement, not by assuming. Bundlers can drop what you do not
 import.

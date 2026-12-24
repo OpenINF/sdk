@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import { inspect } from 'node:util';
+import { _inspect } from '@openinf/util-core';
 
 import { inspectValue } from '../helpers/inspect-value';
 import { _exceedsDisplayBudget } from './_exceeds-display-budget';
@@ -34,7 +34,10 @@ export function _stringifyValue(value: unknown): string {
   ) {
     // Without these limits a long string is split into lines joined by `+`, and
     // a very long one is cut short, which can hide the part that differs.
-    return inspect(value, { breakLength: Infinity, maxStringLength: Infinity });
+    return _inspect(value, {
+      breakLength: Infinity,
+      maxStringLength: Infinity,
+    });
   }
   if (
     typeof value === 'object' &&

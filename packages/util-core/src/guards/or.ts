@@ -17,6 +17,7 @@ function expectationOf(guard: Guard): string {
  * of them.
  * @since 3.0.0
  * @category Testing and Comparison Operations
+ * @param guards The guards to combine, however many there are.
  * @returns A guard that tests if a value satisfies any of `guards`.
  * @example
  * ```ts
@@ -29,21 +30,9 @@ function expectationOf(guard: Guard): string {
  * isNullish(0); // ↪ false
  * ```
  */
-export function or<T1, T2>(
-  guard1: Guard<T1>,
-  guard2: Guard<T2>
-): Guard<T1 | T2>;
-export function or<T1, T2, T3>(
-  guard1: Guard<T1>,
-  guard2: Guard<T2>,
-  guard3: Guard<T3>
-): Guard<T1 | T2 | T3>;
-export function or<T1, T2, T3, T4>(
-  guard1: Guard<T1>,
-  guard2: Guard<T2>,
-  guard3: Guard<T3>,
-  guard4: Guard<T4>
-): Guard<T1 | T2 | T3 | T4>;
+export function or<T extends readonly unknown[]>(
+  ...guards: { [K in keyof T]: Guard<T[K]> }
+): Guard<T[number]>;
 export function or(...guards: Guard[]): Guard {
   const guard: Guard = (value: unknown): value is unknown =>
     guards.some((g) => g(value));

@@ -12,11 +12,20 @@ function expectationOf(guard: Guard): string {
     : (guard.expectation ?? 'be valid');
 }
 
+/** Every type in `T` at once. */
+type Intersection<T extends readonly unknown[]> = T extends readonly [
+  infer First,
+  ...infer Rest,
+]
+  ? First & Intersection<Rest>
+  : unknown;
+
 /**
  * Combines guards into a guard that tests if a value satisfies every one of
  * them.
  * @since 3.0.0
  * @category Testing and Comparison Operations
+ * @param guards The guards to combine, however many there are.
  * @returns A guard that tests if a value satisfies all of `guards`.
  * @example
  * ```ts
@@ -30,21 +39,9 @@ function expectationOf(guard: Guard): string {
  * isPositiveNumber(-1); // ↪ false
  * ```
  */
-export function and<T1, T2>(
-  guard1: Guard<T1>,
-  guard2: Guard<T2>
-): Guard<T1 & T2>;
-export function and<T1, T2, T3>(
-  guard1: Guard<T1>,
-  guard2: Guard<T2>,
-  guard3: Guard<T3>
-): Guard<T1 & T2 & T3>;
-export function and<T1, T2, T3, T4>(
-  guard1: Guard<T1>,
-  guard2: Guard<T2>,
-  guard3: Guard<T3>,
-  guard4: Guard<T4>
-): Guard<T1 & T2 & T3 & T4>;
+export function and<T extends readonly unknown[]>(
+  ...guards: { [K in keyof T]: Guard<T[K]> }
+): Guard<Intersection<T>>;
 export function and(...guards: Guard[]): Guard {
   const guard: Guard = (value: unknown): value is unknown =>
     guards.every((g) => g(value));

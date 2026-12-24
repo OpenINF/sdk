@@ -21,6 +21,7 @@ First release from the OpenINF SDK repository.
 
 **Added:**
 
+- The package can be bundled for a browser.
 - `stringify`, a short, readable representation of any value.
 
 The package no longer depends on `cli-color`, `has-unicode` or `supports-ansi`.

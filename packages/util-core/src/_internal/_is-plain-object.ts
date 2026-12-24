@@ -40,9 +40,11 @@ export function _isPlainObject(
     const ctor = Object.hasOwn(proto as object, 'constructor')
       ? (proto as { constructor: unknown }).constructor
       : undefined;
+    // Reading a function's source is only for another realm's `Object`.
     if (
-      typeof ctor !== 'function' ||
-      apply(functionToString, ctor, []) !== objectFunctionString
+      ctor !== Object &&
+      (typeof ctor !== 'function' ||
+        apply(functionToString, ctor, []) !== objectFunctionString)
     ) {
       return false;
     }

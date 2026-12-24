@@ -4,9 +4,10 @@ Type-related predicates that reach past `typeof`: boxed primitives, typed
 arrays, iterators, proxies, module namespace objects, and the other exotic
 objects the language gives you no direct way to tell apart.
 
-This package uses standard JavaScript, not `node:util`. Some exotic types have
-no portable, non-mutating brand check; their predicates are best-effort
-classifiers, not validators for untrusted objects. See the guarantees below.
+This package needs nothing but standard JavaScript, so it also runs where there
+is no `node:util`. Some exotic types have no portable, non-mutating brand check;
+their predicates are best-effort classifiers, not validators for untrusted
+objects. See the guarantees below.
 
 ## Installation
 
@@ -54,6 +55,12 @@ and genuine objects with custom tags or overridden methods. They reject proxies
 around built-ins: a proxy does not acquire its target's internal slots. They do
 not invoke input getters or proxy traps. Intrinsics must be intact when the
 package is loaded; this is not a defense against a compromised host environment.
+
+Where the host has `node:util`, as Node.js, Deno and Bun do, its `types` answer
+for maps, sets, weak maps, weak sets, dates, boxed primitives, regular
+expressions, buffers and data views. They read the same internal slots and give
+the same answers, without the cost of the exception that a captured method
+throws for every value of another type.
 
 On the Node.js 22 line, which has no `Error.isError`, `node:util`'s
 `types.isNativeError` asks V8 the same question, reached through

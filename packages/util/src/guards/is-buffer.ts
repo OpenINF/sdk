@@ -28,6 +28,7 @@ import type { Guard } from '@openinf/util-core';
  * ```
  */
 export function isBuffer(value: unknown): value is globalThis.Buffer {
-  return Buffer.isBuffer(value);
+  // A browser has no `Buffer`, so nothing there is one.
+  return typeof Buffer !== 'undefined' && Buffer.isBuffer(value);
 }
 (isBuffer as Guard).expectation = 'be a Buffer object';

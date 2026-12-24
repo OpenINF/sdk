@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import { inspect } from 'node:util';
+import { _inspect } from '@openinf/util-core';
 
 import { _exceedsDisplayBudget } from '../_internal/_exceeds-display-budget';
 
@@ -12,7 +12,7 @@ export function inspectValue(
 ): string {
   // The util.inspect default values could be changed. This makes sure the
   // error messages contain the necessary information nevertheless.
-  return inspect(val, {
+  return _inspect(val, {
     compact: false,
     customInspect: false,
     // A value too big to show in full shows its top level only. Shown in

@@ -67,6 +67,7 @@
   },
   "dependencies": {
     "@openinf/assert": "workspace:*",
+    "@openinf/util-core": "workspace:*",
     "@openinf/util-object": "workspace:*",
     "@openinf/util-text": "workspace:*"
   },

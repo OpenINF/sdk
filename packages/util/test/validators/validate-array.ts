@@ -27,4 +27,9 @@ describe(validateArray.name, () => {
     assert.doesNotThrow(() => validateArray([1, 2], 'argName', 2));
     assert.doesNotThrow(() => validateArray([], 'argName', 0));
   });
+
+  it('should accept any array when given no minimum', () => {
+    assert.doesNotThrow(() => validateArray([], 'argName'));
+    assert.throws(() => validateArray({}, 'argName'));
+  });
 });

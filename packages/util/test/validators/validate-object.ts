@@ -32,4 +32,45 @@ describe(validateObject.name, () => {
       validateObject(() => {}, 'argName', { ...strict, allowFunction: true })
     );
   });
+
+  it('should refuse every borderline value when given no descriptor', () => {
+    const value: unknown = { a: 1 };
+    validateObject(value, 'argName');
+    // Narrowed to an object, with `null` left out.
+    const narrowed: object = value;
+    assert.ok(narrowed);
+    for (const refused of [null, [], () => {}]) {
+      assert.throws(() => validateObject(refused, 'argName'));
+      assert.throws(() => validateObject(refused, 'argName', {}));
+    }
+    assert.doesNotThrow(() =>
+      validateObject([], 'argName', { allowArray: true })
+    );
+  });
+
+  it('should keep null in the type when the descriptor may allow it', () => {
+    const value: unknown = null;
+    validateObject(value, 'argName', { nullable: true });
+    // @ts-expect-error `null` was accepted, so it is still possible.
+    const narrowed: object = value;
+    assert.strictEqual(narrowed, null);
+
+    const options: { nullable?: boolean } = { nullable: true };
+    const other: unknown = null;
+    validateObject(other, 'argName', options);
+    // @ts-expect-error Whether `null` is accepted is not known here.
+    const unsure: object = other;
+    assert.strictEqual(unsure, null);
+
+    const accept = (
+      input: unknown,
+      either: { nullable: true } | { allowArray: true }
+    ): void => {
+      validateObject(input, 'argName', either);
+      // @ts-expect-error One of the two accepts `null`.
+      const maybe: object = input;
+      assert.strictEqual(maybe, null);
+    };
+    accept(null, { nullable: true });
+  });
 });

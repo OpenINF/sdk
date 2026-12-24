@@ -29,4 +29,17 @@ describe(or.name, () => {
       'be a number or be of primitive type `undefined`'
     );
   });
+
+  it('should combine any number of guards, keeping the types', () => {
+    const is =
+      <const T extends string>(expected: T) =>
+      (value: unknown): value is T =>
+        value === expected;
+    const guard = or(is('a'), is('b'), is('c'), is('d'), is('e'));
+    const value: unknown = 'e';
+    assert.ok(guard(value));
+    const letter: 'a' | 'b' | 'c' | 'd' | 'e' = value;
+    assert.strictEqual(letter, 'e');
+    assert.strictEqual(guard('f'), false);
+  });
 });

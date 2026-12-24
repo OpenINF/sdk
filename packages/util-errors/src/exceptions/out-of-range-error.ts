@@ -4,9 +4,8 @@
 // Adapted from Deno.
 // https://github.com/denoland/deno_std/blob/main/node/_errors.ts
 
-import { inspect } from 'node:util';
-
 import { assert } from '@openinf/assert';
+import { _inspect } from '@openinf/util-core';
 import { curlyQuote } from '@openinf/util-text';
 
 import { _addNumericalSeparator } from '../_internal/_add-numerical-separator';
@@ -34,7 +33,7 @@ export class OutOfRangeError extends NodeRangeError {
     input: unknown,
     replaceDefaultBoolean: boolean = false
   ) {
-    assert(!!range, `Missing ${curlyQuote('range')} argument`);
+    assert(!!range, () => `Missing ${curlyQuote('range')} argument`);
     let msg = replaceDefaultBoolean
       ? str
       : `The value of ${curlyQuote(str)} is out of range.`;
@@ -52,7 +51,7 @@ export class OutOfRangeError extends NodeRangeError {
       }
       received += 'n';
     } else {
-      received = inspect(input);
+      received = _inspect(input);
     }
     msg += ` It must be ${range}. Received ${received}`;
 

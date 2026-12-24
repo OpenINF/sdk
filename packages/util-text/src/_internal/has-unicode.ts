@@ -6,8 +6,6 @@
 // unmaintained runtime dependency whose CommonJS `require` calls prevented
 // @openinf/util-text from being bundled as ESM. Behavior is unchanged.
 
-import * as os from 'node:os';
-
 /** Matches locale charsets that denote UTF-8, e.g. `en_US.UTF-8`. */
 const UTF8_CHARSET = /UTF-?8$/i;
 
@@ -23,7 +21,7 @@ const UTF8_CHARSET = /UTF-?8$/i;
  */
 export function hasUnicode(): boolean {
   if (typeof process === 'undefined') return false;
-  if (os.type() === 'Windows_NT') return false;
+  if (process.platform === 'win32') return false;
 
   const env = process.env;
   // Deliberately `||`, not `??`: an empty `LC_ALL` must fall through to
