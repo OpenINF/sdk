@@ -1,8 +1,7 @@
 # OpenINF
 
-Thirteen small TypeScript packages for the unglamorous parts of Node.js
-development: type guards, argument validation, structured errors, and terminal
-text.
+Thirteen small packages for the unglamorous parts of TypeScript development:
+type guards, argument validation, structured errors, and terminal text.
 
 They are published separately, versioned together, and depend on almost nothing.
 The API reference for all of them is on the
@@ -65,7 +64,7 @@ Errors are classes, not string codes, so callers can catch by type.
 | [`@openinf/util-string`](packages/util-string)           | Strings and regular expressions: String objects, RegExps, string content       |      13 |
 | [`@openinf/util-date`](packages/util-date)               | `Date` objects, whether their time value is valid, and `Temporal` types        |      10 |
 | [`@openinf/util-text`](packages/util-text)               | Terminal-friendly text: quoting, color, ellipsis, Markdown                     |      10 |
-| [`@openinf/gh-file-importer`](packages/gh-file-importer) | Fetches arbitrary files from remote GitHub repositories                        |       3 |
+| [`@openinf/gh-file-importer`](packages/gh-file-importer) | Fetches arbitrary files from remote GitHub repositories                        |       2 |
 | [`@openinf/util-md-table`](packages/util-md-table)       | Reads a Markdown table into an array of row objects                            |       1 |
 
 Install only what you need:
@@ -228,8 +227,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for layout, conventions, and the checks
 to run before opening a pull request. Maintainers releasing a version should
 read [RELEASING.md](RELEASING.md).
 
-Security issues go through [SECURITY.md](SECURITY.md), not the public issue
-tracker.
+Security issues go through the
+[security policy](https://github.com/OpenINF/.github/blob/HEAD/SECURITY.md), not
+the public issue tracker.
 
 ## License
 
