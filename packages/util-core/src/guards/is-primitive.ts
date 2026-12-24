@@ -50,4 +50,4 @@ export type Primitive =
 export function isPrimitive(value: unknown): value is Primitive {
   return value === null || !isObjectLike(value) ? true : false;
 }
-(isPrimitive as Guard).expectation = 'be of a primitive data type';
+(isPrimitive as Guard).expectation = 'be a primitive';

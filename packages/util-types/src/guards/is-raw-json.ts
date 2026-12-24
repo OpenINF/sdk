@@ -5,6 +5,8 @@
 
 // Read by name: Closure Compiler's ADVANCED mode has no declaration of
 // JSON.isRawJSON, so it would rename the property and find nothing.
+import type { Guard } from '@openinf/util-core';
+
 const rawJSONCheck = (
   JSON as { isRawJSON?: (this: void, value: unknown) => boolean }
 )['isRawJSON'];
@@ -35,3 +37,4 @@ const rawJSONCheck = (
 export function isRawJSON(value: unknown): boolean {
   return rawJSONCheck !== undefined && rawJSONCheck(value);
 }
+(isRawJSON as Guard).expectation = 'be a raw JSON object';

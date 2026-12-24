@@ -5,8 +5,9 @@
  * @module {type ES6Module} tools/check-guard-expectations
  */
 
-// A guard is a function that takes any value and narrows it: `(value:
-// unknown): value is X`. Handed to `assertValue`, a failing guard is reported
+// A guard is a function that takes any value and says whether it is something:
+// `(value: unknown): value is X`, or `boolean` where the type system has no
+// name for what was found. Handed to `assertValue`, a failing one is reported
 // with its `expectation`, as in "Expected value to be a Date object". A guard
 // without one still works, but the failure then says "Expected value to be
 // valid", which names nothing.
@@ -14,10 +15,9 @@
 // Nothing in the type system notices a missing expectation, because it is
 // assigned after the function is declared. So the declarations are read for
 // the functions that are guards by their signature, and the built packages are
-// asked whether each one carries an expectation. A function that returns a
-// plain `boolean`, or that only accepts a narrower type than `unknown`, is not
-// a guard by this definition, because TypeScript will not accept it as one, so
-// it is not held to this.
+// asked whether each one carries an expectation. A function that only accepts a
+// narrower type than `unknown` is not a guard by this definition, because
+// `assertValue` cannot pass it any value, so it is not held to this.
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -64,7 +64,7 @@ function isExported(node: ts.Node): boolean {
   );
 }
 
-/** Whether a signature takes one `unknown` and narrows it, not asserts it. */
+/** Whether a signature takes one `unknown` and answers, not asserts. */
 function isGuardSignature(signature: ts.SignatureDeclaration): boolean {
   const parameters = signature.parameters.filter(
     (parameter) => parameter.name.getText() !== 'this'
@@ -75,8 +75,9 @@ function isGuardSignature(signature: ts.SignatureDeclaration): boolean {
     parameters.length === 1 &&
     parameters[0]?.type?.kind === ts.SyntaxKind.UnknownKeyword &&
     returns !== undefined &&
-    ts.isTypePredicateNode(returns) &&
-    returns.assertsModifier === undefined
+    (returns.kind === ts.SyntaxKind.BooleanKeyword ||
+      (ts.isTypePredicateNode(returns) &&
+        returns.assertsModifier === undefined))
   );
 }
 

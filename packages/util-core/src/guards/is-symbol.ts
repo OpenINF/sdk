@@ -25,4 +25,4 @@ import type { Guard } from '../types';
 export function isSymbol(value: unknown): value is symbol {
   return typeof value === 'symbol';
 }
-(isSymbol as Guard).expectation = 'be a Symbol primitive';
+(isSymbol as Guard).expectation = 'be a symbol';

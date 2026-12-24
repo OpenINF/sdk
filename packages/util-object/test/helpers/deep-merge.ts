@@ -108,140 +108,158 @@ describe(deepMerge.name, () => {
     assert.deepStrictEqual(node, { leaf: 'source', kept: true });
   });
 
-  it('should merge a pair again when it is reached at another depth', () => {
-    // At depth 1 the pair only queues its child, which changes nothing at
-    // depth 2. Reached again at depth 2, the pair's child is past the limit
-    // and is assigned over, which has to happen too.
-    const source = { child: { deep: { x: 1 } } };
-    const shared = { child: { deep: { x: 1, only: 'target' } } };
-    deepMerge(
-      { a: shared, b: { c: shared } },
-      { a: source, b: { c: source } },
-      2
+  // A merge keeps track of the pairs it has settled only once it has met many,
+  // so each of these runs both before that and after.
+  const afterMany: typeof deepMerge = (target, source, depth) => {
+    const pairs = (): object =>
+      Object.fromEntries(
+        Array.from({ length: 64 }, (_, i) => [`pair${i}`, {}])
+      );
+    return deepMerge(
+      { ...pairs(), ...target },
+      { ...pairs(), ...source },
+      depth
     );
-    assert.strictEqual(shared.child.deep, source.child.deep);
-  });
-
-  it('should read a getter again on a pair it has merged before', () => {
-    let reads = 0;
-    const source = {
-      get value() {
-        reads += 1;
-        return reads;
-      },
-    };
-    const shared = { value: 0 };
-    deepMerge({ a: shared, b: shared }, { a: source, b: source });
-    assert.strictEqual(reads, 2);
-    assert.deepStrictEqual(shared, { value: 2 });
-  });
-
-  it('should read a getter below a pair it has merged before', () => {
-    let reads = 0;
-    const inner = {
-      get value() {
-        reads += 1;
-        return reads;
-      },
-    };
-    const source = { inner };
-    const shared = { inner: { value: 0 } };
-    deepMerge({ a: shared, b: shared }, { a: source, b: source });
-    assert.strictEqual(reads, 2);
-    assert.deepStrictEqual(shared.inner, { value: 2 });
-  });
-
-  it('should merge a pair again after a getter above it changed it', () => {
-    const inner = { value: 0 };
-    const source = {
-      get inner() {
-        inner.value += 1;
-        return inner;
-      },
-    };
-    const shared = { inner: { value: 0 } };
-    deepMerge({ a: shared, b: shared }, { a: source, b: source });
-    assert.deepStrictEqual(shared.inner, { value: 2 });
-  });
-
-  it('should merge a pair again when the target reads through a getter', () => {
-    const children: Record<string, unknown>[] = [];
-    const shared = {};
-    Object.defineProperty(shared, 'child', {
-      enumerable: true,
-      get() {
-        const child = {};
-        children.push(child);
-        return child;
-      },
+  };
+  for (const [when, merge] of [
+    ['', deepMerge],
+    [', after many others', afterMany],
+  ] as const) {
+    it(`should merge a pair again when it is reached at another depth${when}`, () => {
+      // At depth 1 the pair only queues its child, which changes nothing at
+      // depth 2. Reached again at depth 2, the pair's child is past the limit
+      // and is assigned over, which has to happen too.
+      const source = { child: { deep: { x: 1 } } };
+      const shared = { child: { deep: { x: 1, only: 'target' } } };
+      merge(
+        { a: shared, b: { c: shared } },
+        { a: source, b: { c: source } },
+        2
+      );
+      assert.strictEqual(shared.child.deep, source.child.deep);
     });
-    const source = { child: { x: 1 } };
-    deepMerge({ a: shared, b: shared }, { a: source, b: source });
-    assert.strictEqual(children.length, 2);
-    for (const child of children) assert.deepStrictEqual(child, { x: 1 });
-  });
 
-  it('should merge a pair again when a target below it reads through a getter', () => {
-    const children: Record<string, unknown>[] = [];
-    const below = {};
-    Object.defineProperty(below, 'child', {
-      enumerable: true,
-      get() {
-        const child = {};
-        children.push(child);
-        return child;
-      },
+    it(`should read a getter again on a pair it has merged before${when}`, () => {
+      let reads = 0;
+      const source = {
+        get value() {
+          reads += 1;
+          return reads;
+        },
+      };
+      const shared = { value: 0 };
+      merge({ a: shared, b: shared }, { a: source, b: source });
+      assert.strictEqual(reads, 2);
+      assert.deepStrictEqual(shared, { value: 2 });
     });
-    const shared = { below };
-    const source = { below: { child: { x: 1 } } };
-    deepMerge({ a: shared, b: shared }, { a: source, b: source });
-    assert.strictEqual(children.length, 2);
-    for (const child of children) assert.deepStrictEqual(child, { x: 1 });
-  });
 
-  it('should merge a pair again once something has changed since', () => {
-    // `first` is merged into `shared`, then `second` overwrites it there,
-    // then `first` comes round again and has to win, as the last write.
-    const shared = { value: 0 };
-    const first = { value: 1 };
-    const result = deepMerge(
-      { a: shared, b: shared, c: shared },
-      { a: first, b: { value: 2 }, c: first }
-    );
-    assert.strictEqual(result['c'], shared);
-    assert.deepStrictEqual(shared, { value: 1 });
-  });
+    it(`should read a getter below a pair it has merged before${when}`, () => {
+      let reads = 0;
+      const inner = {
+        get value() {
+          reads += 1;
+          return reads;
+        },
+      };
+      const source = { inner };
+      const shared = { inner: { value: 0 } };
+      merge({ a: shared, b: shared }, { a: source, b: source });
+      assert.strictEqual(reads, 2);
+      assert.deepStrictEqual(shared.inner, { value: 2 });
+    });
 
-  it('should let a pair reached again win over one queued between', () => {
-    const t = { child: { v: 0 } };
-    const s1 = { child: { v: 1 } };
-    const s2 = { child: { v: 2 } };
+    it(`should merge a pair again after a getter above it changed it${when}`, () => {
+      const inner = { value: 0 };
+      const source = {
+        get inner() {
+          inner.value += 1;
+          return inner;
+        },
+      };
+      const shared = { inner: { value: 0 } };
+      merge({ a: shared, b: shared }, { a: source, b: source });
+      assert.deepStrictEqual(shared.inner, { value: 2 });
+    });
 
-    deepMerge({ a: t, b: t, c: t }, { a: s1, b: s2, c: s1 });
+    it(`should merge a pair again when the target reads through a getter${when}`, () => {
+      const children: Record<string, unknown>[] = [];
+      const shared = {};
+      Object.defineProperty(shared, 'child', {
+        enumerable: true,
+        get() {
+          const child = {};
+          children.push(child);
+          return child;
+        },
+      });
+      const source = { child: { x: 1 } };
+      merge({ a: shared, b: shared }, { a: source, b: source });
+      assert.strictEqual(children.length, 2);
+      for (const child of children) assert.deepStrictEqual(child, { x: 1 });
+    });
 
-    assert.strictEqual(t.child.v, 1);
-  });
+    it(`should merge a pair again when a target below it reads through a getter${when}`, () => {
+      const children: Record<string, unknown>[] = [];
+      const below = {};
+      Object.defineProperty(below, 'child', {
+        enumerable: true,
+        get() {
+          const child = {};
+          children.push(child);
+          return child;
+        },
+      });
+      const shared = { below };
+      const source = { below: { child: { x: 1 } } };
+      merge({ a: shared, b: shared }, { a: source, b: source });
+      assert.strictEqual(children.length, 2);
+      for (const child of children) assert.deepStrictEqual(child, { x: 1 });
+    });
 
-  it('should rerun a pair after the merge gives its target a getter', () => {
-    let reads = 0;
-    const withGetter = {
-      get w(): Record<string, unknown> {
-        reads += 1;
-        return {};
-      },
-    };
-    const t = {};
-    const s0 = { z: 1 };
-    const sA = { child: withGetter };
-    const s1 = { child: { w: { x: 1 } } };
+    it(`should merge a pair again once something has changed since${when}`, () => {
+      // `first` is merged into `shared`, then `second` overwrites it there,
+      // then `first` comes round again and has to win, as the last write.
+      const shared = { value: 0 };
+      const first = { value: 1 };
+      const result = merge(
+        { a: shared, b: shared, c: shared },
+        { a: first, b: { value: 2 }, c: first }
+      );
+      assert.strictEqual(result['c'], shared);
+      assert.deepStrictEqual(shared, { value: 1 });
+    });
 
-    deepMerge(
-      { a: t, b: t, c: t, d: t, e: t },
-      { a: s0, b: s0, c: sA, d: s1, e: s1 }
-    );
+    it(`should let a pair reached again win over one queued between${when}`, () => {
+      const t = { child: { v: 0 } };
+      const s1 = { child: { v: 1 } };
+      const s2 = { child: { v: 2 } };
 
-    assert.strictEqual(reads, 2);
-  });
+      merge({ a: t, b: t, c: t }, { a: s1, b: s2, c: s1 });
+
+      assert.strictEqual(t.child.v, 1);
+    });
+
+    it(`should rerun a pair after the merge gives its target a getter${when}`, () => {
+      let reads = 0;
+      const withGetter = {
+        get w(): Record<string, unknown> {
+          reads += 1;
+          return {};
+        },
+      };
+      const t = {};
+      const s0 = { z: 1 };
+      const sA = { child: withGetter };
+      const s1 = { child: { w: { x: 1 } } };
+
+      merge(
+        { a: t, b: t, c: t, d: t, e: t },
+        { a: s0, b: s0, c: sA, d: s1, e: s1 }
+      );
+
+      assert.strictEqual(reads, 2);
+    });
+  }
 
   it('should accept interfaces and type the result as both', () => {
     interface Options {

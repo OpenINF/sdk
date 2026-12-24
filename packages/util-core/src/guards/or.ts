@@ -4,13 +4,8 @@
 // Adapted from TypeShield
 // https://github.com/dtjohnson/typeshield/blob/master/src/guards/or.ts
 
-import type { Guard } from '../types';
-
-function expectationOf(guard: Guard): string {
-  return typeof guard.expectation === 'function'
-    ? guard.expectation()
-    : (guard.expectation ?? 'be valid');
-}
+import { _expectationOf } from '../_internal/_expectation-of';
+import type { Guard, Validator } from '../types';
 
 /**
  * Combines guards into a guard that tests if a value satisfies at least one
@@ -33,9 +28,17 @@ function expectationOf(guard: Guard): string {
 export function or<T extends readonly unknown[]>(
   ...guards: { [K in keyof T]: Guard<T[K]> }
 ): Guard<T[number]>;
-export function or(...guards: Guard[]): Guard {
-  const guard: Guard = (value: unknown): value is unknown =>
+/**
+ * Combines checks, of which at least one does not narrow the type of its
+ * argument. Neither does the result, since a value that fails it may still be
+ * of the types that the others are for.
+ * @param validators The checks to combine, however many there are.
+ * @returns A check for any of `validators`.
+ */
+export function or(...validators: Validator[]): Validator;
+export function or(...guards: Validator[]): Validator {
+  const guard: Validator = (value: unknown): boolean =>
     guards.some((g) => g(value));
-  guard.expectation = () => guards.map(expectationOf).join(' or ');
+  guard.expectation = () => guards.map(_expectationOf).join(' or ');
   return guard;
 }

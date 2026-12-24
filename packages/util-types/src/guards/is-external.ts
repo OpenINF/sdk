@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import { _hostCheck } from '@openinf/util-core';
+import { _hostCheck, type Guard } from '@openinf/util-core';
 
 const hostIsExternal = _hostCheck('isExternal');
 
@@ -25,3 +25,4 @@ const hostIsExternal = _hostCheck('isExternal');
 export function isExternal(value: unknown): boolean {
   return hostIsExternal?.(value) ?? false;
 }
+(isExternal as Guard).expectation = 'be a native External value';

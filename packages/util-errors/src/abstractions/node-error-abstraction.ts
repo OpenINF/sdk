@@ -16,11 +16,14 @@ function addCodeToStack(error: NodeErrorAbstraction): void {
   if (descriptor === undefined) return;
 
   const withCode = (stack: unknown, name: string): unknown => {
-    // The header leaves out the colon when there is no message.
-    const header = error.message === '' ? name : `${name}: ${error.message}`;
-    return typeof stack === 'string' && stack.startsWith(header)
-      ? `${error.name} [${error.code}]${stack.slice(name.length)}`
-      : stack;
+    // The header leaves out the colon when the name or the message is empty.
+    const header = [name, error.message].filter(Boolean).join(': ');
+    if (typeof stack !== 'string' || !stack.startsWith(header)) return stack;
+    const coded = `${error.name} [${error.code}]`;
+    return (
+      (error.message === '' ? coded : `${coded}: ${error.message}`) +
+      stack.slice(header.length)
+    );
   };
 
   // oxlint-disable-next-line typescript/unbound-method -- invoked with Reflect.apply.

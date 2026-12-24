@@ -23,6 +23,45 @@ import { isString, type Guard } from '@openinf/util-core';
 isString('hi'); // ↪ true
 ```
 
+### Checking the shape of data
+
+Guards are made from other guards, down to the smallest part of a value. The
+shape is given to the guard, and TypeScript checks that the two agree:
+
+```ts
+import {
+  hasInterface,
+  isArrayOf,
+  isOneOf,
+  isString,
+  toStandardSchema,
+} from '@openinf/util-core';
+
+interface Article {
+  title: string;
+  state: 'draft' | 'published';
+  tags: string[];
+}
+
+const isArticle = hasInterface<Article>('Article', {
+  title: isString,
+  state: isOneOf('draft', 'published'),
+  tags: isArrayOf(isString),
+});
+
+isArticle({ title: 'Hello', state: 'draft', tags: [] }); // ↪ true
+
+// For a form, router or API library that takes any Standard Schema:
+const schema = toStandardSchema(isArticle);
+const result = schema['~standard'].validate({
+  title: 'Hello',
+  state: 'new',
+  tags: [1],
+});
+
+result.issues?.map(({ path }) => path.join('.')); // ↪ ['state', 'tags.0']
+```
+
 ## What belongs here
 
 The parts of the ECMAScript specification that every other package is built on,
@@ -35,8 +74,9 @@ and nothing else:
    such as `Primitive` and `Nullish`.
 2. **Testing and comparison, section 7.2.** `isArray` for IsArray and
    `isFunction` for IsCallable, with what every guard is made from: `Guard`,
-   `Validator`, `HasExpectation`, `and`, `or`, `hasInterface`, `isAny` and
-   `isUnknown`.
+   `Validator`, `HasExpectation`, `and`, `or`, `not`, `optional`, `isOneOf`,
+   `isArrayOf`, `isTupleOf`, `isRecordOf`, `hasInterface`, `isAny` and
+   `isUnknown`. `toStandardSchema` hands a guard to other libraries.
 3. **The shared vocabulary types.** `Tag`, `Tagged`, `Comparable`, `Equatable`,
    `ComparisonResult`, `Narrowable`, `AnyFunction`, `AnyConstructor`,
    `AnyObject` and `Arrayish`.

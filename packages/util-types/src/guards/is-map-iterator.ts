@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import { _hostCheck, isObjectLike } from '@openinf/util-core';
+import { _hostCheck, isObjectLike, type Guard } from '@openinf/util-core';
 
 import { _methodCheck } from '../_internal/_method-check';
 
@@ -32,3 +32,4 @@ const matches =
 export function isMapIterator(value: unknown): boolean {
   return isObjectLike(value) && matches(value);
 }
+(isMapIterator as Guard).expectation = 'be a Map Iterator object';

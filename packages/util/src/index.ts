@@ -29,11 +29,13 @@ export * from './validators/validate-uint32';
 
 // helpers
 export * from './helpers/generate-argument-error-message';
+export * from './helpers/is-browser';
 export * from './helpers/is-node';
 
 // guards
 export * from './guards/is-buffer';
 export * from './guards/is-falsy';
+export * from './guards/is-truthy';
 
 // From @openinf/util-types: `isIterator` alone. Re-exporting all of it would
 // collide with the guards this package already re-exports from the packages

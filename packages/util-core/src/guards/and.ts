@@ -4,13 +4,9 @@
 // Adapted from TypeShield
 // https://github.com/dtjohnson/typeshield/blob/master/src/guards/and.ts
 
-import type { Guard } from '../types';
-
-function expectationOf(guard: Guard): string {
-  return typeof guard.expectation === 'function'
-    ? guard.expectation()
-    : (guard.expectation ?? 'be valid');
-}
+import { _expectationOf } from '../_internal/_expectation-of';
+import { _parts, type Composite } from '../_internal/_parts';
+import type { Guard, Validator } from '../types';
 
 /** Every type in `T` at once. */
 type Intersection<T extends readonly unknown[]> = T extends readonly [
@@ -42,9 +38,19 @@ type Intersection<T extends readonly unknown[]> = T extends readonly [
 export function and<T extends readonly unknown[]>(
   ...guards: { [K in keyof T]: Guard<T[K]> }
 ): Guard<Intersection<T>>;
-export function and(...guards: Guard[]): Guard {
-  const guard: Guard = (value: unknown): value is unknown =>
+/**
+ * Combines checks, of which at least one does not narrow the type of its
+ * argument. Neither does the result, since a value that fails it may still be
+ * of the types that the others are for.
+ * @param validators The checks to combine, however many there are.
+ * @returns A check for all of `validators`.
+ */
+export function and(...validators: Validator[]): Validator;
+export function and(...guards: Validator[]): Validator {
+  const guard: Validator = (value: unknown): boolean =>
     guards.every((g) => g(value));
-  guard.expectation = () => guards.map(expectationOf).join(' and ');
+  guard.expectation = () => guards.map(_expectationOf).join(' and ');
+  (guard as Composite)[_parts] = (value) =>
+    guards.map((validator) => ({ validator, value }));
   return guard;
 }

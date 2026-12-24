@@ -26,4 +26,4 @@ import type { Guard } from '../types';
 export function isBigInt(value: unknown): value is bigint {
   return typeof value == 'bigint';
 }
-(isBigInt as Guard).expectation = 'be a BigInt primitive';
+(isBigInt as Guard).expectation = 'be a bigint';

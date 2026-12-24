@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import { isObjectLike } from '@openinf/util-core';
+import { isObjectLike, type Guard } from '@openinf/util-core';
 
 import { _functionKind } from '../_internal/_function-kind';
 
@@ -33,3 +33,4 @@ const isKind = _functionKind('AsyncFunction');
 export function isAsyncFunction(value: unknown): boolean {
   return isObjectLike(value) && isKind(value);
 }
+(isAsyncFunction as Guard).expectation = 'be an async function';

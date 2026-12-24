@@ -90,6 +90,16 @@ describe('_inspect without a host', () => {
     const gaps = 'const g = []; for (let i = 1; i < 400; i += 2) g[i] = i; g';
     const shown = inspect(run(`{ ${gaps} }`));
     assert.match(shown, /^\[ <1 empty item>, 1, .* 99, \.\.\. \]$/);
+    const late = 'const l = Array.from({ length: 99 }, () => 0); l[100] = 1; l';
+    assert.match(
+      inspect(run(`{ ${late} }`)),
+      /^\[ (?:0, ){99}<1 empty item>, \.\.\. \]$/
+    );
+  });
+
+  it('shows an element that is not enumerable', () => {
+    const code = "Object.defineProperty([1], '0', { enumerable: false })";
+    assert.strictEqual(inspect(run(code)), '[ 1 ]');
   });
 
   it('describes a built-in of another realm', () => {

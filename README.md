@@ -54,18 +54,18 @@ Errors are classes, not string codes, so callers can catch by type.
 
 | Package                                                  |                                                                                | Exports |
 | -------------------------------------------------------- | ------------------------------------------------------------------------------ | ------: |
-| [`@openinf/util`](packages/util)                         | Guards, validators, and assertion helpers for every ECMAScript primitive       |      85 |
-| [`@openinf/util-types`](packages/util-types)             | Type-related predicates, including exotic and internal-slot detection          |      61 |
-| [`@openinf/util-object`](packages/util-object)           | Object utilities -- merge, clone, mixin, omit -- and Fundamental Object guards |      48 |
-| [`@openinf/util-array`](packages/util-array)             | Array utilities, and guards for typed arrays                                   |      29 |
-| [`@openinf/assert`](packages/assert)                     | Runtime assertions and comparison guards                                       |      22 |
-| [`@openinf/util-core`](packages/util-core)               | The language types and the guard vocabulary. No dependencies                   |      20 |
-| [`@openinf/util-number`](packages/util-number)           | Integers, their sign and ranges, and Number and BigInt objects                 |      19 |
+| [`@openinf/util`](packages/util)                         | Guards, validators, and assertion helpers for every ECMAScript primitive       |     105 |
+| [`@openinf/util-types`](packages/util-types)             | Type-related predicates, including exotic and internal-slot detection          |      74 |
+| [`@openinf/util-object`](packages/util-object)           | Object utilities -- merge, clone, mixin, omit -- and Fundamental Object guards |      50 |
+| [`@openinf/util-array`](packages/util-array)             | Array utilities, and guards for typed arrays                                   |      31 |
+| [`@openinf/util-core`](packages/util-core)               | The language types and the guard vocabulary. No dependencies                   |      28 |
+| [`@openinf/util-number`](packages/util-number)           | Integers, their sign and ranges, and Number and BigInt objects                 |      24 |
+| [`@openinf/assert`](packages/assert)                     | Runtime assertions and comparison guards                                       |      23 |
 | [`@openinf/util-errors`](packages/util-errors)           | Error classes modeled on Node.js core error codes                              |      13 |
+| [`@openinf/util-string`](packages/util-string)           | Strings and regular expressions: String objects, RegExps, string content       |      13 |
 | [`@openinf/util-date`](packages/util-date)               | `Date` objects, whether their time value is valid, and `Temporal` types        |      10 |
 | [`@openinf/util-text`](packages/util-text)               | Terminal-friendly text: quoting, color, ellipsis, Markdown                     |      10 |
-| [`@openinf/util-string`](packages/util-string)           | Strings and regular expressions: String objects, RegExps, string content       |       8 |
-| [`@openinf/gh-file-importer`](packages/gh-file-importer) | Fetches arbitrary files from remote GitHub repositories                        |       2 |
+| [`@openinf/gh-file-importer`](packages/gh-file-importer) | Fetches arbitrary files from remote GitHub repositories                        |       3 |
 | [`@openinf/util-md-table`](packages/util-md-table)       | Reads a Markdown table into an array of row objects                            |       1 |
 
 Install only what you need:

@@ -78,5 +78,15 @@ describe(isDeepEqual.name, () => {
       isDeepEqual(nest(set(1, 2, 3), 80), nest(set(3, 1, 4), 80)),
       false
     );
+    // The first two members to be tried compare the shared objects, and differ
+    // in their ids. Were that pair remembered, the next two would pass.
+    const sharing = (value: number, ...ids: number[]): Set<unknown> => {
+      const deep = { value };
+      return new Set(ids.map((id) => ({ deep, id })));
+    };
+    assert.strictEqual(
+      isDeepEqual(nest(sharing(1, 1, 2), 80), nest(sharing(2, 2, 1), 80)),
+      false
+    );
   });
 });

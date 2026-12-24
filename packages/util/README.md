@@ -48,8 +48,9 @@ you the same function:
 
 - [`@openinf/util-core`](https://www.npmjs.com/package/@openinf/util-core) holds
   the shared vocabulary every `@openinf` package builds on: the `Guard` and
-  `Validator` types, `Tagged`, `Comparable`, `Equatable`, and the language type
-  guards such as `isString` and `isNumber`. It has no dependencies.
+  `Validator` types, `Tagged`, `Comparable`, `Equatable`, the language type
+  guards such as `isString` and `isNumber`, and the ones that make guards from
+  others, such as `isArrayOf` and `hasInterface`. It has no dependencies.
 - [`@openinf/util-number`](https://www.npmjs.com/package/@openinf/util-number)
   holds the number guards: `isInteger`, `isInt32`, `isUint32`, `isLength`,
   `isNaN` and the sign checks.

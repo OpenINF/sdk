@@ -7,6 +7,14 @@ import { _isUnsafeKey } from '../_internal/_is-unsafe-key';
 type NeverCopied = symbol | '__proto__' | 'constructor' | 'prototype';
 
 /**
+ * `T` without those keys. Unlike `Omit`, it keeps the properties named beside an
+ * index signature, and those that only some members of a union have.
+ */
+type Copied<T> = T extends unknown
+  ? { [P in keyof T as Exclude<P, NeverCopied>]: T[P] }
+  : never;
+
+/**
  * What is left of `T` when any of its keys may have been removed: each property
  * it names may be missing, and an index signature stays as it is, since it
  * never promised that a key is there.
@@ -43,9 +51,9 @@ export function omit<T extends object, const K extends keyof T>(
   obj: T,
   props: readonly K[]
 ): string extends K
-  ? AnyOmitted<Omit<T, NeverCopied>>
+  ? AnyOmitted<Copied<T>>
   : number extends K
-    ? AnyOmitted<Omit<T, NeverCopied>>
+    ? AnyOmitted<Copied<T>>
     : Omit<T, K | NeverCopied>;
 /**
  * Creates an object without the given properties, which are not known to be
@@ -57,7 +65,7 @@ export function omit<T extends object, const K extends keyof T>(
 export function omit<T extends object>(
   obj: T,
   props: readonly PropertyKey[]
-): Partial<Omit<T, NeverCopied>>;
+): Partial<Copied<T>>;
 export function omit(
   obj: object,
   props: readonly PropertyKey[]

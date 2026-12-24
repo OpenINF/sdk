@@ -3,5 +3,5 @@
 ---
 
 First release: guards for strings and regular expressions, among them
-`isNonEmptyString`, `isStringContaining`, `isEmail`, `isWellFormedString` and
-`isRegExp`.
+`isNonEmptyString`, `isBlankString`, `isNumericString`, `isStringContaining`,
+`isEmail`, `isURLString`, `isJSONString`, `isWellFormedString` and `isRegExp`.

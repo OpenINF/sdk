@@ -3,6 +3,8 @@
 
 // Missing from Node.js
 
+import type { Guard } from '@openinf/util-core';
+
 import { _accessorValue } from '../_internal/_accessor-value';
 
 const growable = _accessorValue(
@@ -41,3 +43,5 @@ const growable = _accessorValue(
 export function isGrowableSharedArrayBuffer(value: unknown): boolean {
   return growable(value);
 }
+(isGrowableSharedArrayBuffer as Guard).expectation =
+  'be a growable SharedArrayBuffer';
