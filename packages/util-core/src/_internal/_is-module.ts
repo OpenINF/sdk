@@ -78,5 +78,5 @@ function hasModuleShape(value: object): boolean {
  * @param value The value to check.
  * @returns Whether it is one.
  */
-export const _isModule =
+export const _isModule: (value: unknown) => boolean =
   _hostCheck('isModuleNamespaceObject') ?? _tagTester('Module', hasModuleShape);

@@ -1,0 +1,88 @@
+name: JSR
+
+# Every pull request checks that the packages could be published. Publishing
+# itself is manual, like the npm release it follows: see RELEASING.md.
+on:
+  pull_request:
+  merge_group:
+  workflow_dispatch:
+
+permissions: {}
+
+# `deno publish` runs a separate program, the jsr CLI, and by itself downloads
+# whichever version is newest. This one is fixed, so that the dry run and the
+# release use the same program, and a new one arrives by a reviewed change.
+# The hash is of the archive: jsr-io/cli lists it with each release.
+env:
+  JSR_CLI_VERSION: 0.16.1
+  JSR_CLI_SHA256: e04a13e271d1aa26f04597433cf60ac2ab868cb1fb79c921d85225643ef63d82
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: 2.9.10
+
+      - name: Download the jsr CLI
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/jsr.zip" "https://github.com/jsr-io/cli/releases/download/v$JSR_CLI_VERSION/jsr-x86_64-unknown-linux-gnu.zip"
+          echo "$JSR_CLI_SHA256  $RUNNER_TEMP/jsr.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/jsr.zip" -d "$RUNNER_TEMP/jsr"
+          echo "JSR_BIN_PATH=$RUNNER_TEMP/jsr/jsr" >> "$GITHUB_ENV"
+
+      - run: node tools/build-jsr-packages.mts
+      - run: deno publish --dry-run --allow-dirty
+        working-directory: dist/jsr
+
+  publish:
+    if: >-
+      github.event_name == 'workflow_dispatch' && github.ref ==
+      'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # prove to JSR which repository and workflow this is
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: 2.9.10
+
+      - name: Download the jsr CLI
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/jsr.zip" "https://github.com/jsr-io/cli/releases/download/v$JSR_CLI_VERSION/jsr-x86_64-unknown-linux-gnu.zip"
+          echo "$JSR_CLI_SHA256  $RUNNER_TEMP/jsr.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/jsr.zip" -d "$RUNNER_TEMP/jsr"
+          echo "JSR_BIN_PATH=$RUNNER_TEMP/jsr/jsr" >> "$GITHUB_ENV"
+
+      # No package is installed: the copy is made with Node.js alone, so Deno and
+      # the jsr CLI are the only programs from elsewhere in the job that can
+      # publish, both at a fixed version.
+      - run: node tools/build-jsr-packages.mts --release
+      # The copy is not committed, which is what `--allow-dirty` is for.
+      - run: deno publish --allow-dirty
+        working-directory: dist/jsr
