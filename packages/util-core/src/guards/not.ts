@@ -10,7 +10,8 @@ type Overlap<V, T, TSorted> = [Extract<T, V>] extends [never]
   ? TSorted extends true
     ? never
     : V extends Primitive
-      ? never
+      ? // Two patterns, such as `a${string}` and `${string}b`, can share values.
+        V & Extract<T, Primitive>
       : V & Exclude<T, Primitive>
   : Extract<T, V>;
 

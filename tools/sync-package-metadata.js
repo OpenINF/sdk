@@ -22,8 +22,8 @@ const LICENSE = 'MIT';
 // The oldest Node.js release line still inside an LTS window. OpenINF supports
 // LTS lines only: once a line reaches end of life it leaves this range, rather
 // than lingering as best-effort. Jod entered LTS at 22.11.0, but 22.12.0 is the
-// first 22.x whose require() loads an ES module, which the CommonJS build of
-// @openinf/gh-file-importer needs for the ESM-only @octokit/rest; CI tests this
+// first 22.x whose require() loads an ES module, so a CommonJS program on it can
+// use these packages beside the many that ship ES modules alone; CI tests this
 // floor exactly.
 //
 // Moves next on 2027-04-30, when Jod reaches end of life and the floor becomes

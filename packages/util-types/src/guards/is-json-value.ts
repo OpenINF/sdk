@@ -11,6 +11,10 @@ import { _isPlainObject, type Guard } from '@openinf/util-core';
 export type JSONValue =
   string | number | boolean | null | JSONValue[] | { [key: string]: JSONValue };
 
+function _isAccessor(property: PropertyDescriptor): boolean {
+  return property.get !== undefined || property.set !== undefined;
+}
+
 /**
  * Detects whether `value` can be written as JSON and read back the same: `null`, a
  * boolean, a string, a finite number, or an array or plain object with nothing
@@ -18,7 +22,13 @@ export type JSONValue =
  *
  * `JSON.stringify` turns anything else into something different or leaves it out:
  * `undefined`, `NaN`, a `Date`, a `Map`, a hole in an array, a property with a
- * symbol key. Only `-0` passes and still changes, to `0`. An object that contains itself, which it throws for, is refused.
+ * symbol key. Only `-0` passes and still changes, to `0`. An object that
+ * contains itself, which it throws for, is refused.
+ *
+ * A property with a getter is refused whatever it returns. A getter is code: it
+ * can answer differently the next time, or change what was already checked.
+ * So can a proxy, but not every host can tell that a value is one. A proxy is
+ * checked by the answers it gives.
  * @since 3.0.0
  * @category Structured Data
  * @param value The value to identify.
@@ -58,7 +68,11 @@ export function isJSONValue(value: unknown): value is JSONValue {
     const isArray = Array.isArray(item);
     if (!isArray && !_isPlainObject(item)) return false;
     // What this returns would be written instead.
-    if (typeof (item as { toJSON?: unknown }).toJSON === 'function') {
+    const toJSON = Object.getOwnPropertyDescriptor(item, 'toJSON');
+    if (
+      (toJSON !== undefined && _isAccessor(toJSON)) ||
+      typeof (item as { toJSON?: unknown }).toJSON === 'function'
+    ) {
       return false;
     }
     // What is on an array beside its elements would be left out.
@@ -79,15 +93,26 @@ export function isJSONValue(value: unknown): value is JSONValue {
       return false;
     }
 
+    const checkProperty = (key: string): boolean => {
+      const property = Object.getOwnPropertyDescriptor(item, key);
+      return (
+        property !== undefined &&
+        !_isAccessor(property) &&
+        // Read as `JSON.stringify` does, since a proxy can describe a property
+        // with one value and answer with another.
+        check((item as Record<string, unknown>)[key])
+      );
+    };
+
     inside.add(item);
     let result = true;
     if (isArray) {
       // An index, because an array can bring an iterator of its own.
       for (let index = 0; result && index < item.length; index += 1) {
-        result = Object.hasOwn(item, index) && check(item[index]);
+        result = checkProperty(String(index));
       }
     } else {
-      result = Object.values(item).every(check);
+      result = Object.keys(item).every(checkProperty);
     }
     inside.delete(item);
     if (result) passed.add(item);
@@ -97,7 +122,7 @@ export function isJSONValue(value: unknown): value is JSONValue {
   try {
     return check(value);
   } catch {
-    // A getter that throws, or nesting too deep to follow, which stops
+    // A proxy that throws, or nesting too deep to follow, which stops
     // `JSON.stringify` too.
     return false;
   }

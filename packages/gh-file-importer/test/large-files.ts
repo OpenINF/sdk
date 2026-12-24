@@ -68,7 +68,7 @@ describe('large repository files', () => {
       assert.strictEqual(url.searchParams.get('ref'), location.ref);
       assert.strictEqual(
         headers.get('authorization'),
-        'token private-test-token'
+        'Bearer private-test-token'
       );
     }
     assert.strictEqual(
@@ -120,7 +120,7 @@ describe('large repository files', () => {
       async (_input: string | URL | Request, init?: RequestInit) => {
         assert.strictEqual(
           new Headers(init?.headers).get('authorization'),
-          'token private-test-token'
+          'Bearer private-test-token'
         );
         requests += 1;
         return requests === 1
@@ -135,7 +135,7 @@ describe('large repository files', () => {
     });
 
     await assert.rejects(() => importer.fetchFileText(location), {
-      name: 'HttpError',
+      name: 'GhRequestError',
       status: 403,
       message: 'Forbidden',
     });

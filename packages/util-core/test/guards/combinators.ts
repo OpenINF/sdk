@@ -17,6 +17,7 @@ import {
   or,
   type Guard,
   type Primitive,
+  type Tagged,
   type Validator,
 } from '../../src';
 
@@ -89,6 +90,23 @@ describe(not.name, () => {
     const rest = mixed.filter(isNotA);
     rest.push(new Date(0), 'c');
     assert.strictEqual(rest.length, 3);
+  });
+
+  it('should keep a pattern that shares values with what is refused', () => {
+    const endsInB = (value: unknown): value is `${string}b` =>
+      isString(value) && value.endsWith('b');
+    const value = 'ab' as `a${string}`;
+    if (!not(endsInB)(value)) {
+      const rest: `a${string}` = value;
+      // @ts-expect-error -- it is not `never`.
+      const wrong: number = value;
+      assert.strictEqual(rest, wrong);
+    }
+    // What shares none stays as it is.
+    const mixed: ('a' | 1 | symbol)[] = ['a', 1];
+    const rest = mixed.filter(not(endsInB));
+    rest.push('a', 1);
+    assert.strictEqual(rest.length, 4);
   });
 
   it('should not narrow by a guard that says nothing about the type', () => {
@@ -239,6 +257,24 @@ describe(isOneOf.name, () => {
       const wrong: number = value;
       assert.strictEqual(rest, wrong);
     }
+  });
+
+  it('should tell a bigint from a type of many', () => {
+    type Id = Tagged<bigint, 'Id'>;
+    const id = 2n as Id;
+    if (!isOneOf(1n as Id)(id)) {
+      // @ts-expect-error -- it is not `never`.
+      const wrong: number = id;
+      assert.strictEqual(wrong, 2n);
+    }
+    const guard: Guard<1n | true | null | undefined> = isOneOf(
+      1n,
+      true,
+      null,
+      undefined
+    );
+    assert.strictEqual(guard(1n), true);
+    assert.strictEqual(guard(2n), false);
   });
 
   it('should accept the values it is given, and name them', () => {

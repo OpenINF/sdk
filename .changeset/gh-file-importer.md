@@ -21,7 +21,10 @@ First release from the OpenINF SDK repository.
   response `fetchMetadata` returned.
 - `importFile` and `importUrl` return the path they wrote to, instead of the
   contents of the file.
-- `octokit` and `options` are no longer public.
+- `octokit` and `options` are no longer public, and Octokit is no longer a
+  dependency. An error from GitHub is a `GhRequestError`, which has a `status`
+  as Octokit's had.
+- Requests to GitHub are logged at the `debug` level.
 - A download that does not succeed throws, instead of writing the error page to
   disk.
 
@@ -49,3 +52,6 @@ First release from the OpenINF SDK repository.
   `destDir`.
 - `isContentFile`, which tells a file from a directory, a submodule or a
   symbolic link that GitHub does not follow.
+- Types for everything `fetchContent` returns: `GetContentData`, `ContentFile`,
+  `ContentDirectoryEntry`, `ContentSymlink` and `ContentSubmodule`. Using them
+  does not need `@types/node`.

@@ -14,7 +14,6 @@ import {
   sep as pathSep,
 } from 'node:path';
 
-import { Octokit } from '@octokit/rest';
 import {
   InvalidArgTypeError,
   InvalidArgValueError,
@@ -59,9 +58,9 @@ export interface GhFileImporterOptions {
    */
   logLevel?: LogLevelName;
   /**
-   * Logger used by this instance and handed to Octokit, so its request
-   * lifecycle logging flows through it too. Takes precedence over
-   * {@link GhFileImporterOptions.logLevel}.
+   * Logger used by this instance, for its requests to GitHub too, which it
+   * logs at the `debug` level. Takes
+   * precedence over {@link GhFileImporterOptions.logLevel}.
    */
   log?: Logger;
 }
@@ -78,25 +77,45 @@ export interface RepoLocation {
   ref?: string;
 }
 
-type GetContentParams = NonNullable<
-  Parameters<Octokit['repos']['getContent']>[0]
->;
 /**
- * The full response from GitHub's contents API, including status and headers.
+ * What every entry from GitHub's contents API carries, whatever its type.
  * @since 3.0.0
  * @category Hosts and Implementations
  */
-export type GetContentResponse = Awaited<
-  ReturnType<Octokit['repos']['getContent']>
->;
+export interface ContentEntry {
+  /** The last segment of the entry's path. */
+  name: string;
+  /** The entry's path from the root of the repository. */
+  path: string;
+  /** The Git object ID of the entry. */
+  sha: string;
+  /** Size in bytes. */
+  size: number;
+  /** The entry in the contents API. */
+  url: string;
+  /** The entry in the Git database API; `null` for a submodule not on GitHub. */
+  git_url: string | null;
+  /** The entry's page on GitHub; `null` for a submodule not on GitHub. */
+  html_url: string | null;
+  /** Where the raw file is served; `null` for a directory or a submodule. */
+  download_url: string | null;
+  /** The same addresses, as GitHub repeats them under `_links`. */
+  _links: {
+    self: string;
+    git: string | null;
+    html: string | null;
+  };
+}
 
 /**
- * Whatever GitHub's contents API returns: a file, symlink, submodule, or
- * (when the requested path is a directory) an array of directory entries.
+ * One entry of a directory listing. The contents of a file are not included.
  * @since 3.0.0
  * @category Hosts and Implementations
  */
-export type GetContentData = GetContentResponse['data'];
+export interface ContentDirectoryEntry extends ContentEntry {
+  /** GitHub lists a submodule here as `'file'`. */
+  type: 'dir' | 'file' | 'submodule' | 'symlink';
+}
 
 /**
  * A single file entry from GitHub's contents API, as narrowed by
@@ -104,7 +123,44 @@ export type GetContentData = GetContentResponse['data'];
  * @since 3.0.0
  * @category Hosts and Implementations
  */
-export type ContentFile = Extract<GetContentData, { type: 'file' }>;
+export interface ContentFile extends ContentEntry {
+  type: 'file';
+  /** The encoded contents, empty when `encoding` is `'none'`. */
+  content: string;
+  /** `'base64'`, or `'none'` for a file larger than 1 MB. */
+  encoding: string;
+}
+
+/**
+ * A symbolic link that does not lead to a file in the same repository.
+ * @since 3.0.0
+ * @category Hosts and Implementations
+ */
+export interface ContentSymlink extends ContentEntry {
+  type: 'symlink';
+  /** The path that the link holds. */
+  target: string;
+}
+
+/**
+ * A Git submodule.
+ * @since 3.0.0
+ * @category Hosts and Implementations
+ */
+export interface ContentSubmodule extends ContentEntry {
+  type: 'submodule';
+  /** The URL that the submodule is cloned from. */
+  submodule_git_url: string;
+}
+
+/**
+ * Whatever GitHub's contents API returns: a file, symlink, submodule, or
+ * (when the requested path is a directory) an array of directory entries.
+ * @since 3.0.0
+ * @category Hosts and Implementations
+ */
+export type GetContentData =
+  ContentDirectoryEntry[] | ContentFile | ContentSubmodule | ContentSymlink;
 
 /**
  * Narrows a {@link GetContentData} value to a single file entry.
@@ -180,7 +236,7 @@ function validateOptionalPath(path: string | undefined, log: Logger): void {
   if (path === undefined) {
     log.debug(
       `The ${curlyQuote('path')} argument was missing and has been ` +
-        `omitted causing Octokit to use the repo root directory`
+        `omitted, so GitHub uses the repo root directory`
     );
   } else if (typeof path !== 'string') {
     throw new InvalidArgTypeError('path', 'string', path);
@@ -197,7 +253,7 @@ function validateRef(ref: string | undefined, log: Logger): void {
   if (ref === undefined) {
     log.debug(
       `The ${curlyQuote('ref')} argument was missing and has been ` +
-        `omitted causing Octokit to use the repo default branch ` +
+        `omitted, so GitHub uses the repo default branch ` +
         `(often ${curlyQuote('main')})`
     );
   } else if (typeof ref !== 'string') {
@@ -449,9 +505,101 @@ function validateUrl(url: string): void {
   }
 }
 
+// The answers are described above as this version gives them.
+const GITHUB_API = 'https://api.github.com';
+const GITHUB_API_VERSION = '2022-11-28';
+
+/**
+ * Builds the address of a location in GitHub's contents API.
+ * @param location The location, with every part checked to be a string.
+ * @returns The address.
+ * @throws {InvalidArgValueError} if a part of `location` has a segment that is `.`
+ * or `..`.
+ */
+function contentsUrl(location: RepoLocation): URL {
+  const { owner, repo, path, ref } = location;
+  const encoded = Object.entries({ owner, repo, path }).map(([name, value]) => {
+    // An owner or a repository has no slash in its name, so one is encoded.
+    const segments = name === 'path' ? (value ?? '').split('/') : [value ?? ''];
+    // A URL takes a `.` or `..` as a step to another address, encoded or not,
+    // and the access token would be sent there.
+    if (segments.some((segment) => segment === '.' || segment === '..')) {
+      throw new InvalidArgValueError(
+        name,
+        value,
+        'is invalid because it has a relative segment'
+      );
+    }
+    return segments.map(encodeURIComponent).join('/');
+  });
+  const [ownerPart, repoPart, pathPart] = encoded;
+  const url = new URL(
+    `/repos/${ownerPart}/${repoPart}/contents${pathPart ? `/${pathPart}` : ''}`,
+    GITHUB_API
+  );
+  if (ref !== undefined) url.searchParams.set('ref', ref);
+  return url;
+}
+
+/**
+ * What GitHub says went wrong, from the body of an answer that is an error.
+ * @param response The answer.
+ * @returns GitHub's message, or the status when there is none.
+ */
+async function messageOf(response: Response): Promise<string> {
+  try {
+    const { message } = (await response.json()) as { message?: unknown };
+    if (typeof message === 'string' && message !== '') return message;
+  } catch {
+    // Not JSON, which is what a proxy or an outage answers with.
+  }
+  return `HTTP ${response.status} ${response.statusText}`.trimEnd();
+}
+
 // -----------------------------------------------------------------------------
 // Public API
 // -----------------------------------------------------------------------------
+
+/**
+ * Thrown when GitHub answers a request with an error, such as a file that does
+ * not exist, a token that is not accepted, or a rate limit that is used up. The
+ * message is GitHub's own.
+ * @since 3.0.0
+ * @category Hosts and Implementations
+ * @example
+ * ```ts
+ * import { GhFileImporter, GhRequestError } from '@openinf/gh-file-importer';
+ *
+ * const importer = new GhFileImporter({ destDir: './tmp' });
+ *
+ * try {
+ *   await importer.fetchFileText({
+ *     owner: 'tc39',
+ *     repo: 'proposals',
+ *     path: 'no-such-file.md',
+ *   });
+ * } catch (error) {
+ *   if (error instanceof GhRequestError && error.status === 404) {
+ *     console.log('There is no such file.');
+ *   }
+ * }
+ * ```
+ */
+export class GhRequestError extends Error {
+  /** The HTTP status GitHub answered with. */
+  public readonly status: number;
+
+  /**
+   * Creates an instance of GhRequestError.
+   * @param message What went wrong.
+   * @param status The HTTP status GitHub answered with.
+   */
+  public constructor(message: string, status: number) {
+    super(message);
+    this.name = 'GhRequestError';
+    this.status = status;
+  }
+}
 
 /**
  * Fetches files from GitHub repositories and writes them to a local
@@ -472,7 +620,7 @@ function validateUrl(url: string): void {
  * ```
  */
 export class GhFileImporter {
-  readonly #octokit: Octokit;
+  readonly #auth: string | undefined;
   readonly #destDir: string;
   public readonly log: Logger;
 
@@ -515,13 +663,25 @@ export class GhFileImporter {
     this.log =
       options.log ?? createLogger({ level: options.logLevel ?? 'info' });
 
-    // Octokit's logger interface (debug/info/warn/error) is a subset of
-    // Logger, so handing it ours routes its request lifecycle logging
-    // through the same place as this package's own messages.
-    const auth = options.auth ?? process.env['GITHUB_TOKEN'];
-    this.#octokit = auth
-      ? new Octokit({ auth, log: this.log })
-      : new Octokit({ log: this.log });
+    this.#auth = options.auth ?? process.env['GITHUB_TOKEN'];
+  }
+
+  async #request(location: RepoLocation, accept: string): Promise<Response> {
+    const url = contentsUrl(location);
+    this.log.debug(`GET ${url.href}`);
+
+    const headers: Record<string, string> = {
+      accept,
+      'user-agent': '@openinf/gh-file-importer',
+      'x-github-api-version': GITHUB_API_VERSION,
+    };
+    if (this.#auth) headers['authorization'] = `Bearer ${this.#auth}`;
+
+    const response = await fetch(url, { headers });
+    if (!response.ok) {
+      throw new GhRequestError(await messageOf(response), response.status);
+    }
+    return response;
   }
 
   /**
@@ -535,7 +695,9 @@ export class GhFileImporter {
    * @throws {InvalidArgTypeError} if `owner`, `repo`, `path`, or `ref` on
    *  `location` is not a string.
    * @throws {InvalidArgValueError} if `owner`, `repo`, `path`, or `ref` on
-   *  `location` is an empty string.
+   *  `location` is an empty string, or if any but `ref` has a segment that is
+   *  `.` or `..`.
+   * @throws {GhRequestError} if GitHub answers with an error.
    */
   public async fetchContent(location: RepoLocation): Promise<GetContentData> {
     validateOwner(location.owner);
@@ -543,19 +705,11 @@ export class GhFileImporter {
     validateOptionalPath(location.path, this.log);
     validateRef(location.ref, this.log);
 
-    const params: Partial<GetContentParams> = {
-      owner: location.owner,
-      repo: location.repo,
-    };
-    if (location.path !== undefined) params.path = location.path;
-    if (location.ref !== undefined) params.ref = location.ref;
-
-    // Octokit's types require `path`, but the REST API treats an omitted
-    // path as the repo root -- the behavior this method deliberately allows.
-    const res = await this.#octokit.repos.getContent(
-      params as GetContentParams
+    const response = await this.#request(
+      location,
+      'application/vnd.github+json'
     );
-    return res.data;
+    return (await response.json()) as GetContentData;
   }
 
   /**
@@ -565,7 +719,9 @@ export class GhFileImporter {
    * @throws {InvalidArgTypeError} if `owner`, `repo`, `path`, or `ref` on
    *  `location` is not a string.
    * @throws {InvalidArgValueError} if `owner`, `repo`, `path`, or `ref` on
-   *  `location` is an empty string.
+   *  `location` is an empty string, or if any but `ref` has a segment that is
+   *  `.` or `..`.
+   * @throws {GhRequestError} if GitHub answers with an error.
    * @throws {Error} if `path` resolves to a directory, a submodule, or a
    *  symlink that GitHub does not follow, instead of a file.
    */
@@ -594,17 +750,13 @@ export class GhFileImporter {
     }
     if (data.encoding === 'none') {
       // GitHub omits the encoded body for files between 1 and 100 MB.
-      // Fetch raw contents through the same client to retain authentication
-      // and the caller's ref, including when the repository is private.
-      const response = await this.#octokit.repos.getContent({
-        ...requestedLocation,
-        headers: { accept: 'application/vnd.github.raw+json' },
-        request: { parseSuccessResponseBody: false },
-      });
-      // Octokit's endpoint type describes JSON metadata even when parsing
-      // is disabled and data is the response's byte stream.
-      const body = response.data as unknown as ReadableStream<Uint8Array>;
-      return Buffer.from(await new Response(body).arrayBuffer());
+      // The raw contents are asked for with the same token and ref, so this
+      // works for a private repository too.
+      const response = await this.#request(
+        requestedLocation,
+        'application/vnd.github.raw+json'
+      );
+      return Buffer.from(await response.arrayBuffer());
     }
     return Buffer.from(data.content, data.encoding as BufferEncoding);
   }
@@ -654,7 +806,9 @@ export class GhFileImporter {
    * @throws {InvalidArgTypeError} if `owner`, `repo`, `path`, or `ref` on
    *  `location` is not a string.
    * @throws {InvalidArgValueError} if `owner`, `repo`, `path`, or `ref` on
-   *  `location` is an empty string.
+   *  `location` is an empty string, or if any but `ref` has a segment that is
+   *  `.` or `..`.
+   * @throws {GhRequestError} if GitHub answers with an error.
    * @throws {Error} if `location.path` resolves to a directory, a submodule, or
    *  a symlink that GitHub does not follow, instead of a file.
    */

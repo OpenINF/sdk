@@ -63,7 +63,6 @@
     "access": "public"
   },
   "dependencies": {
-    "@octokit/rest": "^22.0.1",
     "@openinf/util-errors": "workspace:*",
     "@openinf/util-object": "workspace:*",
     "@openinf/util-text": "workspace:*"
