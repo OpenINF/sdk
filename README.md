@@ -64,7 +64,7 @@ Errors are classes, not string codes, so callers can catch by type.
 | [`@openinf/util-string`](packages/util-string)           | Strings and regular expressions: String objects, RegExps, string content       |      13 |
 | [`@openinf/util-date`](packages/util-date)               | `Date` objects, whether their time value is valid, and `Temporal` types        |      10 |
 | [`@openinf/util-text`](packages/util-text)               | Terminal-friendly text: quoting, color, ellipsis, Markdown                     |      10 |
-| [`@openinf/gh-file-importer`](packages/gh-file-importer) | Fetches arbitrary files from remote GitHub repositories                        |       2 |
+| [`@openinf/gh-file-importer`](packages/gh-file-importer) | Fetches arbitrary files from remote GitHub repositories                        |       3 |
 | [`@openinf/util-md-table`](packages/util-md-table)       | Reads a Markdown table into an array of row objects                            |       1 |
 
 Install only what you need:
@@ -79,8 +79,8 @@ nothing else.
 
 ## Design
 
-**Twelve of the thirteen have no third-party runtime dependencies.** The
-exception is `gh-file-importer`, which needs `@octokit/rest` to talk to GitHub.
+**None of the thirteen has a third-party runtime dependency.** They depend on
+each other and nothing else, so installing one brings in no one else's code.
 Several packages previously depended on small unmaintained modules; those were
 reimplemented in TypeScript and verified against the originals by differential
 testing before removal.

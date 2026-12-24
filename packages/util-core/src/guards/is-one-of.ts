@@ -19,7 +19,8 @@ type IsSingle<T> =
         {} extends Record<T, 1>
         ? false
         : true
-      : bigint extends T
+      : // A tagged `bigint` is no key either, but the text of it shows which.
+        {} extends Record<`${T & (bigint | boolean | null | undefined)}`, 1>
         ? false
         : true
     : false;
@@ -42,6 +43,10 @@ type IsKnown<T extends readonly unknown[]> =
  * guard also refuses values of that type, so it narrows to a tagged type and
  * leaves the type of what it refuses alone. A tag cannot go on `null` and
  * `undefined`; a list that may hold them makes a check that does not narrow.
+ *
+ * All such guards share the one tag, since the compiler can't tell their lists
+ * apart. Once a value has passed one of them, don't go by its type where
+ * another refuses it.
  * @since 3.0.0
  * @category Testing and Comparison Operations
  * @template T The type of the list of values.

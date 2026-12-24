@@ -36,13 +36,21 @@ export function _hostObjectCheck(
       check =
         isProxy === undefined
           ? probe
-          : (item) =>
-              !isProxy(item) &&
-              Object.prototype.isPrototypeOf.call(
-                constructor.prototype,
-                item as object
-              ) &&
-              probe(item);
+          : (item) => {
+              try {
+                return (
+                  !isProxy(item) &&
+                  Object.prototype.isPrototypeOf.call(
+                    constructor.prototype,
+                    item as object
+                  ) &&
+                  probe(item)
+                );
+              } catch {
+                // Its prototype chain ends in a proxy that was revoked.
+                return false;
+              }
+            };
     }
     return check(value);
   };

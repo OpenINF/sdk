@@ -51,4 +51,11 @@ describe(isWritableStream.name, () => {
     assert.strictEqual(isWritableStream(fake), false);
     assert.strictEqual(isWritableStream(new Proxy(real, {})), false);
   });
+
+  it('should refuse an object that inherits from a revoked proxy', () => {
+    const { proxy, revoke } = Proxy.revocable({}, {});
+    const value: unknown = Object.create(proxy);
+    revoke();
+    assert.strictEqual(isWritableStream(value), false);
+  });
 });

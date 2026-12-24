@@ -261,6 +261,43 @@ run(
   consumer
 );
 
+// The importer's README asks for less than the root one: no `@types/node`, and
+// `node16` works from CommonJS too. Both hold only while its declarations name
+// nothing of the fetch API's or Node.js's.
+fs.writeFileSync(
+  path.join(consumer, 'importer.cts'),
+  "import { GhFileImporter, type GetContentData } from '@openinf/gh-file-importer';\n" +
+    'export const read = (importer: GhFileImporter): Promise<GetContentData> =>\n' +
+    "  importer.fetchContent({ owner: 'o', repo: 'r' });\n"
+);
+fs.writeFileSync(
+  path.join(consumer, 'tsconfig.importer.json'),
+  `${JSON.stringify(
+    {
+      compilerOptions: {
+        module: 'node16',
+        moduleResolution: 'node16',
+        target: 'es2022',
+        lib: ['es2022'],
+        strict: true,
+        noEmit: true,
+        skipLibCheck: false,
+        types: [],
+      },
+      files: ['importer.cts'],
+    },
+    null,
+    2
+  )}\n`
+);
+
+run(
+  'Compiling against @openinf/gh-file-importer without @types/node failed',
+  path.join(ROOT, 'node_modules', '.bin', 'tsc'),
+  ['-p', 'tsconfig.importer.json'],
+  consumer
+);
+
 if (failures.length === 0) {
   process.stdout.write(
     `${names.length} packages install from their tarballs, load from CommonJS and ESM on Node.js ${process.version}, and type-check as a consumer sees them.\n`

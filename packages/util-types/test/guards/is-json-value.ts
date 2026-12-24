@@ -63,14 +63,58 @@ describe(isJSONValue.name, () => {
       new Proxy(Object.assign([1], { extra: 2 }), {
         ownKeys: () => ['extra', '0', 'length'],
       }),
-      {
-        get a(): unknown {
-          throw new Error('unreadable');
-        },
-      },
+      new Proxy(
+        {},
+        {
+          ownKeys: () => {
+            throw new Error('unreadable');
+          },
+        }
+      ),
       cycle,
     ]) {
       assert.strictEqual(isJSONValue(value), false);
+    }
+  });
+
+  it('should refuse a getter, which could change what was checked', () => {
+    const shared: Record<string, unknown> = {};
+    const spoiled = {
+      first: shared,
+      get after() {
+        shared['self'] = shared;
+        return 0;
+      },
+    };
+    assert.strictEqual(isJSONValue(spoiled), false);
+    // Refused without being run.
+    assert.deepStrictEqual(shared, {});
+
+    let calls = 0;
+    const run = () => (calls += 1);
+    const element = Object.defineProperty([1], '0', { get: run });
+    assert.strictEqual(isJSONValue(element), false);
+    const hidden = Object.defineProperty({ a: 1 }, 'toJSON', { get: run });
+    assert.strictEqual(isJSONValue(hidden), false);
+    const setter = Object.defineProperty({}, 'a', {
+      enumerable: true,
+      set: run,
+    });
+    assert.strictEqual(isJSONValue(setter), false);
+    // Counted, since the guard would catch an error.
+    assert.strictEqual(calls, 0);
+  });
+
+  it('should go by what a proxy answers, not by how it describes it', () => {
+    const answerWith = (answer: unknown): ProxyHandler<object> => ({
+      get: (target, key, receiver) =>
+        key === 'a' || key === '0'
+          ? answer
+          : (Reflect.get(target, key, receiver) as unknown),
+    });
+    for (const target of [{ a: 1 }, [1]]) {
+      assert.strictEqual(isJSONValue(new Proxy(target, answerWith(1n))), false);
+      assert.strictEqual(isJSONValue(new Proxy(target, answerWith(2))), true);
     }
   });
 

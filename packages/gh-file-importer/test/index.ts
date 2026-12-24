@@ -29,29 +29,62 @@ const exportsOption =
     ? 'exports'
     : 'namedExports';
 
-function mockOctokit(getContentImpl: (opts: unknown) => unknown) {
-  const getContent = mock.fn(getContentImpl);
-  const constructorCalls: unknown[] = [];
-  class FakeOctokit {
-    public repos = { getContent };
-    public constructor(opts: unknown) {
-      constructorCalls.push(opts);
-    }
-  }
-  mock.module('@octokit/rest', {
-    [exportsOption]: { Octokit: FakeOctokit },
-  });
-  return { getContent, constructorCalls };
+interface ApiRequest {
+  owner: string;
+  repo: string;
+  path?: string;
+  ref?: string;
+  /** Whether the raw contents are asked for, rather than JSON. */
+  raw?: true;
 }
 
+type Fetch = typeof globalThis.fetch;
+
 /**
- * Asserts Octokit was constructed exactly once and returns the options it
- * received, so a test can check the one key it cares about rather than
- * restating every option the constructor happens to pass.
+ * Stands in for GitHub's contents API. A request for anything else fails.
+ * @param getContent Answers a request: with a `Response` as it is, or with
+ * anything else as JSON.
+ * @returns The mock of `getContent`, and the headers of every request.
  */
-function soleOctokitOptions(calls: unknown[]): Record<string, unknown> {
-  assert.strictEqual(calls.length, 1);
-  return calls[0] as Record<string, unknown>;
+function mockGitHub(getContent: (request: ApiRequest) => unknown) {
+  const answer = mock.fn(getContent);
+  const headers: Headers[] = [];
+  const fetchApi: Fetch = async (input, init) => {
+    const url = new URL(String(input));
+    assert.strictEqual(url.origin, 'https://api.github.com');
+    const [, owner = '', repo = '', path = ''] =
+      /^\/repos\/([^/]+)\/([^/]+)\/contents(?:\/(.+))?$/.exec(url.pathname) ??
+      [];
+    const ref = url.searchParams.get('ref');
+    const sent = new Headers(init?.headers);
+    headers.push(sent);
+    const result = await answer({
+      owner: decodeURIComponent(owner),
+      repo: decodeURIComponent(repo),
+      ...(path === '' ? {} : { path: decodeURIComponent(path) }),
+      ...(ref === null ? {} : { ref }),
+      ...(sent.get('accept')?.includes('raw') ? { raw: true } : {}),
+    });
+    return result instanceof Response ? result : Response.json(result);
+  };
+  mock.method(globalThis, 'fetch', fetchApi);
+  return { getContent: answer, headers };
+}
+
+/** Runs a function with `GITHUB_TOKEN` set, or unset for `undefined`. */
+async function withToken(
+  token: string | undefined,
+  run: () => Promise<void>
+): Promise<void> {
+  const previous = process.env['GITHUB_TOKEN'];
+  if (token === undefined) delete process.env['GITHUB_TOKEN'];
+  else process.env['GITHUB_TOKEN'] = token;
+  try {
+    await run();
+  } finally {
+    if (previous === undefined) delete process.env['GITHUB_TOKEN'];
+    else process.env['GITHUB_TOKEN'] = previous;
+  }
 }
 
 function mockFetch(
@@ -59,13 +92,19 @@ function mockFetch(
   response: { ok?: boolean; status?: number; statusText?: string } = {}
 ): void {
   const bytes = typeof body === 'string' ? Buffer.from(body, 'utf-8') : body;
-  mock.method(globalThis, 'fetch', async () => ({
+  const { fetch } = globalThis;
+  const answer = {
     ok: response.ok ?? true,
     status: response.status ?? 200,
     statusText: response.statusText ?? 'OK',
     text: async () => new TextDecoder().decode(bytes),
     arrayBuffer: async () => new Uint8Array(bytes).buffer,
-  }));
+  };
+  mock.method(globalThis, 'fetch', (async (input) =>
+    // Left to `mockGitHub`, for a test that uses both.
+    String(input).startsWith('https://api.github.com/')
+      ? fetch(input)
+      : answer) as Fetch);
 }
 
 /**
@@ -88,122 +127,73 @@ describe('GhFileImporter', () => {
 
   describe('constructor', () => {
     it('should throw MissingOptionError when destDir is omitted', () => {
-      mockOctokit(() => {
-        throw new Error('should not be called');
-      });
       const { GhFileImporter } = freshRequire('../src/index');
       assert.throws(() => new GhFileImporter({}), /destDir/);
     });
 
     it('should throw when destDir is not a string', () => {
-      mockOctokit(() => {
-        throw new Error('should not be called');
-      });
       const { GhFileImporter } = freshRequire('../src/index');
       assert.throws(() => new GhFileImporter({ destDir: 123 }));
     });
 
     it('should throw when destDir is an empty string', () => {
-      mockOctokit(() => {
-        throw new Error('should not be called');
-      });
       const { GhFileImporter } = freshRequire('../src/index');
       assert.throws(() => new GhFileImporter({ destDir: '' }));
     });
 
-    it('should construct Octokit without auth when GITHUB_TOKEN is unset', () => {
-      const { constructorCalls } = mockOctokit(() => {
-        throw new Error('should not be called');
+    for (const [label, token, auth, sent] of [
+      ['no token when there is none', undefined, undefined, null],
+      ['the token in GITHUB_TOKEN', 'env-token', undefined, 'Bearer env-token'],
+      ['options.auth over GITHUB_TOKEN', 'env-token', 'mine', 'Bearer mine'],
+      ['no token when options.auth is empty', 'env-token', '', null],
+    ] as const) {
+      it(`should send ${label}`, async () => {
+        const { headers } = mockGitHub(() => []);
+        const { GhFileImporter } = freshRequire('../src/index');
+        await withToken(token, async () => {
+          const importer = new GhFileImporter({ destDir: '/tmp', auth });
+          await importer.fetchContent({ owner: 'o', repo: 'r' });
+        });
+        assert.strictEqual(headers.length, 1);
+        assert.strictEqual(headers[0]?.get('authorization'), sent);
       });
-      const { GhFileImporter } = freshRequire('../src/index');
-      const previous = process.env['GITHUB_TOKEN'];
-      delete process.env['GITHUB_TOKEN'];
-      try {
-        new GhFileImporter({ destDir: '/tmp' });
-        assert.ok(!('auth' in soleOctokitOptions(constructorCalls)));
-      } finally {
-        if (previous !== undefined) process.env['GITHUB_TOKEN'] = previous;
-      }
-    });
+    }
 
-    it('should construct Octokit with auth from GITHUB_TOKEN when options.auth is omitted', () => {
-      const { constructorCalls } = mockOctokit(() => {
-        throw new Error('should not be called');
-      });
+    it('should log its requests, without the token, through options.log', async () => {
+      mockGitHub(() => []);
       const { GhFileImporter } = freshRequire('../src/index');
-      const previous = process.env['GITHUB_TOKEN'];
-      process.env['GITHUB_TOKEN'] = 'secret-token';
-      try {
-        new GhFileImporter({ destDir: '/tmp' });
-        assert.strictEqual(
-          soleOctokitOptions(constructorCalls)['auth'],
-          'secret-token'
-        );
-      } finally {
-        if (previous === undefined) {
-          delete process.env['GITHUB_TOKEN'];
-        } else {
-          process.env['GITHUB_TOKEN'] = previous;
-        }
-      }
-    });
-
-    it('should prefer options.auth over GITHUB_TOKEN when both are set', () => {
-      const { constructorCalls } = mockOctokit(() => {
-        throw new Error('should not be called');
-      });
-      const { GhFileImporter } = freshRequire('../src/index');
-      const previous = process.env['GITHUB_TOKEN'];
-      process.env['GITHUB_TOKEN'] = 'env-token';
-      try {
-        new GhFileImporter({ destDir: '/tmp', auth: 'explicit-token' });
-        assert.strictEqual(
-          soleOctokitOptions(constructorCalls)['auth'],
-          'explicit-token'
-        );
-      } finally {
-        if (previous === undefined) {
-          delete process.env['GITHUB_TOKEN'];
-        } else {
-          process.env['GITHUB_TOKEN'] = previous;
-        }
-      }
-    });
-
-    it('should hand its logger to Octokit so request logging flows through it', () => {
-      const { constructorCalls } = mockOctokit(() => {
-        throw new Error('should not be called');
-      });
-      const { GhFileImporter } = freshRequire('../src/index');
-      const importer = new GhFileImporter({ destDir: '/tmp' });
-      assert.strictEqual(
-        soleOctokitOptions(constructorCalls)['log'],
-        importer.log
-      );
-    });
-
-    it('should hand a caller-supplied logger to Octokit too', () => {
-      const { constructorCalls } = mockOctokit(() => {
-        throw new Error('should not be called');
-      });
-      const { GhFileImporter } = freshRequire('../src/index');
-      const custom = {
-        trace: () => {},
-        debug: () => {},
-        info: () => {},
-        warn: () => {},
-        error: () => {},
-        fatal: () => {},
+      const lines: string[] = [];
+      const unexpected = (line: string): never => {
+        throw new Error(`unexpected: ${line}`);
       };
-      const importer = new GhFileImporter({ destDir: '/tmp', log: custom });
-      assert.strictEqual(importer.log, custom);
-      assert.strictEqual(soleOctokitOptions(constructorCalls)['log'], custom);
+      const log = {
+        trace: unexpected,
+        debug: (line: string): void => {
+          lines.push(line);
+        },
+        info: unexpected,
+        warn: unexpected,
+        error: unexpected,
+        fatal: unexpected,
+      };
+      const importer = new GhFileImporter({
+        destDir: '/tmp',
+        auth: 'secret',
+        log,
+      });
+      assert.strictEqual(importer.log, log);
+      await importer.fetchContent({
+        owner: 'o',
+        repo: 'r',
+        path: 'a b',
+        ref: 'main',
+      });
+      assert.deepStrictEqual(lines, [
+        'GET https://api.github.com/repos/o/r/contents/a%20b?ref=main',
+      ]);
     });
 
     it('should let options.log take precedence over options.logLevel', () => {
-      mockOctokit(() => {
-        throw new Error('should not be called');
-      });
       const { GhFileImporter } = freshRequire('../src/index');
       const custom = {
         trace: () => {},
@@ -222,41 +212,16 @@ describe('GhFileImporter', () => {
     });
 
     it('should throw when logLevel does not name a level', () => {
-      mockOctokit(() => {
-        throw new Error('should not be called');
-      });
       const { GhFileImporter } = freshRequire('../src/index');
       assert.throws(
         () => new GhFileImporter({ destDir: '/tmp', logLevel: 'verbose' }),
         /logLevel/
       );
     });
-
-    it('should allow options.auth to force unauthenticated requests even when GITHUB_TOKEN is set', () => {
-      const { constructorCalls } = mockOctokit(() => {
-        throw new Error('should not be called');
-      });
-      const { GhFileImporter } = freshRequire('../src/index');
-      const previous = process.env['GITHUB_TOKEN'];
-      process.env['GITHUB_TOKEN'] = 'env-token';
-      try {
-        new GhFileImporter({ destDir: '/tmp', auth: '' });
-        assert.ok(!('auth' in soleOctokitOptions(constructorCalls)));
-      } finally {
-        if (previous === undefined) {
-          delete process.env['GITHUB_TOKEN'];
-        } else {
-          process.env['GITHUB_TOKEN'] = previous;
-        }
-      }
-    });
   });
 
   describe('fetchContent', () => {
     it('should reject a non-string owner', async () => {
-      mockOctokit(() => {
-        throw new Error('should not be called');
-      });
       const { GhFileImporter } = freshRequire('../src/index');
       const importer = new GhFileImporter({ destDir: '/tmp' });
       await assert.rejects(() =>
@@ -265,9 +230,6 @@ describe('GhFileImporter', () => {
     });
 
     it('should reject an empty repo', async () => {
-      mockOctokit(() => {
-        throw new Error('should not be called');
-      });
       const { GhFileImporter } = freshRequire('../src/index');
       const importer = new GhFileImporter({ destDir: '/tmp' });
       await assert.rejects(() =>
@@ -275,8 +237,8 @@ describe('GhFileImporter', () => {
       );
     });
 
-    it('should call Octokit with only owner/repo when path and ref are omitted', async () => {
-      const { getContent } = mockOctokit(async () => ({ data: {} }));
+    it('should ask GitHub with only owner/repo when path and ref are omitted', async () => {
+      const { getContent } = mockGitHub(() => ({}));
       const { GhFileImporter } = freshRequire('../src/index');
       const importer = new GhFileImporter({ destDir: '/tmp' });
 
@@ -292,7 +254,7 @@ describe('GhFileImporter', () => {
     // The built-in logger defaults to 'info', so these two debug messages are
     // only emitted when logLevel asks for them.
     it('should emit the omitted-path and omitted-ref debug messages at debug level', async () => {
-      mockOctokit(async () => ({ data: {} }));
+      mockGitHub(() => ({}));
       const { GhFileImporter } = freshRequire('../src/index');
       const importer = new GhFileImporter({
         destDir: '/tmp',
@@ -306,15 +268,16 @@ describe('GhFileImporter', () => {
 
       await importer.fetchContent({ owner: 'octocat', repo: 'Hello-World' });
 
-      assert.strictEqual(messages.length, 2);
+      assert.strictEqual(messages.length, 3);
       assert.match(messages[0] ?? '', /path/);
       assert.match(messages[0] ?? '', /root directory/);
       assert.match(messages[1] ?? '', /ref/);
       assert.match(messages[1] ?? '', /default branch/);
+      assert.match(messages[2] ?? '', /GET https:/);
     });
 
     it('should stay silent about omitted path and ref at the default level', async () => {
-      mockOctokit(async () => ({ data: {} }));
+      mockGitHub(() => ({}));
       const { GhFileImporter } = freshRequire('../src/index');
       const importer = new GhFileImporter({ destDir: '/tmp' });
 
@@ -329,7 +292,7 @@ describe('GhFileImporter', () => {
     });
 
     it('should pass path and ref through when provided', async () => {
-      const { getContent } = mockOctokit(async () => ({ data: {} }));
+      const { getContent } = mockGitHub(() => ({}));
       const { GhFileImporter } = freshRequire('../src/index');
       const importer = new GhFileImporter({ destDir: '/tmp' });
 
@@ -350,7 +313,7 @@ describe('GhFileImporter', () => {
 
     it('should return a directory listing as-is', async () => {
       const listing = [{ type: 'file', name: 'README.md' }];
-      mockOctokit(async () => ({ data: listing }));
+      mockGitHub(() => listing);
       const { GhFileImporter } = freshRequire('../src/index');
       const importer = new GhFileImporter({ destDir: '/tmp' });
 
@@ -360,6 +323,66 @@ describe('GhFileImporter', () => {
       });
 
       assert.deepStrictEqual(result, listing);
+    });
+
+    it('should throw what GitHub says went wrong', async () => {
+      const { GhFileImporter, GhRequestError } = freshRequire('../src/index');
+      const importer = new GhFileImporter({ destDir: '/tmp' });
+      const location = { owner: 'octocat', repo: 'Hello-World' };
+
+      mockGitHub(() =>
+        Response.json({ message: 'Not Found' }, { status: 404 })
+      );
+      await assert.rejects(
+        () => importer.fetchContent(location),
+        (error: InstanceType<typeof GhRequestError>) => {
+          assert.ok(error instanceof GhRequestError);
+          assert.strictEqual(error.name, 'GhRequestError');
+          assert.strictEqual(error.message, 'Not Found');
+          assert.strictEqual(error.status, 404);
+          return true;
+        }
+      );
+
+      for (const body of ['<html>', '{}', 'null']) {
+        mock.reset();
+        mockGitHub(
+          () => new Response(body, { status: 502, statusText: 'Bad Gateway' })
+        );
+        await assert.rejects(() => importer.fetchContent(location), {
+          message: 'HTTP 502 Bad Gateway',
+          status: 502,
+        });
+      }
+    });
+
+    it('should not let a location lead to another address', async () => {
+      const { getContent } = mockGitHub(() => []);
+      const { GhFileImporter } = freshRequire('../src/index');
+      const importer = new GhFileImporter({ destDir: '/tmp' });
+
+      for (const [part, value] of [
+        ['owner', '..'],
+        ['repo', '.'],
+        ['path', '..'],
+        ['path', 'docs/../../../../../user'],
+        ['path', 'docs/.'],
+      ] as const) {
+        await assert.rejects(
+          () => importer.fetchContent({ owner: 'o', repo: 'r', [part]: value }),
+          { name: 'InvalidArgValueError', message: new RegExp(part) }
+        );
+      }
+      assert.strictEqual(getContent.mock.callCount(), 0);
+
+      const location = {
+        owner: 'o/x',
+        repo: 'r?y=1#z',
+        path: 'docs/a%2F..%2Fb?c#d',
+        ref: 'v1&x=2',
+      };
+      await importer.fetchContent(location);
+      assert.deepStrictEqual(getContent.mock.calls[0]?.arguments[0], location);
     });
   });
 
@@ -387,9 +410,6 @@ describe('GhFileImporter', () => {
 
   describe('fetchFileText', () => {
     it('should reject a non-string path', async () => {
-      mockOctokit(() => {
-        throw new Error('should not be called');
-      });
       const { GhFileImporter } = freshRequire('../src/index');
       const importer = new GhFileImporter({ destDir: '/tmp' });
       await assert.rejects(() =>
@@ -399,8 +419,10 @@ describe('GhFileImporter', () => {
 
     it('should base64-decode the returned content', async () => {
       const encoded = Buffer.from('hello world', 'utf-8').toString('base64');
-      mockOctokit(async () => ({
-        data: { type: 'file', content: encoded, encoding: 'base64' },
+      mockGitHub(() => ({
+        type: 'file',
+        content: encoded,
+        encoding: 'base64',
       }));
       const { GhFileImporter } = freshRequire('../src/index');
       const importer = new GhFileImporter({ destDir: '/tmp' });
@@ -415,9 +437,7 @@ describe('GhFileImporter', () => {
     });
 
     it('should throw when path resolves to a directory', async () => {
-      mockOctokit(async () => ({
-        data: [{ type: 'file', name: 'README.md' }],
-      }));
+      mockGitHub(() => [{ type: 'file', name: 'README.md' }]);
       const { GhFileImporter } = freshRequire('../src/index');
       const importer = new GhFileImporter({ destDir: '/tmp' });
 
@@ -433,7 +453,7 @@ describe('GhFileImporter', () => {
     });
 
     it('should throw when path resolves to a symlink', async () => {
-      mockOctokit(async () => ({ data: { type: 'symlink' } }));
+      mockGitHub(() => ({ type: 'symlink' }));
       const { GhFileImporter } = freshRequire('../src/index');
       const importer = new GhFileImporter({ destDir: '/tmp' });
 
@@ -449,18 +469,12 @@ describe('GhFileImporter', () => {
 
   describe('fetchUrlText', () => {
     it('should reject an empty url', async () => {
-      mockOctokit(() => {
-        throw new Error('should not be called');
-      });
       const { GhFileImporter } = freshRequire('../src/index');
       const importer = new GhFileImporter({ destDir: '/tmp' });
       await assert.rejects(() => importer.fetchUrlText(''));
     });
 
     it('should return the fetched body text', async () => {
-      mockOctokit(() => {
-        throw new Error('should not be called');
-      });
       mockFetch('raw file contents');
       const { GhFileImporter } = freshRequire('../src/index');
       const importer = new GhFileImporter({ destDir: '/tmp' });
@@ -473,9 +487,6 @@ describe('GhFileImporter', () => {
     });
 
     it('should percent-encode control characters in the URL it logs and reports', async () => {
-      mockOctokit(() => {
-        throw new Error('should not be called');
-      });
       mockFetch('gone', { ok: false, status: 410, statusText: 'Gone' });
       const { GhFileImporter } = freshRequire('../src/index');
       const lines: string[] = [];
@@ -506,9 +517,6 @@ describe('GhFileImporter', () => {
     });
 
     it('should reject a non-success HTTP response', async () => {
-      mockOctokit(() => {
-        throw new Error('should not be called');
-      });
       mockFetch('not found', {
         ok: false,
         status: 404,
@@ -526,9 +534,11 @@ describe('GhFileImporter', () => {
 
   describe('importFile', () => {
     it('should write the fetched repo file to destDir, preserving nested paths', async () => {
-      const encoded = Buffer.from('from octokit', 'utf-8').toString('base64');
-      mockOctokit(async () => ({
-        data: { type: 'file', content: encoded, encoding: 'base64' },
+      const encoded = Buffer.from('from GitHub', 'utf-8').toString('base64');
+      mockGitHub(() => ({
+        type: 'file',
+        content: encoded,
+        encoding: 'base64',
       }));
       const { GhFileImporter } = freshRequire('../src/index');
 
@@ -543,16 +553,18 @@ describe('GhFileImporter', () => {
 
         assert.strictEqual(written, pathJoin(destDir, 'docs', 'README.md'));
         const contents = await readFile(written, 'utf-8');
-        assert.strictEqual(contents, 'from octokit');
+        assert.strictEqual(contents, 'from GitHub');
       } finally {
         await rm(destDir, { recursive: true, force: true });
       }
     });
 
     it('should write to destPath when provided, instead of location.path', async () => {
-      const encoded = Buffer.from('from octokit', 'utf-8').toString('base64');
-      mockOctokit(async () => ({
-        data: { type: 'file', content: encoded, encoding: 'base64' },
+      const encoded = Buffer.from('from GitHub', 'utf-8').toString('base64');
+      mockGitHub(() => ({
+        type: 'file',
+        content: encoded,
+        encoding: 'base64',
       }));
       const { GhFileImporter } = freshRequire('../src/index');
 
@@ -566,7 +578,7 @@ describe('GhFileImporter', () => {
 
         assert.strictEqual(written, pathJoin(destDir, 'renamed.md'));
         const contents = await readFile(written, 'utf-8');
-        assert.strictEqual(contents, 'from octokit');
+        assert.strictEqual(contents, 'from GitHub');
       } finally {
         await rm(destDir, { recursive: true, force: true });
       }
@@ -576,12 +588,10 @@ describe('GhFileImporter', () => {
   describe('importFile bytes', () => {
     for (const [label, bytes] of binaryCases) {
       it(`should write ${label} unchanged from base64 contents`, async () => {
-        mockOctokit(async () => ({
-          data: {
-            type: 'file',
-            content: bytes.toString('base64'),
-            encoding: 'base64',
-          },
+        mockGitHub(() => ({
+          type: 'file',
+          content: bytes.toString('base64'),
+          encoding: 'base64',
         }));
         const { GhFileImporter } = freshRequire('../src/index');
 
@@ -603,10 +613,10 @@ describe('GhFileImporter', () => {
       it(`should write ${label} unchanged from raw contents`, async () => {
         // GitHub omits the encoded body for large files, which sends the
         // import through the second, raw request instead.
-        mockOctokit(async (opts) =>
-          (opts as { headers?: unknown }).headers === undefined
-            ? { data: { type: 'file', content: '', encoding: 'none' } }
-            : { data: new Response(bytes).body }
+        mockGitHub(({ raw }) =>
+          raw
+            ? new Response(bytes)
+            : { type: 'file', content: '', encoding: 'none' }
         );
         const { GhFileImporter } = freshRequire('../src/index');
 
@@ -630,9 +640,6 @@ describe('GhFileImporter', () => {
   describe('importUrl', () => {
     for (const [label, bytes] of binaryCases) {
       it(`should write ${label} unchanged`, async () => {
-        mockOctokit(() => {
-          throw new Error('should not be called');
-        });
         mockFetch(bytes);
         const { GhFileImporter } = freshRequire('../src/index');
 
@@ -651,9 +658,6 @@ describe('GhFileImporter', () => {
     }
 
     it('should write the fetched URL contents to destDir, named from the URL', async () => {
-      mockOctokit(() => {
-        throw new Error('should not be called');
-      });
       mockFetch('from url');
       const { GhFileImporter } = freshRequire('../src/index');
 
@@ -673,9 +677,6 @@ describe('GhFileImporter', () => {
     });
 
     it('should write to destPath when provided, instead of the URL basename', async () => {
-      mockOctokit(() => {
-        throw new Error('should not be called');
-      });
       mockFetch('from url');
       const { GhFileImporter } = freshRequire('../src/index');
 
@@ -699,9 +700,6 @@ describe('GhFileImporter', () => {
       // The physical root has to be resolved to be compared against, and
       // resolving one that is not there is an `ENOENT`. Importing into a
       // fresh directory is the ordinary case, not an edge one.
-      mockOctokit(() => {
-        throw new Error('should not be called');
-      });
       mockFetch('from url');
       const { GhFileImporter } = freshRequire('../src/index');
 
@@ -722,9 +720,6 @@ describe('GhFileImporter', () => {
       // `basename('/releases/')` answers `releases` rather than nothing, so
       // the empty-filename check accepts it and the response is written as a
       // file named after the directory.
-      mockOctokit(() => {
-        throw new Error('should not be called');
-      });
       mockFetch('from url');
       const { GhFileImporter } = freshRequire('../src/index');
 
@@ -758,9 +753,6 @@ describe('GhFileImporter', () => {
     });
 
     it('should ignore query and fragment text when deriving the filename', async () => {
-      mockOctokit(() => {
-        throw new Error('should not be called');
-      });
       mockFetch('from url');
       const { GhFileImporter } = freshRequire('../src/index');
 
@@ -796,9 +788,6 @@ describe('path traversal', () => {
 
   for (const [destPath, label] of escapes) {
     it(`should refuse ${label}`, async () => {
-      mockOctokit(() => {
-        throw new Error('should not be called');
-      });
       mockFetch('payload');
       const { GhFileImporter } = freshRequire('../src/index');
       const importer = new GhFileImporter({ destDir: '/tmp/safe' });
@@ -814,9 +803,7 @@ describe('path traversal', () => {
     it(`should name destPath when ${JSON.stringify(destPath)} is destDir itself`, async () => {
       // Its parent is outside destDir, which a later check would otherwise
       // report as a symbolic link escaping it.
-      mockOctokit(async () => ({
-        data: { type: 'file', content: '', encoding: 'base64' },
-      }));
+      mockGitHub(() => ({ type: 'file', content: '', encoding: 'base64' }));
       mockFetch('payload');
       const { GhFileImporter } = freshRequire('../src/index');
       const dir = await mkdtemp(pathJoin(tmpdir(), 'ghfi-'));
@@ -855,9 +842,6 @@ describe('path traversal', () => {
   }
 
   it('should still allow a nested path inside destDir', async () => {
-    mockOctokit(() => {
-      throw new Error('should not be called');
-    });
     mockFetch('payload');
     const { GhFileImporter } = freshRequire('../src/index');
     const dir = await mkdtemp(pathJoin(tmpdir(), 'ghfi-'));
@@ -875,9 +859,6 @@ describe('path traversal', () => {
   });
 
   it('should refuse a parent-directory symlink that leaves destDir', async () => {
-    mockOctokit(() => {
-      throw new Error('should not be called');
-    });
     mockFetch('payload');
     const dir = await mkdtemp(pathJoin(tmpdir(), 'ghfi-root-'));
     const outside = await mkdtemp(pathJoin(tmpdir(), 'ghfi-outside-'));
@@ -901,9 +882,6 @@ describe('path traversal', () => {
     // `mkdir` with `recursive` follows a symlink it meets, so a path checked
     // only after the directories exist has already made some of them in the
     // wrong place. Refusing the write is not enough on its own.
-    mockOctokit(() => {
-      throw new Error('should not be called');
-    });
     mockFetch('payload');
     const dir = await mkdtemp(pathJoin(tmpdir(), 'ghfi-root-'));
     const outside = await mkdtemp(pathJoin(tmpdir(), 'ghfi-outside-'));
@@ -928,9 +906,6 @@ describe('path traversal', () => {
   });
 
   it('should refuse a final-component symlink', async () => {
-    mockOctokit(() => {
-      throw new Error('should not be called');
-    });
     mockFetch('replacement');
     const dir = await mkdtemp(pathJoin(tmpdir(), 'ghfi-root-'));
     const outsideDir = await mkdtemp(pathJoin(tmpdir(), 'ghfi-outside-'));
@@ -955,9 +930,6 @@ describe('path traversal', () => {
   });
 
   it('should truncate a longer file it overwrites', async () => {
-    mockOctokit(() => {
-      throw new Error('should not be called');
-    });
     mockFetch('new');
     const dir = await mkdtemp(pathJoin(tmpdir(), 'ghfi-'));
     try {
@@ -977,9 +949,6 @@ describe('path traversal', () => {
       skip: process.platform !== 'linux' && 'only Linux names the opened file',
     },
     async () => {
-      mockOctokit(() => {
-        throw new Error('should not be called');
-      });
       mockFetch('replacement');
       const dir = await mkdtemp(pathJoin(tmpdir(), 'ghfi-root-'));
       const outsideDir = await mkdtemp(pathJoin(tmpdir(), 'ghfi-outside-'));
@@ -1024,9 +993,6 @@ describe('path traversal', () => {
       skip: process.platform !== 'linux' && 'only Linux names the opened file',
     },
     async () => {
-      mockOctokit(() => {
-        throw new Error('should not be called');
-      });
       mockFetch('replacement');
       const dir = await mkdtemp(pathJoin(tmpdir(), 'ghfi-root-'));
       try {

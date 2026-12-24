@@ -37,6 +37,9 @@ To avoid exceeding the GitHub API rate limit, set a `GITHUB_TOKEN` environment
 variable containing a
 [personal access token](https://docs.github.com/en/github/authenticating-to-github/creating-a-personal-access-token).
 
+When GitHub answers with an error, the importer throws a `GhRequestError` with
+GitHub's message and the HTTP `status`.
+
 ## Logging
 
 The built-in logger writes to the console. `logLevel` sets the lowest level it
@@ -53,8 +56,8 @@ const ghFileImporter = new GhFileImporter({
 ```
 
 To send logging somewhere else, pass a `log` implementing all six levels. It
-replaces the built-in logger, so `logLevel` no longer applies, and Octokit's own
-request logging flows through it too.
+replaces the built-in logger, so `logLevel` no longer applies, and requests to
+GitHub are logged through it too, at the `debug` level.
 
 ```ts
 import { GhFileImporter, type Logger } from '@openinf/gh-file-importer';
@@ -79,12 +82,6 @@ a `module` and `moduleResolution` pair that reads an `exports` map:
 - `node16` with `node16`
 - `nodenext` with `nodenext`
 - `commonjs`, `esnext`, or `preserve` with `bundler`
-
-`node16` with `node16` works only from an ES module: `@octokit/rest` is
-ESM-only, and under `node16` TypeScript does not let a CommonJS file import it.
-A CommonJS project uses `nodenext` or `bundler` instead. The declarations also
-name the fetch types `AbortSignal`, `Blob` and `File`, so the project needs
-`@types/node` or the `dom` library.
 
 ## Documentation
 
