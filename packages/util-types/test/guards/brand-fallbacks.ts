@@ -135,88 +135,25 @@ describe('documented tag fallback boundary', () => {
     assert.strictEqual(isModuleNamespaceObject(namespace), true);
   });
 
-  it('still treats carefully shaped opaque objects as best-effort matches', () => {
-    const args = withTag({}, 'Arguments');
-    Object.defineProperties(args, {
-      [Symbol.iterator]: { value() {} },
-      callee: { value() {} },
-      length: { value: 0 },
-    });
-
-    const promise = withTag({ catch() {}, finally() {}, then() {} }, 'Promise');
-    const generator = withTag(
-      {
-        [Symbol.iterator]() {
-          return this;
-        },
-        next() {},
-        return() {},
-        throw() {},
-      },
-      'Generator'
+  it('asks the host about opaque objects, where it can say for sure', () => {
+    const shaped = withTag({ catch() {}, finally() {}, then() {} }, 'Promise');
+    assert.strictEqual(isPromise(shaped), false);
+    assert.strictEqual(isPromise(Object.create(Promise.prototype)), false);
+    assert.strictEqual(isPromise(new Proxy(Promise.resolve(), {})), false);
+    assert.strictEqual(isPromise(withTag(Promise.resolve(), 'X')), true);
+    assert.strictEqual(isMapIterator(withTag(new Map().keys(), 'X')), true);
+    assert.strictEqual(isSetIterator(withTag(new Set().keys(), 'X')), true);
+    assert.strictEqual(
+      isArgumentsObject(
+        withTag(
+          (function () {
+            return arguments;
+          })(),
+          'X'
+        )
+      ),
+      true
     );
-    const asyncGenerator = withTag(
-      {
-        [Symbol.asyncIterator]() {
-          return this;
-        },
-        next() {},
-        return() {},
-        throw() {},
-      },
-      'AsyncGenerator'
-    );
-    const mapIterator = withTag(
-      {
-        [Symbol.iterator]() {
-          return this;
-        },
-        next() {},
-      },
-      'Map Iterator'
-    );
-    const setIterator = withTag(
-      {
-        [Symbol.iterator]() {
-          return this;
-        },
-        next() {},
-      },
-      'Set Iterator'
-    );
-    const namespace = Object.create(null) as Record<PropertyKey, unknown>;
-    Object.defineProperties(namespace, {
-      [Symbol.toStringTag]: { value: 'Module' },
-      answer: { enumerable: true, value: 42, writable: true },
-    });
-    Object.preventExtensions(namespace);
-    const bunPrototype = Object.create(null) as Record<PropertyKey, unknown>;
-    Object.defineProperty(bunPrototype, '__esModule', {
-      configurable: false,
-      enumerable: false,
-      get() {
-        return true;
-      },
-      set() {},
-    });
-    const bunNamespace = Object.create(bunPrototype) as Record<
-      PropertyKey,
-      unknown
-    >;
-    Object.defineProperties(bunNamespace, {
-      [Symbol.toStringTag]: { value: 'Module' },
-      answer: { enumerable: true, value: 42, writable: true },
-    });
-    Object.preventExtensions(bunNamespace);
-
-    assert.strictEqual(isArgumentsObject(args), true);
-    assert.strictEqual(isPromise(promise), true);
-    assert.strictEqual(isGeneratorObject(generator), true);
-    assert.strictEqual(isAsyncGenerator(asyncGenerator), true);
-    assert.strictEqual(isMapIterator(mapIterator), true);
-    assert.strictEqual(isSetIterator(setIterator), true);
-    assert.strictEqual(isModuleNamespaceObject(namespace), true);
-    assert.strictEqual(isModuleNamespaceObject(bunNamespace), true);
   });
 
   it('does not let a safe tag turn an ordinary function into a special one', () => {

@@ -3,7 +3,13 @@
 
 // Keeps the util.types.isWebAssemblyCompiledModule that Node.js no longer has.
 
-import { _tagTester, isObjectLike } from '@openinf/util-core';
+import { isObjectLike } from '@openinf/util-core';
+
+const moduleExports = (
+  globalThis as unknown as {
+    WebAssembly?: { Module: { exports(this: void, value: unknown): unknown } };
+  }
+).WebAssembly?.Module.exports;
 
 /**
  * Detects whether `value` is a compiled
@@ -25,5 +31,12 @@ import { _tagTester, isObjectLike } from '@openinf/util-core';
  * ```
  */
 export function isWebAssemblyCompiledModule(value: unknown): boolean {
-  return isObjectLike(value) && _tagTester('WebAssembly.Module')(value);
+  if (moduleExports === undefined || !isObjectLike(value)) return false;
+  try {
+    // Lists what the module exports, and throws for anything else.
+    moduleExports(value);
+    return true;
+  } catch {
+    return false;
+  }
 }

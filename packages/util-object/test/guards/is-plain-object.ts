@@ -99,4 +99,10 @@ describe(isPlainObject.name, () => {
     assert.strictEqual(isPlainObject(null), false);
     assert.strictEqual(isPlainObject(42), false);
   });
+
+  it('should refuse a revoked proxy', () => {
+    const { proxy, revoke } = Proxy.revocable({}, {});
+    revoke();
+    assert.strictEqual(isPlainObject(proxy), false);
+  });
 });

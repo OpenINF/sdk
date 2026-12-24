@@ -2,6 +2,9 @@
 // This code is available under the MIT license found in the LICENSE file.
 
 import { _hostModule } from './_host-module';
+import { _isError } from './_is-error';
+import { _isRegExp } from './_is-reg-exp';
+import { _slotCheck } from './_slot-check';
 
 // Declared here rather than taken from Node's types, which would then have to be
 // installed to read this package's declarations.
@@ -26,6 +29,19 @@ const hostInspect = _hostModule<{
 const { apply } = Reflect;
 // oxlint-disable-next-line typescript/unbound-method -- invoked with captured Reflect.apply.
 const objectToString = Object.prototype.toString;
+
+// These also know a built-in of another realm, such as an iframe.
+const isDate = _slotCheck(Date, 'getTime', 'value', 'isDate') as (
+  value: unknown
+) => value is Date;
+const isMap = _slotCheck(Map, 'has', 'value', 'isMap') as (
+  value: unknown
+) => value is Map<unknown, unknown>;
+const isSet = _slotCheck(Set, 'has', 'value', 'isSet') as (
+  value: unknown
+) => value is Set<unknown>;
+const isRegExp = _isRegExp as (value: unknown) => value is RegExp;
+const isError = _isError as (value: unknown) => value is Error;
 
 /** How deep the fallback goes when it is not told, as `util.inspect` does. */
 const DEFAULT_DEPTH = 2;
@@ -82,6 +98,39 @@ function firstEntries<T>(collection: Iterable<T>): T[] {
   return entries;
 }
 
+/**
+ * Describes the elements of an array. Empty slots in a row are one entry, as
+ * they are in `util.inspect`.
+ * @param array The array.
+ * @param indices The indices that hold an element, in order.
+ * @param within Describes an element.
+ * @returns As many descriptions as are shown, and a mark if there are more.
+ */
+function describeElements(
+  array: unknown[],
+  indices: string[],
+  within: (child: unknown) => string
+): string[] {
+  const entries: string[] = [];
+  let next = 0;
+  const skipTo = (index: number): void => {
+    const empty = index - next;
+    if (empty > 0) {
+      entries.push(`<${empty} empty item${empty === 1 ? '' : 's'}>`);
+      next = index;
+    }
+  };
+  for (const index of indices) {
+    if (entries.length >= MAX_ENTRIES) break;
+    skipTo(Number(index));
+    entries.push(within(array[next]));
+    next += 1;
+  }
+  if (entries.length < MAX_ENTRIES) skipTo(array.length);
+  if (next < array.length) entries.push('...');
+  return entries;
+}
+
 function describe(value: unknown, depth: number, ancestors: object[]): string {
   if (typeof value === 'string') return describeString(value);
   if (typeof value === 'bigint') return `${value}n`;
@@ -90,11 +139,11 @@ function describe(value: unknown, depth: number, ancestors: object[]): string {
   if (typeof value !== 'object' || value === null) return String(value);
   if (ancestors.includes(value)) return '[Circular *1]';
 
-  if (value instanceof Date) {
+  if (isDate(value)) {
     return Number.isNaN(value.getTime()) ? 'Invalid Date' : value.toISOString();
   }
-  if (value instanceof RegExp) return String(value);
-  if (value instanceof Error) {
+  if (isRegExp(value)) return String(value);
+  if (isError(value)) {
     const stack: unknown = value.stack;
     return typeof stack === 'string' ? stack : String(value);
   }
@@ -115,15 +164,16 @@ function describe(value: unknown, depth: number, ancestors: object[]): string {
   let size = 0;
   let keys = enumerableKeys(value);
   if (isArray) {
-    entries = value.slice(0, MAX_ENTRIES).map(within);
-    size = value.length;
-    keys = keys.filter((key) => typeof key === 'symbol' || !isIndex(key));
-  } else if (value instanceof Map) {
+    const isElement = (key: string | symbol): key is string =>
+      typeof key === 'string' && isIndex(key);
+    entries = describeElements(value, keys.filter(isElement), within);
+    keys = keys.filter((key) => !isElement(key));
+  } else if (isMap(value)) {
     entries = firstEntries(value).map(
       ([key, entry]) => `${within(key)} => ${within(entry)}`
     );
     size = value.size;
-  } else if (value instanceof Set) {
+  } else if (isSet(value)) {
     entries = firstEntries(value).map(within);
     size = value.size;
   }
@@ -137,8 +187,8 @@ function describe(value: unknown, depth: number, ancestors: object[]): string {
   const list = entries.join(', ');
   if (isArray) return entries.length === 0 ? '[]' : `[ ${list} ]`;
   const body = entries.length === 0 ? '{}' : `{ ${list} }`;
-  if (value instanceof Map || value instanceof Set) {
-    return `${name}(${value.size}) ${body}`;
+  if (isMap(value) || isSet(value)) {
+    return `${name}(${size}) ${body}`;
   }
   return name === 'Object' ? body : `${name} ${body}`;
 }

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { inspect as inspectHost } from 'node:util';
-import { createContext, runInContext } from 'node:vm';
+import { createContext, runInContext, runInNewContext } from 'node:vm';
 
 type Inspect = (value: unknown, options?: { depth?: number }) => string;
 
@@ -44,6 +44,8 @@ describe('_inspect without a host', () => {
       ['[]', '[]'],
       ['({})', '{}'],
       ['[1, "a"]', `[ 1, 'a' ]`],
+      ['Array(1)', '[ <1 empty item> ]'],
+      ['[1, , , 2, ,]', '[ 1, <2 empty items>, 2, <1 empty item> ]'],
       ['({ a: 1, "b-c": [true] })', `{ a: 1, 'b-c': [ true ] }`],
       ['({ a: 1, [Symbol.for("id")]: 2 })', '{ a: 1, Symbol(id): 2 }'],
       [
@@ -69,6 +71,39 @@ describe('_inspect without a host', () => {
     for (const [code, expected] of cases) {
       assert.strictEqual(inspect(run(code)), expected, code);
     }
+  });
+
+  it('shows as much of a sparse array as util.inspect does', () => {
+    for (const code of [
+      'Array(1000)',
+      'const s = Array(1000); s[5] = 1; s[999] = 2; s',
+      'Array.from({ length: 100 }, (_, i) => i)',
+    ]) {
+      const host = inspectHost(runInNewContext(code), {
+        breakLength: Infinity,
+        compact: true,
+      });
+      assert.strictEqual(inspect(run(`{ ${code} }`)), host, code);
+    }
+    const dense = 'Array.from({ length: 101 }, (_, i) => i)';
+    assert.match(inspect(run(dense)), /^\[ 0, .* 99, \.\.\. \]$/);
+    const gaps = 'const g = []; for (let i = 1; i < 400; i += 2) g[i] = i; g';
+    const shown = inspect(run(`{ ${gaps} }`));
+    assert.match(shown, /^\[ <1 empty item>, 1, .* 99, \.\.\. \]$/);
+  });
+
+  it('describes a built-in of another realm', () => {
+    const cases: [unknown, string][] = [
+      [new Date(0), '1970-01-01T00:00:00.000Z'],
+      [/a/g, '/a/g'],
+      [new Map([['a', 1]]), "Map(1) { 'a' => 1 }"],
+      [new Set([1]), 'Set(1) { 1 }'],
+    ];
+    for (const [value, expected] of cases) {
+      assert.strictEqual(inspect(value), expected);
+    }
+    const error = new TypeError('x');
+    assert.strictEqual(inspect(error), error.stack);
   });
 
   it('reads no more of a collection than it shows', () => {

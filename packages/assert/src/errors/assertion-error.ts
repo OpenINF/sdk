@@ -51,7 +51,6 @@ export class AssertionError extends Error {
     this.actual = options.actual;
     this.expected = options.expected;
     this.operator = options.operator;
-    Object.setPrototypeOf(this, new.target.prototype);
     this.name = 'AssertionError';
   }
 

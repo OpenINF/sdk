@@ -6,8 +6,9 @@ import { describe, it } from 'node:test';
 import { isProxy } from '../../src/guards/is-proxy';
 
 describe(isProxy.name, () => {
-  it('should not detect live proxies or ordinary values', () => {
-    assert.strictEqual(isProxy(new Proxy({}, {})), false);
+  it('should detect live proxies and refuse ordinary values', () => {
+    assert.strictEqual(isProxy(new Proxy({}, {})), true);
+    assert.strictEqual(isProxy(new Proxy(() => {}, {})), true);
     assert.strictEqual(isProxy({}), false);
     assert.strictEqual(isProxy(null), false);
   });

@@ -3,7 +3,16 @@
 
 // Missing from Node.js
 
-import { _tagTester, isObjectLike, type Guard } from '@openinf/util-core';
+import { isObjectLike, type Guard } from '@openinf/util-core';
+
+import { _methodCheck } from '../_internal/_method-check';
+
+const matches = _methodCheck('AsyncGenerator', [
+  'next',
+  'throw',
+  'return',
+  Symbol.asyncIterator,
+]);
 
 /**
  * Detects whether `value` is classified as an
@@ -33,6 +42,6 @@ import { _tagTester, isObjectLike, type Guard } from '@openinf/util-core';
  * ```
  */
 export function isAsyncGenerator(value: unknown): value is AsyncGenerator {
-  return isObjectLike(value) && _tagTester('AsyncGenerator')(value);
+  return isObjectLike(value) && matches(value);
 }
 (isAsyncGenerator as Guard).expectation = 'be an AsyncGenerator object';

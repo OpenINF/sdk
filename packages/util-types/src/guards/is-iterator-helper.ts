@@ -3,7 +3,11 @@
 
 // Missing from Node.js
 
-import { _tagTester, isObjectLike } from '@openinf/util-core';
+import { isObjectLike } from '@openinf/util-core';
+
+import { _methodCheck } from '../_internal/_method-check';
+
+const matches = _methodCheck('Iterator Helper', ['next', Symbol.iterator]);
 
 /**
  * Detects whether `value` is classified as an
@@ -29,5 +33,5 @@ import { _tagTester, isObjectLike } from '@openinf/util-core';
  * ```
  */
 export function isIteratorHelper(value: unknown): boolean {
-  return isObjectLike(value) && _tagTester('Iterator Helper')(value);
+  return isObjectLike(value) && matches(value);
 }

@@ -33,4 +33,16 @@ describe(isError.name, () => {
     assert.strictEqual(isError(new TypeError('x')), true);
     assert.strictEqual(isNativeError(new TypeError('x')), true);
   });
+
+  it('should refuse a revoked proxy and a tag that throws', () => {
+    const { proxy, revoke } = Proxy.revocable({}, {});
+    revoke();
+    assert.strictEqual(isError(proxy), false);
+    const hostile = {
+      get [Symbol.toStringTag](): never {
+        throw new Error('tag');
+      },
+    };
+    assert.strictEqual(isError(hostile), false);
+  });
 });

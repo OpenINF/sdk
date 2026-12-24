@@ -1,7 +1,10 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import { _tagTester, isObjectLike, type Guard } from '@openinf/util-core';
+import type { Guard } from '@openinf/util-core';
+
+import { isArrayBuffer } from './is-array-buffer';
+import { isSharedArrayBuffer } from './is-shared-array-buffer';
 
 /**
  * Detects whether `value` is classified as one of either
@@ -25,10 +28,7 @@ import { _tagTester, isObjectLike, type Guard } from '@openinf/util-core';
 export function isAnyArrayBuffer(
   value: unknown
 ): value is ArrayBuffer | SharedArrayBuffer {
-  return (
-    isObjectLike(value) &&
-    (_tagTester('ArrayBuffer')(value) || _tagTester('SharedArrayBuffer')(value))
-  );
+  return isArrayBuffer(value) || isSharedArrayBuffer(value);
 }
 (isAnyArrayBuffer as Guard).expectation =
   'be an ArrayBuffer or SharedArrayBuffer object';

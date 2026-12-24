@@ -3,7 +3,14 @@
 
 // Missing from Node.js
 
-import { _tagTester, isObjectLike } from '@openinf/util-core';
+import { isObjectLike } from '@openinf/util-core';
+
+import { _methodCheck } from '../_internal/_method-check';
+
+const matches = _methodCheck('RegExp String Iterator', [
+  'next',
+  Symbol.iterator,
+]);
 
 /**
  * Detects whether `value` is classified as a
@@ -29,5 +36,5 @@ import { _tagTester, isObjectLike } from '@openinf/util-core';
  * ```
  */
 export function isRegExpStringIterator(value: unknown): boolean {
-  return isObjectLike(value) && _tagTester('RegExp String Iterator')(value);
+  return isObjectLike(value) && matches(value);
 }

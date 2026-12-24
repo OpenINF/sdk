@@ -254,4 +254,20 @@ describe(deepMerge.name, () => {
     const verbose: boolean = merged.verbose;
     assert.deepStrictEqual([times, delay, verbose], [3, 5, true]);
   });
+
+  it('should merge a graph with exponentially many paths in good time', () => {
+    const layered = (leaf: object): object => {
+      let node = leaf;
+      for (let depth = 0; depth < 10; depth += 1) {
+        node = { a: node, b: node, c: node, d: node, e: node };
+      }
+      return node;
+    };
+    const started = performance.now();
+    const merged = deepMerge(layered({ x: 1 }), layered({ y: 2 }), 20);
+    assert.ok(performance.now() - started < 1000);
+    let leaf = merged as Record<string, object>;
+    while (leaf['e'] !== undefined) leaf = leaf['e'] as typeof leaf;
+    assert.deepStrictEqual(leaf, { x: 1, y: 2 });
+  });
 });

@@ -1,7 +1,9 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import { _tagTester, isObjectLike, type Guard } from '@openinf/util-core';
+import { _slotCheck, isObjectLike, type Guard } from '@openinf/util-core';
+
+const hasSlot = _slotCheck(Map, 'has', 'value', 'isMap');
 
 /**
  * Detects whether `value` is classified as a
@@ -19,6 +21,6 @@ import { _tagTester, isObjectLike, type Guard } from '@openinf/util-core';
  * ```
  */
 export function isMap(value: unknown): value is Map<unknown, unknown> {
-  return isObjectLike(value) && _tagTester('Map')(value);
+  return isObjectLike(value) && hasSlot(value);
 }
 (isMap as Guard).expectation = 'be a Map object';

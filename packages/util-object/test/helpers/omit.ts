@@ -70,6 +70,13 @@ describe(omit.name, () => {
     assert.strictEqual(rest.b, 2);
   });
 
+  it('should leave the keys it never copies out of the type', () => {
+    const rest = omit({ prototype: 'x', a: 1, b: 2 }, ['a']);
+    // @ts-expect-error It is not copied.
+    assert.strictEqual(rest.prototype, undefined);
+    assert.strictEqual(rest.b, 2);
+  });
+
   it('should take a number for the property it names', () => {
     assert.deepStrictEqual(omit({ 1: 'a', 2: 'b' }, [1]), { 2: 'b' });
   });

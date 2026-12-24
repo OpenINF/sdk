@@ -1,14 +1,21 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import { _tagTester, isObjectLike } from '@openinf/util-core';
+import { _hostCheck, isObjectLike } from '@openinf/util-core';
+
+import { _methodCheck } from '../_internal/_method-check';
+
+const matches =
+  _hostCheck('isSetIterator') ??
+  _methodCheck('Set Iterator', ['next', Symbol.iterator]);
 
 /**
  * Detects whether `value` is classified as a
  * [`Set Iterator`](https://mdn.io/Global_Objects/Set/@@iterator).
- * This is a tag-and-shape heuristic, not an internal-brand guarantee. It
- * avoids calling ordinary getters, but a carefully constructed object or
- * proxy can produce false positives, and a genuine one given another
+ * Where the host has `node:util`, this asks it, and the answer is certain.
+ * Elsewhere, as in a browser, it is a tag-and-shape heuristic. That avoids
+ * calling ordinary getters, but a carefully constructed object or proxy can
+ * produce false positives, and a genuine one given another
  * `Symbol.toStringTag` is refused. Do not use it as a security boundary.
  * @since 2.0.0
  * @category Keyed Collections
@@ -23,5 +30,5 @@ import { _tagTester, isObjectLike } from '@openinf/util-core';
  * ```
  */
 export function isSetIterator(value: unknown): boolean {
-  return isObjectLike(value) && _tagTester('Set Iterator')(value);
+  return isObjectLike(value) && matches(value);
 }

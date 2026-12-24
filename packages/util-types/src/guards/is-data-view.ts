@@ -1,7 +1,10 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import { _tagTester, isObjectLike, type Guard } from '@openinf/util-core';
+import { _typedArrayName, type Guard } from '@openinf/util-core';
+
+// oxlint-disable-next-line typescript/unbound-method -- it does not read `this`.
+const { isView } = ArrayBuffer;
 
 /**
  * Detects whether `value` is classified as a
@@ -20,6 +23,6 @@ import { _tagTester, isObjectLike, type Guard } from '@openinf/util-core';
  * ```
  */
 export function isDataView(value: unknown): value is DataView {
-  return isObjectLike(value) && _tagTester('DataView')(value);
+  return isView(value) && _typedArrayName(value) === undefined;
 }
 (isDataView as Guard).expectation = 'be a DataView object';

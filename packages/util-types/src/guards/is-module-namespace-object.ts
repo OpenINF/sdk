@@ -1,13 +1,15 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import { _tagTester, isObjectLike } from '@openinf/util-core';
+import { _isModule, isObjectLike } from '@openinf/util-core';
 
 /**
  * Detects whether `value` is classified as a `Module` namespace object.
- * This is a tag-and-shape heuristic, not an internal-brand guarantee. It
- * avoids calling ordinary getters, but a carefully constructed object or
- * proxy can produce false positives. Do not use it as a security boundary.
+ * Where the host has `node:util`, this asks it, and the answer is certain.
+ * Elsewhere, as in a browser, it is a tag-and-shape heuristic. That avoids
+ * calling ordinary getters, but a carefully constructed object or proxy can
+ * produce false positives, and a genuine one given another
+ * `Symbol.toStringTag` is refused. Do not use it as a security boundary.
  * @since 2.0.0
  * @category Exotic Objects
  * @param value The value to identify.
@@ -24,5 +26,5 @@ import { _tagTester, isObjectLike } from '@openinf/util-core';
  * ```
  */
 export function isModuleNamespaceObject(value: unknown): boolean {
-  return isObjectLike(value) && _tagTester('Module')(value);
+  return isObjectLike(value) && _isModule(value);
 }

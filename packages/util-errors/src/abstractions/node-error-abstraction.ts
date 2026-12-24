@@ -4,6 +4,55 @@
 // Adapted from Deno.
 // https://github.com/denoland/deno_std/blob/main/node/_errors.ts
 
+const { defineProperty, getOwnPropertyDescriptor } = Object;
+
+/**
+ * Puts an error's code in the header of its stack trace, as Node.js does. An
+ * engine without a header, which writes the frames alone, is left as it is.
+ * @param error The error, with its name and code set.
+ */
+function addCodeToStack(error: NodeErrorAbstraction): void {
+  const descriptor = getOwnPropertyDescriptor(error, 'stack');
+  if (descriptor === undefined) return;
+
+  const withCode = (stack: unknown, name: string): unknown => {
+    // The header leaves out the colon when there is no message.
+    const header = error.message === '' ? name : `${name}: ${error.message}`;
+    return typeof stack === 'string' && stack.startsWith(header)
+      ? `${error.name} [${error.code}]${stack.slice(name.length)}`
+      : stack;
+  };
+
+  // oxlint-disable-next-line typescript/unbound-method -- invoked with Reflect.apply.
+  const { get } = descriptor;
+  if (get === undefined) {
+    descriptor.value = withCode(descriptor.value, 'Error');
+    defineProperty(error, 'stack', descriptor);
+    return;
+  }
+
+  // V8 writes the trace out when it is first read, which takes several times as
+  // long as making the error does, and most errors are caught without anyone
+  // reading it. So this waits for that too.
+  let stack: unknown;
+  let isRead = false;
+  defineProperty(error, 'stack', {
+    configurable: true,
+    enumerable: false,
+    get() {
+      if (!isRead) {
+        stack = withCode(Reflect.apply(get, error, []), error.name);
+        isRead = true;
+      }
+      return stack;
+    },
+    set(value: unknown) {
+      stack = value;
+      isRead = true;
+    },
+  });
+}
+
 /**
  * The base of this package's errors, which carry a `code` property and render
  * as `Name [CODE]: message`, as Node.js errors do. The name goes in before the
@@ -17,19 +66,7 @@ export class NodeErrorAbstraction extends Error {
     super(message);
     this.code = code;
     this.name = name;
-    const stack = this.stack;
-    if (stack) {
-      // The header V8 wrote is `Error: message`, so it spans one line more
-      // than the message has line breaks. Cutting at the first line break
-      // instead would leave the rest of a multiline message in the frames.
-      let header = -1;
-      for (let lines = message.split('\n').length; lines > 0; lines -= 1) {
-        header = stack.indexOf('\n', header + 1);
-        if (header === -1) break;
-      }
-      const frames = header === -1 ? '' : stack.slice(header);
-      this.stack = `${name} [${this.code}]: ${message}${frames}`;
-    }
+    addCodeToStack(this);
   }
 
   public override toString(): string {

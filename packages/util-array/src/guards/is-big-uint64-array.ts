@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import { _tagTester, isObjectLike, type Guard } from '@openinf/util-core';
+import { _typedArrayName, isObjectLike, type Guard } from '@openinf/util-core';
 
 /**
  * Detects whether `value` is classified as a
@@ -20,6 +20,6 @@ import { _tagTester, isObjectLike, type Guard } from '@openinf/util-core';
  * ```
  */
 export function isBigUint64Array(value: unknown): value is BigUint64Array {
-  return isObjectLike(value) && _tagTester('BigUint64Array')(value);
+  return isObjectLike(value) && _typedArrayName(value) === 'BigUint64Array';
 }
 (isBigUint64Array as Guard).expectation = 'be a BigUint64Array object';

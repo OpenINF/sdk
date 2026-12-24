@@ -321,6 +321,15 @@ describe(isDeepEqualTo.name, () => {
       return view;
     };
     assert.strictEqual(isDeepEqualTo(over())(over()), false);
+
+    // It has the length of an empty array.
+    const elements = new Uint8Array(1);
+    structuredClone(elements.buffer, { transfer: [elements.buffer] });
+    const empty = new Uint8Array();
+    assert.strictEqual(isDeepEqualTo(elements)(empty), false);
+    assert.strictEqual(isDeepEqualTo(empty)(elements), false);
+    assert.strictEqual(isDeepEqualTo(elements)(elements), true);
+    assert.strictEqual(isDeepEqualTo(empty)(new Uint8Array()), true);
   });
 
   it('should tell a built-in from an object that shares its prototype', () => {
