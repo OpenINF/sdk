@@ -24,4 +24,4 @@ import type { Guard } from '../types';
 export function isUndefined(value: unknown): value is undefined {
   return value === void 0;
 }
-(isUndefined as Guard).expectation = 'be of primitive type `undefined`';
+(isUndefined as Guard).expectation = 'be undefined';

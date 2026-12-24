@@ -4,7 +4,8 @@
 // Adapted from TypeShield
 // https://github.com/dtjohnson/typeshield/blob/master/src/guards/has-interface.ts
 
-import type { Guard } from '../types';
+import { _parts, type Composite } from '../_internal/_parts';
+import type { Guard, Validator } from '../types';
 import { isObjectLike } from './is-object-like';
 
 type IndexKey<T extends object> = {
@@ -41,6 +42,10 @@ export type InterfaceValidators<T extends object> = [T] extends [never]
       }
     : never;
 
+// What a missing property is held to when its own validator accepts `undefined`.
+const isPresent: Validator = () => false;
+isPresent.expectation = 'be present';
+
 /**
  * Creates a guard that tests if a value implements a specified interface.
  * Every listed property must be present, including properties optional in `T`,
@@ -75,19 +80,10 @@ export function hasInterface<T extends object>(
   interfaceName: string,
   validators: InterfaceValidators<T> | (() => InterfaceValidators<T>)
 ): Guard<Required<T> & object> {
-  const guard: Guard<Required<T> & object> = (
-    value: unknown
-  ): value is Required<T> & object => {
-    // A function is an object, and can implement an interface as well as any
-    // other object can: a class with static members, for instance.
-    if (!isObjectLike(value)) {
-      return false;
-    }
-
+  const resolve = (): [PropertyKey, Validator][] => {
     const resolvedValidators =
       typeof validators === 'function' ? validators() : validators;
     const validatorRecord = resolvedValidators as Record<PropertyKey, Guard>;
-    const valueRecord = value as Record<PropertyKey, unknown>;
     const keys = new Set<PropertyKey>();
     let current: object | null = resolvedValidators;
 
@@ -111,15 +107,36 @@ export function hasInterface<T extends object>(
       current = Object.getPrototypeOf(proto) as object | null;
     }
 
-    return [...keys].every(
-      (key) =>
-        key in valueRecord &&
-        // key comes from Reflect.ownKeys(resolvedValidators), so it is guaranteed present.
-        // oxlint-disable-next-line typescript/no-unnecessary-type-assertion -- oxlint-tsgolint doesn't currently honor noUncheckedIndexedAccess; tsc does require this.
-        validatorRecord[key]!(valueRecord[key])
-    );
+    return [...keys].map((key) => [
+      key,
+      // key comes from Reflect.ownKeys(resolvedValidators), so it is guaranteed present.
+      // oxlint-disable-next-line typescript/no-unnecessary-type-assertion -- oxlint-tsgolint doesn't currently honor noUncheckedIndexedAccess; tsc does require this.
+      validatorRecord[key]!,
+    ]);
   };
+  const guard: Guard<Required<T> & object> = (
+    value: unknown
+  ): value is Required<T> & object =>
+    // A function is an object, and can implement an interface as well as any
+    // other object can: a class with static members, for instance.
+    isObjectLike(value) &&
+    resolve().every(
+      ([key, validator]) =>
+        key in value && validator((value as Record<PropertyKey, unknown>)[key])
+    );
   guard.expectation = `implement '${interfaceName}'`;
+  (guard as Composite)[_parts] = (value) =>
+    isObjectLike(value)
+      ? resolve().map(([key, validator]) => {
+          const property = (value as Record<PropertyKey, unknown>)[key];
+          return {
+            key,
+            validator:
+              key in value || !validator(property) ? validator : isPresent,
+            value: property,
+          };
+        })
+      : [];
 
   return guard;
 }

@@ -37,6 +37,8 @@ describe('index', () => {
       'pushIfUnique',
       'spliceOne',
       'toArray',
+      'isEmptyArray',
+      'isNonEmptyArray',
     ] as const;
 
     for (const name of names) {

@@ -47,6 +47,8 @@ describe('index', () => {
       'ownProperty',
       'propertyIsEnumerable',
       'type',
+      'isClass',
+      'isNonEmptyObject',
     ] as const;
 
     for (const name of names) {

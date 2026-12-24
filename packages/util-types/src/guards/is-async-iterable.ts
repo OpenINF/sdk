@@ -3,7 +3,7 @@
 
 // Missing from Node.js
 
-import { isObjectLike } from '@openinf/util-core';
+import { isObjectLike, type Guard } from '@openinf/util-core';
 
 /**
  * Detects whether `value` conforms to the
@@ -44,3 +44,4 @@ export function isAsyncIterable(value: unknown): boolean {
     return false;
   }
 }
+(isAsyncIterable as Guard).expectation = 'be async iterable';

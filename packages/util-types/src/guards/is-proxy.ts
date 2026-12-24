@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import { _hostCheck } from '@openinf/util-core';
+import { _hostCheck, type Guard } from '@openinf/util-core';
 
 const { isArray } = Array;
 const hostIsProxy = _hostCheck('isProxy');
@@ -35,3 +35,4 @@ export function isProxy(value: unknown): boolean {
     return true;
   }
 }
+(isProxy as Guard).expectation = 'be a Proxy';

@@ -48,7 +48,7 @@ function expectationOf(validator: Validator): string {
  *   greet(42);
  * } catch (error) {
  *   // The name is quoted with curly quotes where the terminal supports them.
- *   (error as Error).message.includes('to be a String primitive'); // ↪ true
+ *   (error as Error).message.includes('to be a string'); // ↪ true
  * }
  * ```
  */

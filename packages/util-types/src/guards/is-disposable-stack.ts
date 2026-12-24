@@ -3,7 +3,12 @@
 
 // Missing from Node.js
 
-import { _globals, _slotCheck, isObjectLike } from '@openinf/util-core';
+import {
+  _globals,
+  _slotCheck,
+  isObjectLike,
+  type Guard,
+} from '@openinf/util-core';
 
 const hasSlot = _slotCheck(_globals['DisposableStack'], 'disposed', 'get');
 
@@ -31,3 +36,4 @@ const hasSlot = _slotCheck(_globals['DisposableStack'], 'disposed', 'get');
 export function isDisposableStack(value: unknown): boolean {
   return isObjectLike(value) && hasSlot(value);
 }
+(isDisposableStack as Guard).expectation = 'be a DisposableStack object';

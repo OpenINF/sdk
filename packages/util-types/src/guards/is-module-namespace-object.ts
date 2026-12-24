@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import { _isModule, isObjectLike } from '@openinf/util-core';
+import { _isModule, isObjectLike, type Guard } from '@openinf/util-core';
 
 /**
  * Detects whether `value` is classified as a `Module` namespace object.
@@ -28,3 +28,4 @@ import { _isModule, isObjectLike } from '@openinf/util-core';
 export function isModuleNamespaceObject(value: unknown): boolean {
   return isObjectLike(value) && _isModule(value);
 }
+(isModuleNamespaceObject as Guard).expectation = 'be a module namespace object';

@@ -16,6 +16,11 @@ describe('index', () => {
       'isStringNotContaining',
       'isStringObject',
       'isWellFormedString',
+      'isBlankString',
+      'isNonBlankString',
+      'isNumericString',
+      'isURLString',
+      'isJSONString',
     ] as const;
 
     for (const name of names) {

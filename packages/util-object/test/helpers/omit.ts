@@ -77,6 +77,19 @@ describe(omit.name, () => {
     assert.strictEqual(rest.b, 2);
   });
 
+  it('should keep what is known beside an index signature or in a union', () => {
+    const tally: { [name: string]: unknown; count: number } = { count: 1 };
+    const names: string[] = ['other'];
+    const count: number | undefined = omit(tally, names).count;
+    assert.strictEqual(count, 1);
+
+    type Either = { a: number; id: string } | { b: boolean; id: string };
+    const either = { a: 1, id: 'x' } as Either;
+    const rest = omit(either, names);
+    const left: number | undefined = 'a' in rest ? rest.a : undefined;
+    assert.strictEqual(left, 1);
+  });
+
   it('should take a number for the property it names', () => {
     assert.deepStrictEqual(omit({ 1: 'a', 2: 'b' }, [1]), { 2: 'b' });
   });

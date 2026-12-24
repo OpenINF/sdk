@@ -115,18 +115,18 @@ function describeElements(
   let next = 0;
   const skipTo = (index: number): void => {
     const empty = index - next;
-    if (empty > 0) {
+    if (empty > 0 && entries.length < MAX_ENTRIES) {
       entries.push(`<${empty} empty item${empty === 1 ? '' : 's'}>`);
       next = index;
     }
   };
   for (const index of indices) {
-    if (entries.length >= MAX_ENTRIES) break;
     skipTo(Number(index));
+    if (entries.length === MAX_ENTRIES) break;
     entries.push(within(array[next]));
     next += 1;
   }
-  if (entries.length < MAX_ENTRIES) skipTo(array.length);
+  skipTo(array.length);
   if (next < array.length) entries.push('...');
   return entries;
 }
@@ -164,10 +164,9 @@ function describe(value: unknown, depth: number, ancestors: object[]): string {
   let size = 0;
   let keys = enumerableKeys(value);
   if (isArray) {
-    const isElement = (key: string | symbol): key is string =>
-      typeof key === 'string' && isIndex(key);
-    entries = describeElements(value, keys.filter(isElement), within);
-    keys = keys.filter((key) => !isElement(key));
+    const indices = Object.getOwnPropertyNames(value).filter(isIndex);
+    entries = describeElements(value, indices, within);
+    keys = keys.filter((key) => typeof key === 'symbol' || !isIndex(key));
   } else if (isMap(value)) {
     entries = firstEntries(value).map(
       ([key, entry]) => `${within(key)} => ${within(entry)}`

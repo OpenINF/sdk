@@ -35,5 +35,11 @@ First release from the OpenINF SDK repository.
   `isAsyncDisposableStack`.
 - Guards for buffers: `isResizableArrayBuffer`, `isGrowableSharedArrayBuffer`,
   `isDetachedArrayBuffer` and `isFloat16Array`.
+- Guards for what browsers and Node.js share: `isURL`, `isURLSearchParams`,
+  `isBlob`, `isFile`, `isFormData`, `isReadableStream` and `isWritableStream`,
+  and `isHTMLElement` for browsers.
+- `isJSONValue`, for a value that JSON can carry without loss, and guards for
+  whether a map or a set is empty: `isEmptyMap`, `isNonEmptyMap`, `isEmptySet`
+  and `isNonEmptySet`.
 - `isAsyncGenerator`, `isAsyncGeneratorFunction`, `isRawJSON`, `isProxy`,
   `isExternal`, `isWebAssemblyCompiledModule` and `getExpectation`.

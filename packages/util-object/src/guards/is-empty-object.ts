@@ -3,24 +3,30 @@
 
 // Adapted from jQuery
 
+import { isObjectLike, type Guard } from '@openinf/util-core';
+
 /**
- * Check to see if an object is empty (contains no enumerable properties).
+ * Detects whether `value` is an object with no enumerable properties, its own or
+ * inherited.
  * @since 3.0.0
  * @category Fundamental Objects
- * @param obj The object to check.
- * @returns `true` if a `for...in` loop over the object visits no property,
- * own or inherited; else, `false`.
+ * @param value The value to identify.
+ * @returns `true` if `value` is an object, and a `for...in` loop over it visits
+ * no property; else, `false`.
  * @example
  * ```ts
  * import { isEmptyObject } from '@openinf/util-object';
  *
  * isEmptyObject({}); // ↪ true
  * isEmptyObject({ a: 1 }); // ↪ false
+ * isEmptyObject(null); // ↪ false
  * ```
  */
-export function isEmptyObject(obj: object): boolean {
-  for (const _name in obj) {
+export function isEmptyObject(value: unknown): boolean {
+  if (!isObjectLike(value)) return false;
+  for (const _name in value) {
     return false;
   }
   return true;
 }
+(isEmptyObject as Guard).expectation = 'be an empty object';

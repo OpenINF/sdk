@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import { _hostCheck, isObjectLike } from '@openinf/util-core';
+import { _hostCheck, isObjectLike, type Guard } from '@openinf/util-core';
 
 import { _methodCheck } from '../_internal/_method-check';
 
@@ -32,3 +32,4 @@ const matches =
 export function isSetIterator(value: unknown): boolean {
   return isObjectLike(value) && matches(value);
 }
+(isSetIterator as Guard).expectation = 'be a Set Iterator object';

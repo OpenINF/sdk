@@ -57,15 +57,30 @@ describe(NodeError.name, () => {
     assert.match(printed, /code: 'ERR_INVALID_ARG_TYPE'/);
   });
 
+  it('should put the code in the stack of an error without a name', () => {
+    for (const message of ['message', '']) {
+      const error = new NodeError('ERR_TEST', message, '');
+      const [header, ...frames] = error.stack?.split('\n') ?? [];
+      const coded = message === '' ? ' [ERR_TEST]' : ` [ERR_TEST]: ${message}`;
+      assert.strictEqual(header, coded);
+      assert.match(frames[0] ?? '', /^\s+at /);
+    }
+  });
+
   it('should let the stack be replaced, and give what was set', () => {
     const error = new NodeError('ERR_TEST', '');
     assert.match(error.stack ?? '', /^Error \[ERR_TEST\]\n\s+at /);
     error.stack = 'replaced';
     assert.strictEqual(error.stack, 'replaced');
     assert.strictEqual(Object.keys(error).includes('stack'), false);
+
+    const unread = new NodeError('ERR_TEST', '');
+    unread.stack = 'replaced';
+    assert.strictEqual(unread.stack, 'replaced');
+
     assert.match(
       structuredClone(new NodeError('ERR_TEST', 'copied')).stack ?? '',
-      /copied/
+      /^Error \[ERR_TEST\]: copied\n/
     );
   });
 });

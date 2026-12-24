@@ -3,6 +3,8 @@
 
 // Missing from Node.js
 
+import type { Guard } from '@openinf/util-core';
+
 import { _accessorValue } from '../_internal/_accessor-value';
 
 const resizable = _accessorValue(ArrayBuffer, 'resizable');
@@ -33,3 +35,4 @@ const resizable = _accessorValue(ArrayBuffer, 'resizable');
 export function isResizableArrayBuffer(value: unknown): boolean {
   return resizable(value);
 }
+(isResizableArrayBuffer as Guard).expectation = 'be a resizable ArrayBuffer';

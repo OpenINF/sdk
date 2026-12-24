@@ -32,4 +32,10 @@ describe(isEmptyObject.name, () => {
 
     assert.strictEqual(isEmptyObject(object), true);
   });
+
+  it('should refuse what is not an object', () => {
+    for (const value of [null, undefined, 42, '', true]) {
+      assert.strictEqual(isEmptyObject(value), false);
+    }
+  });
 });

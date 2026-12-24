@@ -72,6 +72,28 @@ export type Guard<T = unknown> = ((value: unknown) => value is T) &
   HasExpectation;
 
 /**
+ * The type a guard narrows to, so that a guard can be the only place where a
+ * type is written.
+ * @since 3.0.0
+ * @category Testing and Comparison Operations
+ * @template TGuard The type of the guard.
+ * @example
+ * ```ts
+ * import {
+ *   isArrayOf,
+ *   isString,
+ *   type GuardedType,
+ * } from '@openinf/util-core';
+ *
+ * const isTags = isArrayOf(isString);
+ *
+ * type Tags = GuardedType<typeof isTags>; // string[]
+ * ```
+ */
+export type GuardedType<TGuard extends (value: any) => boolean> =
+  TGuard extends (value: any) => value is infer T ? T : never;
+
+/**
  * Interface for defining a type-specific method for determining equality.
  * @since 3.0.0
  * @category Testing and Comparison Operations

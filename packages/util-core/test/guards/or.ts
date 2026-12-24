@@ -24,10 +24,7 @@ describe(or.name, () => {
       typeof isNumberOrUndefined.expectation === 'function'
         ? isNumberOrUndefined.expectation()
         : isNumberOrUndefined.expectation;
-    assert.strictEqual(
-      expectation,
-      'be a number or be of primitive type `undefined`'
-    );
+    assert.strictEqual(expectation, 'be a number or be undefined');
   });
 
   it('should combine any number of guards, keeping the types', () => {

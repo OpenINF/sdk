@@ -21,13 +21,22 @@ npm install @openinf/util-string
 ## Usage
 
 ```ts
-import { isRegExp, isStringContaining } from '@openinf/util-string';
+import {
+  isNumericString,
+  isRegExp,
+  isStringContaining,
+  isURLString,
+} from '@openinf/util-string';
 
 isRegExp(/abc/); // ↪ true
 isRegExp({ [Symbol.toStringTag]: 'RegExp' }); // ↪ false
 
 const mentionsNode = isStringContaining('Node');
 mentionsNode('Node.js'); // ↪ true
+
+isNumericString('1e3'); // ↪ true
+isNumericString(''); // ↪ false
+isURLString('open.inf.is'); // ↪ false, without a scheme it is relative
 ```
 
 ## Requirements

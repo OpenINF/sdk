@@ -26,4 +26,4 @@ import type { Guard } from '../types';
 export function isString(value: unknown): value is string {
   return typeof value === 'string';
 }
-(isString as Guard).expectation = 'be a String primitive';
+(isString as Guard).expectation = 'be a string';

@@ -26,4 +26,4 @@ import type { Guard } from '../types';
 export function isBoolean(value: unknown): value is boolean {
   return typeof value === 'boolean';
 }
-(isBoolean as Guard).expectation = 'be a Boolean primitive';
+(isBoolean as Guard).expectation = 'be a boolean';
