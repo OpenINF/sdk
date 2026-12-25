@@ -1,0 +1,13 @@
+# Read by OSV-Scanner, and by OpenSSF Scorecard through it.
+
+# TypeDoc calls a method that minimatch 11 removed, and no fixed 10.x exists.
+# Both advisories need a pattern written by an attacker, and TypeDoc only
+# matches the ones in typedoc.json. Remove this once TypeDoc moves to
+# minimatch 11.
+[[PackageOverrides]]
+name = "minimatch"
+version = "10.2.6"
+ecosystem = "npm"
+vulnerability.ignore = true
+effectiveUntil = 2027-06-30
+reason = "TypeDoc matches only the patterns in typedoc.json"
