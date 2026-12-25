@@ -1,7 +1,7 @@
 {
   "name": "@openinf/util-types",
   "version": "2.1.3",
-  "description": "A library of pure TypeScript/JavaScript utility functions for common type-related operations",
+  "description": "Type predicates that reach past typeof: maps, proxies, iterators, boxed primitives, and more",
   "main": "./dist/cjs/index.js",
   "types": "./dist/cjs/index.d.ts",
   "exports": {
@@ -44,12 +44,14 @@
     "url": "https://github.com/OpenINF/sdk/issues"
   },
   "keywords": [
-    "types",
-    "typechecking",
-    "util",
-    "stdlib",
-    "functional",
-    "utilities"
+    "type-guards",
+    "typeof",
+    "type-checking",
+    "is",
+    "predicates",
+    "proxy",
+    "iterator",
+    "typescript"
   ],
   "files": [
     "dist",

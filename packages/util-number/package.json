@@ -1,7 +1,7 @@
 {
   "name": "@openinf/util-number",
   "version": "0.0.0",
-  "description": "Guards for ECMAScript numbers: integer ranges, sign, and Number and BigInt objects",
+  "description": "Type guards for integers, number ranges, sign, and Number and BigInt objects",
   "main": "./dist/cjs/index.js",
   "types": "./dist/cjs/index.d.ts",
   "exports": {
@@ -47,7 +47,9 @@
     "number",
     "integer",
     "bigint",
-    "guards",
+    "uint32",
+    "branded-types",
+    "type-guards",
     "typescript"
   ],
   "files": [

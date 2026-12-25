@@ -1,7 +1,7 @@
 {
   "name": "@openinf/util-core",
   "version": "0.0.0",
-  "description": "Foundational types and predicates shared across the OpenINF SDK",
+  "description": "The type guards most OpenINF packages build on, and the tools to combine them. No dependencies",
   "main": "./dist/cjs/index.js",
   "types": "./dist/cjs/index.d.ts",
   "exports": {
@@ -44,11 +44,12 @@
     "url": "https://github.com/OpenINF/sdk/issues"
   },
   "keywords": [
-    "types",
-    "guards",
+    "type-guards",
+    "type-guard",
     "predicates",
-    "typescript",
-    "utilities"
+    "branded-types",
+    "runtime-validation",
+    "typescript"
   ],
   "files": [
     "dist",

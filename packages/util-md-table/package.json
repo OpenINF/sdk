@@ -1,7 +1,7 @@
 {
   "name": "@openinf/util-md-table",
   "version": "1.1.3",
-  "description": "Common Markdown table-related utilities",
+  "description": "Reads a Markdown table into an array of objects, one per row",
   "main": "./dist/cjs/index.js",
   "types": "./dist/cjs/index.d.ts",
   "exports": {
@@ -45,9 +45,11 @@
   },
   "keywords": [
     "markdown",
-    "json",
+    "markdown-table",
     "table",
-    "utilities"
+    "parser",
+    "json",
+    "typescript"
   ],
   "files": [
     "dist",

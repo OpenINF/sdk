@@ -1,7 +1,7 @@
 {
   "name": "@openinf/util-errors",
   "version": "2.0.7",
-  "description": "Essential utility errors inspired by Node.js core error codes",
+  "description": "Error classes with Node.js-style codes, so callers can catch by class instead of by message",
   "main": "./dist/cjs/index.js",
   "types": "./dist/cjs/index.d.ts",
   "exports": {
@@ -46,11 +46,12 @@
   "keywords": [
     "error",
     "errors",
-    "exception",
+    "error-codes",
+    "custom-errors",
     "exceptions",
     "validation",
-    "argument",
-    "missing"
+    "node-errors",
+    "typescript"
   ],
   "files": [
     "dist",

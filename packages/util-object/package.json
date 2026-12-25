@@ -1,7 +1,7 @@
 {
   "name": "@openinf/util-object",
   "version": "2.0.1",
-  "description": "Common JavaScript Object type-related utilities",
+  "description": "Deep merge, shallow equality, clone, mixin, and omit for TypeScript, with guards for objects and errors",
   "main": "./dist/cjs/index.js",
   "types": "./dist/cjs/index.d.ts",
   "exports": {
@@ -44,10 +44,15 @@
     "url": "https://github.com/OpenINF/sdk/issues"
   },
   "keywords": [
-    "JavaScript",
-    "Object",
-    "type",
-    "utilities"
+    "object",
+    "deep-merge",
+    "shallow-equal",
+    "clone",
+    "omit",
+    "plain-object",
+    "type-guards",
+    "utilities",
+    "typescript"
   ],
   "files": [
     "dist",
