@@ -10,7 +10,7 @@
     // that would make the next sync a conflict.
     ".": {
       "entry": [
-        "build/shared/*.mts",
+        "build/shared/*.{mts,ts}",
         "build/tasks/**/*.mts",
         "tools/*.js",
         "tools/*.mts",
