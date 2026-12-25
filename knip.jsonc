@@ -27,6 +27,13 @@
       "entry": ["src/index.ts"],
       "project": ["src/**/*.ts"],
     },
+
+    // The contract package also ships a command, `openinf-contract-proxy`,
+    // whose package.json `bin` names the built file; this is its source.
+    "packages/contract": {
+      "entry": ["src/index.ts", "src/cli.ts"],
+      "project": ["src/**/*.ts"],
+    },
   },
 
   // publint and attw are invoked as `pnpm exec` subprocesses from inside
