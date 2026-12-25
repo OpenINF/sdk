@@ -42,6 +42,6 @@ export function _hasArgumentsShape(value: object): boolean {
  * @param value The value to check.
  * @returns Whether it is one.
  */
-export const _isArguments: (value: unknown) => boolean =
+export const _isArguments =
   _hostCheck('isArgumentsObject') ??
   _tagTester('Arguments', _hasArgumentsShape);

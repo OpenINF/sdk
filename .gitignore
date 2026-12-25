@@ -3,7 +3,6 @@ coverage/
 .DS_Store
 .pnpm-store/
 
-/dist/
 /packages/*/dist/
 /packages/*/coverage/
 /packages/*/node_modules/
