@@ -161,34 +161,6 @@ A release that publishes no packages -- the run that opens the "Version
 packages" PR -- builds no artifact, because there is no release for one to
 describe.
 
-## Publishing to JSR
-
-The same packages go on [JSR](https://jsr.io/@openinf), for Deno and for
-projects that install from there. It is a workflow of its own, **JSR**, run by
-hand from the Actions tab once a release is on npm. A failure there leaves the
-npm release alone, and running it again publishes only what is missing.
-
-Run it before the next change lands. While `.changeset/` holds changes for a
-release that has not happened, the workflow refuses, since what it published
-would not be what npm has under that version.
-
-JSR takes the TypeScript source instead of a build. `pnpm run jsr:build` copies
-the packages into `dist/jsr`, with the file extensions and dependency addresses
-that JSR asks for, and `deno publish` runs in that copy. Every pull request does
-the same with `--dry-run`, which type-checks the source with Deno and refuses an
-export whose type JSR could not document.
-
-`deno publish` hands the work to a program of its own, the jsr CLI. The workflow
-fixes its version and hash in `JSR_CLI_VERSION` and `JSR_CLI_SHA256`, so change
-the two together.
-
-Setting it up is needed once:
-
-1. Create the scope `openinf` at [jsr.io/new](https://jsr.io/new).
-2. Create each package in the scope, by its name in `packages/`.
-3. In each package's settings, link the repository `OpenINF/sdk`. The workflow
-   then proves who it is with a short-lived token, and no secret is stored.
-
 ## First-time setup: trusted publishing
 
 Publishing uses npm
