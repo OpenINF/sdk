@@ -66,6 +66,10 @@ describe('_inspect without a host', () => {
       ['new Date(NaN)', 'Invalid Date'],
       ['/a/g', '/a/g'],
       ['new (class Point { x = 1 })()', 'Point { x: 1 }'],
+      [
+        'Object.assign(new (class Point {})(), { constructor: Object })',
+        'Point { constructor: [Function: Object] }',
+      ],
       ['({ a: { b: { c: { d: 1 } } } })', '{ a: { b: { c: [Object] } } }'],
     ];
     for (const [code, expected] of cases) {

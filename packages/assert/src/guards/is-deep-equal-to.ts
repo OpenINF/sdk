@@ -17,10 +17,13 @@ import { isDeepEqual } from './is-deep-equal';
  * Built-in objects are compared by what they hold: a `Date` by its time, a
  * `RegExp` by its source and flags, an `Error` by its name, message and cause,
  * a boxed primitive by its value, a buffer or a view of one by its contents,
- * and a `Map` or a `Set` by its entries, in any order. Two instances of a class
- * are equal when their properties are, which leaves out private fields. A
- * function equals only itself, and so does an object that keeps its contents
- * out of reach, such as a `Promise`, a `WeakMap` or a `URL`.
+ * and a `Map` or a `Set` by its entries, in any order. A
+ * [`Temporal`](https://mdn.io/Global_Objects/Temporal) object, a polyfill's
+ * included, is compared by its type and its ISO string, so an hour does not
+ * equal sixty minutes. Two instances of a class are equal when their properties
+ * are, which leaves out private fields. A function equals only itself, and so
+ * does an object that keeps its contents out of reach, such as a `Promise`, a
+ * `WeakMap` or a `URL`.
  *
  * What is compared is contents, not identity, so an object that holds one
  * array twice equals an object that holds two copies of it.

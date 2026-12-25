@@ -9,6 +9,8 @@ import {
   _typedArrayName,
 } from '@openinf/util-core';
 
+import { _temporalContents } from '../_internal/_temporal-contents';
+
 const { getOwnPropertyDescriptor, getOwnPropertySymbols, getPrototypeOf } =
   Object;
 const { apply } = Reflect;
@@ -448,10 +450,19 @@ class Comparison {
         return is(b) && sameBytes(a, b, bufferBytes);
       }
     }
-    // What is left is an instance of some class. One with a tag is a built-in or
-    // host object, such as a Promise, a WeakMap or a URL, that keeps its
-    // contents out of reach. An object only made to inherit from a built-in is
-    // none itself, so it does not equal a real one.
+    if (Symbol.toStringTag in a && Symbol.toStringTag in b) {
+      const aContents = _temporalContents(a);
+      const bContents = aContents && _temporalContents(b);
+      // Any other built-in or host object with a tag, such as a Promise, a
+      // WeakMap or a URL, keeps its contents out of reach.
+      return (
+        aContents !== undefined &&
+        bContents !== undefined &&
+        aContents.every((part, index) => part === bContents[index])
+      );
+    }
+    // What is left is an instance of some class. An object only made to inherit
+    // from a built-in is none itself, so it does not equal a real one.
     return (
       getPrototypeOf(a) === getPrototypeOf(b) &&
       !(Symbol.toStringTag in a) &&
@@ -512,10 +523,13 @@ class Comparison {
  * Built-in objects are compared by what they hold: a `Date` by its time, a
  * `RegExp` by its source and flags, an `Error` by its name, message and cause,
  * a boxed primitive by its value, a buffer or a view of one by its contents,
- * and a `Map` or a `Set` by its entries, in any order. Two instances of a class
- * are equal when their properties are, which leaves out private fields. A
- * function equals only itself, and so does an object that keeps its contents
- * out of reach, such as a `Promise`, a `WeakMap` or a `URL`.
+ * and a `Map` or a `Set` by its entries, in any order. A
+ * [`Temporal`](https://mdn.io/Global_Objects/Temporal) object, a polyfill's
+ * included, is compared by its type and its ISO string, so an hour does not
+ * equal sixty minutes. Two instances of a class are equal when their properties
+ * are, which leaves out private fields. A function equals only itself, and so
+ * does an object that keeps its contents out of reach, such as a `Promise`, a
+ * `WeakMap` or a `URL`.
  *
  * What is compared is contents, not identity, so an object that holds one
  * array twice equals an object that holds two copies of it.

@@ -12,6 +12,8 @@ function nest(value: unknown, depth: number): unknown {
   return nested;
 }
 
+const hasTemporal = typeof Temporal !== 'undefined';
+
 describe(isDeepEqual.name, () => {
   it('should compare two values either way around', () => {
     assert.strictEqual(isDeepEqual({ a: [1] }, { a: [1] }), true);
@@ -88,5 +90,109 @@ describe(isDeepEqual.name, () => {
       isDeepEqual(nest(sharing(1, 1, 2), 80), nest(sharing(2, 2, 1), 80)),
       false
     );
+  });
+
+  it('should compare Temporal objects by value', { skip: !hasTemporal }, () => {
+    const pairs: [make: () => unknown, other: unknown][] = [
+      [
+        () => Temporal.PlainDate.from('2026-01-01'),
+        Temporal.PlainDate.from('2027-01-01'),
+      ],
+      [
+        () => Temporal.PlainTime.from('10:00'),
+        Temporal.PlainTime.from('10:00:00.000000001'),
+      ],
+      [
+        () => Temporal.PlainDateTime.from('2026-01-01T10:00'),
+        Temporal.PlainDateTime.from('2026-01-01T10:01'),
+      ],
+      [
+        () => Temporal.PlainYearMonth.from('2026-01'),
+        Temporal.PlainYearMonth.from('2026-02'),
+      ],
+      [
+        () => Temporal.PlainMonthDay.from('01-01'),
+        Temporal.PlainMonthDay.from('01-02'),
+      ],
+      [
+        () => Temporal.Instant.from('2026-01-01T00:00Z'),
+        Temporal.Instant.from('2026-01-01T00:00:00.000000001Z'),
+      ],
+      [
+        () => Temporal.ZonedDateTime.from('2026-01-01T00:00[UTC]'),
+        Temporal.ZonedDateTime.from('2026-01-01T00:00+00:00[Africa/Abidjan]'),
+      ],
+      [
+        () => Temporal.Duration.from({ hours: 1 }),
+        Temporal.Duration.from({ minutes: 60 }),
+      ],
+    ];
+    for (const [make, other] of pairs) {
+      const name = String(other);
+      assert.strictEqual(isDeepEqual(make(), make()), true, name);
+      assert.strictEqual(isDeepEqual(make(), other), false, name);
+      assert.strictEqual(isDeepEqual({ at: make() }, { at: make() }), true);
+      assert.strictEqual(isDeepEqual({ at: make() }, { at: other }), false);
+      assert.strictEqual(
+        isDeepEqual(new Set([make(), other]), new Set([other, make()])),
+        true
+      );
+    }
+  });
+
+  it(
+    'should tell Temporal objects of another kind apart',
+    { skip: !hasTemporal },
+    () => {
+      const date = Temporal.PlainDate.from('2026-01-01');
+      assert.strictEqual(
+        isDeepEqual(date, date.withCalendar('gregory')),
+        false
+      );
+      assert.strictEqual(isDeepEqual(date, date.toPlainDateTime()), false);
+      assert.strictEqual(isDeepEqual(date, new Date(0)), false);
+      assert.strictEqual(isDeepEqual(date, {}), false);
+      assert.strictEqual(isDeepEqual(new Map(), date), false);
+      const impostor = (): unknown =>
+        Object.create(Temporal.PlainDate.prototype);
+      assert.strictEqual(isDeepEqual(date, impostor()), false);
+      assert.strictEqual(isDeepEqual(impostor(), impostor()), false);
+      // Clocks there went back by 8 seconds in 1854, and an offset prints to
+      // the minute, so these two moments have one string.
+      const kolkata = (seconds: number): Temporal.ZonedDateTime =>
+        Temporal.Instant.fromEpochMilliseconds(
+          seconds * 1000
+        ).toZonedDateTimeISO('Asia/Kolkata');
+      const before = kolkata(-3_645_237_209);
+      const after = kolkata(-3_645_237_201);
+      if (before.toString() === after.toString()) {
+        assert.strictEqual(isDeepEqual(before, after), false);
+      }
+    }
+  );
+
+  it('should compare the Temporal objects of a polyfill by value', () => {
+    class PlainDate {
+      readonly #iso: string;
+      constructor(iso: string) {
+        this.#iso = iso;
+      }
+      toString(): string {
+        return this.#iso;
+      }
+      get [Symbol.toStringTag](): string {
+        return 'Temporal.PlainDate';
+      }
+    }
+    const date = new PlainDate('2026-01-01');
+    assert.strictEqual(isDeepEqual(date, new PlainDate('2026-01-01')), true);
+    assert.strictEqual(isDeepEqual(date, new PlainDate('2027-01-01')), false);
+    // Another tagged class is not taken at its word.
+    class Other extends PlainDate {
+      override get [Symbol.toStringTag](): string {
+        return 'Other';
+      }
+    }
+    assert.strictEqual(isDeepEqual(new Other('a'), new Other('a')), false);
   });
 });
