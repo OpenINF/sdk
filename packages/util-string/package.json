@@ -1,7 +1,7 @@
 {
   "name": "@openinf/util-string",
   "version": "0.0.0",
-  "description": "Guards for ECMAScript strings and regular expressions",
+  "description": "Type guards for strings, what they contain, and regular expressions",
   "main": "./dist/cjs/index.js",
   "types": "./dist/cjs/index.d.ts",
   "exports": {
@@ -46,8 +46,9 @@
   "keywords": [
     "string",
     "regexp",
-    "text",
-    "guards",
+    "email",
+    "non-empty-string",
+    "type-guards",
     "typescript"
   ],
   "files": [

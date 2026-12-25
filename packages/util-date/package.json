@@ -1,7 +1,7 @@
 {
   "name": "@openinf/util-date",
   "version": "0.0.0",
-  "description": "Guards for ECMAScript dates: Date objects, the validity of their time value, and Temporal types",
+  "description": "Type guards for Date and Temporal objects, and a check that a date is valid",
   "main": "./dist/cjs/index.js",
   "types": "./dist/cjs/index.d.ts",
   "exports": {
@@ -47,7 +47,8 @@
     "date",
     "time",
     "temporal",
-    "guards",
+    "valid-date",
+    "type-guards",
     "typescript"
   ],
   "files": [

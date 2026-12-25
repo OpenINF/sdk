@@ -1,7 +1,7 @@
 {
   "name": "@openinf/util",
   "version": "0.0.0",
-  "description": "A collection of utilities useful for application and module development",
+  "description": "Type guards and argument validators for TypeScript whose error messages come from the guards themselves",
   "main": "./dist/cjs/index.js",
   "types": "./dist/cjs/index.d.ts",
   "exports": {
@@ -44,13 +44,16 @@
     "url": "https://github.com/OpenINF/sdk/issues"
   },
   "keywords": [
-    "utilities",
     "type-guards",
-    "guards",
+    "type-guard",
+    "runtime-validation",
+    "validation",
+    "validator",
     "predicates",
-    "typescript",
-    "stdlib",
-    "validation"
+    "assert",
+    "utilities",
+    "standard-schema",
+    "typescript"
   ],
   "files": [
     "dist",

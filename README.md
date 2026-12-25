@@ -1,7 +1,8 @@
-# OpenINF
+# OpenINF SDK
 
-Thirteen small packages for the unglamorous parts of TypeScript development:
-type guards, argument validation, structured errors, and terminal text.
+TypeScript type guards, argument validators, and assertions that say in plain
+words what they check, and structured errors built from those same words.
+Thirteen small packages for the unglamorous parts of TypeScript development.
 
 They are published separately, versioned together, and depend on almost nothing.
 The API reference for all of them is on the

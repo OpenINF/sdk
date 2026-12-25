@@ -1,7 +1,7 @@
 {
   "name": "@openinf/assert",
   "version": "0.0.0",
-  "description": "Runtime assertion and comparison guard utilities",
+  "description": "Assertions that narrow TypeScript types and say in plain words what they expected",
   "main": "./dist/cjs/index.js",
   "types": "./dist/cjs/index.d.ts",
   "exports": {
@@ -46,11 +46,13 @@
   "keywords": [
     "assert",
     "assertion",
-    "guards",
+    "assertion-error",
     "type-guards",
+    "runtime-validation",
     "invariant",
-    "typescript",
-    "validation"
+    "deep-equal",
+    "validation",
+    "typescript"
   ],
   "files": [
     "dist",

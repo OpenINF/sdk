@@ -1,7 +1,7 @@
 {
   "name": "@openinf/util-array",
   "version": "0.0.0",
-  "description": "Common JavaScript Array type-related utilities",
+  "description": "Array helpers for TypeScript, with guards for array-likes and every typed array",
   "main": "./dist/cjs/index.js",
   "types": "./dist/cjs/index.d.ts",
   "exports": {
@@ -46,10 +46,11 @@
   "keywords": [
     "array",
     "arrays",
-    "utilities",
+    "typed-array",
+    "array-like",
     "type-guards",
-    "typescript",
-    "stdlib"
+    "utilities",
+    "typescript"
   ],
   "files": [
     "dist",

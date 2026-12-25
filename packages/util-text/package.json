@@ -1,7 +1,7 @@
 {
   "name": "@openinf/util-text",
   "version": "1.1.2",
-  "description": "Essential cross-platform terminal-friendly text utilities",
+  "description": "Text for terminals: color, underline, curly quotes, and ellipsis that fall back to plain text",
   "main": "./dist/cjs/index.js",
   "types": "./dist/cjs/index.d.ts",
   "exports": {
@@ -44,13 +44,14 @@
     "url": "https://github.com/OpenINF/sdk/issues"
   },
   "keywords": [
-    "text",
-    "string",
     "terminal",
+    "cli",
     "ansi",
-    "markdown",
+    "color",
+    "ellipsis",
     "unicode",
-    "utilities",
+    "text",
+    "markdown",
     "typescript"
   ],
   "files": [
