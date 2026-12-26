@@ -58,15 +58,35 @@ function windowsSupportsAnsi(release: string): boolean {
 }
 
 /**
- * Detects whether the current terminal supports ANSI escape sequences.
+ * Detects whether the browser is built on Chromium, whose console is the only
+ * one that styles ANSI escapes. Firefox and Safari print them as they are.
  *
- * Always returns `false` outside a Node-like environment (no `process`) or
- * when stdout is not a TTY, so colorizing helpers degrade to plain text when
- * their output is piped or redirected.
+ * It goes by the user agent string because `navigator.userAgentData` is missing
+ * from a page served over plain HTTP. Chrome on iOS runs on Safari's engine and
+ * calls itself `CriOS`, so it does not match.
+ * @returns `true` if the browser is built on Chromium; else, `false`.
+ */
+function isChromium(): boolean {
+  return (
+    typeof navigator !== 'undefined' &&
+    /\b(?:Chrome|Chromium)\//.test(navigator.userAgent)
+  );
+}
+
+/**
+ * Detects whether the current terminal or browser console supports ANSI escape
+ * sequences.
+ *
+ * In a terminal, returns `false` when stdout is not a TTY, so colorizing
+ * helpers degrade to plain text when their output is piped or redirected.
  * @returns `true` if ANSI escape sequences are supported; else, `false`.
  */
 export function supportsAnsi(): boolean {
-  if (typeof process === 'undefined') return false;
+  // Node.js has a `navigator` too, and a bundler may put in a `process`, so
+  // only the version tells a terminal from a browser.
+  if (typeof process === 'undefined' || !process.versions?.node) {
+    return isChromium();
+  }
 
   // NOTE: `process.stdout.isTTY` is always undefined on Cygwin.
   // See https://github.com/nodejs/node/issues/3006

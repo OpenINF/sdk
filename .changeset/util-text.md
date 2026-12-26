@@ -23,6 +23,8 @@ First release from the OpenINF SDK repository.
 
 - The package can be bundled for a browser, where `curlyQuote` and `ellipsify`
   use Unicode characters.
+- `blueify`, `italicize`, `redden`, `underline` and `yellow` style text in the
+  console of Chromium browsers. Text for a page should not go through them.
 - `stringify`, a short, readable representation of any value.
 
 The package no longer depends on `cli-color`, `has-unicode` or `supports-ansi`.
