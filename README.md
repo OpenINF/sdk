@@ -1,5 +1,7 @@
 # OpenINF SDK
 
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18722/badge)](https://www.bestpractices.dev/projects/18722)
+
 TypeScript type guards, argument validators, and assertions that say in plain
 words what they check, and structured errors built from those same words.
 Thirteen small packages for the unglamorous parts of TypeScript development.
