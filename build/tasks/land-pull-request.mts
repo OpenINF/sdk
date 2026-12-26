@@ -18,10 +18,13 @@ import {
   aiReviewVerdict,
   checksVerdict,
   composeLandingMessage,
+  generatedReleaseVerdict,
   partsOfMessage,
   reviewedByLine,
   reviewersOf,
+  type ChangedFile,
   type CheckRun,
+  type Push,
   type Review,
   type Reviewer,
   type Reviewers,
@@ -33,6 +36,9 @@ type PullRequest = {
   author: string;
   base: string;
   head: string;
+  headRef: string;
+  headRepository: string;
+  changedFiles: number;
   state: string;
   draft: boolean;
   mergeableState: string;
@@ -119,7 +125,7 @@ const readPull = async (pull: string): Promise<PullRequest> => {
         'api',
         `repos/${repository()}/pulls/${pull}`,
         '--jq',
-        '{title, author: .user.login, base: .base.ref, head: .head.sha, state, draft, mergeableState: .mergeable_state}'
+        '{title, author: .user.login, base: .base.ref, head: .head.sha, headRef: .head.ref, headRepository: (.head.repo.full_name // ""), changedFiles: .changed_files, state, draft, mergeableState: .mergeable_state}'
       )
     );
   let found = fetchPull();
@@ -142,14 +148,66 @@ const readPull = async (pull: string): Promise<PullRequest> => {
 };
 
 /**
+ * Reads every page of a list from the API.
+ * @param {string} path The endpoint.
+ * @param {string} filter A `--jq` filter printing one object per entry.
+ * @returns {T[]} The entries.
+ */
+const list = <T,>(path: string, filter: string): T[] =>
+  gh('api', '--paginate', path, '--jq', filter)
+    .split('\n')
+    .filter((line) => line.trim() !== '')
+    .map((line) => JSON.parse(line));
+
+/**
+ * Says why a pull request is not a generated release.
+ * @param {string} pull The pull request number.
+ * @param {PullRequest} found What GitHub reports about it.
+ * @returns {string} The reason, or an empty string if it is one.
+ */
+const generatedRefuses = (pull: string, found: PullRequest) => {
+  const app = process.env.LAND_GENERATED_BY ?? '';
+  const directory = process.env.LAND_GENERATED_PATH ?? '';
+  const ref = `refs/heads/${found.headRef}`;
+
+  return generatedReleaseVerdict(
+    {
+      author: found.author,
+      head: found.head,
+      ownBranch: found.headRepository === repository(),
+      changedFiles: found.changedFiles,
+      files: list<ChangedFile>(
+        `repos/${repository()}/pulls/${pull}/files?per_page=100`,
+        '.[] | {path: .filename, status}'
+      ),
+      // The queue's own app deletes a branch it has landed, which would
+      // otherwise count as somebody else's push.
+      pushes: list<Push & { ref: string }>(
+        `repos/${repository()}/activity?per_page=100&ref=${encodeURIComponent(ref)}`,
+        '.[] | select(.activity_type != "branch_deletion") | {ref, login: (.actor.login // ""), after}'
+      ).filter((push) => push.ref === ref),
+      existing: list<{ name: string }>(
+        `repos/${repository()}/contents/${directory}?ref=${encodeURIComponent(found.base)}`,
+        '.[] | {name}'
+      ).map((entry) => entry.name),
+    },
+    app,
+    directory
+  );
+};
+
+/**
  * Fetches what GitHub reports about a commit, and asks whether it is a reason
  * to land. Both kinds are read: some services on this repository still report
  * the older commit statuses rather than check runs. The automated reviewer
- * named by LAND_AI_REVIEWER, if any, must have reviewed this very commit.
- * @param {string} sha The commit the pull request is at.
+ * named by LAND_AI_REVIEWER, if any, must have reviewed this very commit,
+ * unless it is a generated release.
+ * @param {string} pull The pull request number.
+ * @param {PullRequest} found What GitHub reports about it.
  * @returns {string} The reason not to land, or an empty string if there is none.
  */
-const checksRefuse = (sha: string) => {
+const checksRefuse = (pull: string, found: PullRequest) => {
+  const sha = found.head;
   // Every page, one run a line: a commit can carry more than a hundred check
   // runs, and the reviewer's might be on the second page.
   const runs: CheckRun[] = gh(
@@ -180,9 +238,25 @@ const checksRefuse = (sha: string) => {
       .filter((name) => name !== '')
   );
 
-  return checks === ''
-    ? aiReviewVerdict(runs, process.env.LAND_AI_REVIEWER ?? '')
-    : checks;
+  if (checks !== '') return checks;
+
+  const unread = aiReviewVerdict(runs, process.env.LAND_AI_REVIEWER ?? '');
+
+  // A refusal that mentioned the exception would only confuse anybody it
+  // is not open to.
+  if (unread === '' || found.author !== process.env.LAND_GENERATED_BY) {
+    return unread;
+  }
+
+  const notGenerated = generatedRefuses(pull, found);
+
+  if (notGenerated !== '') return `${unread}, and ${notGenerated}`;
+
+  console.log(
+    `${unread}; landing it on its checks, as a generated release from ${found.author}`
+  );
+
+  return '';
 };
 
 /**
@@ -325,7 +399,7 @@ const refuse = (pull: PullRequest, reviewers: () => Reviewers) => {
 
   if (unentitled !== '') return unentitled;
 
-  const checks = checksRefuse(pull.head);
+  const checks = checksRefuse(number ?? '', pull);
 
   if (checks !== '') return checks;
 
