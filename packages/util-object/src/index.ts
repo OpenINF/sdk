@@ -41,7 +41,6 @@ export * from './guards/is-map-like';
 export * from './guards/is-named';
 export * from './guards/is-native-error';
 export * from './guards/is-non-empty-object';
-export * from './guards/is-object-coercible';
 export * from './guards/is-plain-object';
 export * from './guards/is-symbol-object';
 export * from './guards/objects-equal-shallow';

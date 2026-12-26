@@ -37,7 +37,6 @@ describe('index', () => {
       'isMapLike',
       'isNamed',
       'isNativeError',
-      'isObjectCoercible',
       'isPlainObject',
       'isSymbolObject',
       'memo',
