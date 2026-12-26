@@ -2,7 +2,6 @@
 // This code is available under the MIT license found in the LICENSE file.
 
 // guards
-export * from './guards/is-array-homogenous';
 export * from './guards/is-array-like';
 export * from './guards/is-big-int64-array';
 export * from './guards/is-big-uint64-array';
@@ -10,6 +9,7 @@ export * from './guards/is-empty-array';
 export * from './guards/is-float16-array';
 export * from './guards/is-float32-array';
 export * from './guards/is-float64-array';
+export * from './guards/is-homogeneous-array';
 export * from './guards/is-int16-array';
 export * from './guards/is-int32-array';
 export * from './guards/is-int8-array';
@@ -27,7 +27,7 @@ export * from './helpers/assoc-index-of';
 export * from './helpers/contains';
 export * from './helpers/copy-array';
 export * from './helpers/grep';
-export * from './helpers/in-array';
+export * from './helpers/index-in-array';
 export * from './helpers/join';
 export * from './helpers/map';
 export * from './helpers/merge';

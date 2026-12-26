@@ -45,7 +45,6 @@ describe('index', () => {
       'objectsEqualShallow',
       'omit',
       'ownProperty',
-      'propertyIsEnumerable',
       'type',
       'isClass',
       'isNonEmptyObject',

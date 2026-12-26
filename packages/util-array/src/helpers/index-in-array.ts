@@ -13,14 +13,14 @@ import { isNullish } from '@openinf/util-core';
  * @returns The index of `elem`, or `-1` if it is absent or `arr` is nullish.
  * @example
  * ```ts
- * import { inArray } from '@openinf/util-array';
+ * import { indexInArray } from '@openinf/util-array';
  *
- * inArray('b', ['a', 'b', 'c'], 0); // ↪ 1
- * inArray('a', ['a', 'b', 'a'], 1); // ↪ 2
- * inArray('a', null, 0); // ↪ -1
+ * indexInArray('b', ['a', 'b', 'c'], 0); // ↪ 1
+ * indexInArray('a', ['a', 'b', 'a'], 1); // ↪ 2
+ * indexInArray('a', null, 0); // ↪ -1
  * ```
  */
-export function inArray(
+export function indexInArray(
   elem: unknown,
   arr: unknown[] | null | undefined,
   i: number

@@ -38,8 +38,8 @@ First release from the OpenINF SDK repository.
   cast.
 - Copying and merging: `clone`, `create`, `mixin`, `deepMixin` and `deepAssign`.
 - Reading properties: `has`, `hasProperties`, `getProperty`, `getAllKeys`,
-  `getOwnKeys`, `getOwnValues`, `getEntries`, `getPropertyDescriptor`,
-  `propertyIsEnumerable` and `equalOwnProperties`.
+  `getOwnKeys`, `getOwnValues`, `getEntries`, `getPropertyDescriptor` and
+  `equalOwnProperties`.
 - Guards: `isPlainObject`, `isMapLike`, `isEmptyObject`, `isNonEmptyObject`,
   `isClass`, `isError`, `isNativeError`, `isConstructor`, `isNamed`,
   `isDataDescriptor`, `isAccessorDescriptor`, `isBooleanObject`,

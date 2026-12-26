@@ -8,7 +8,7 @@ import * as utilArray from '../src/index';
 describe('index', () => {
   it('should export every public guard and helper as a function', () => {
     const names = [
-      'arrayIsHomogeneous',
+      'isHomogeneousArray',
       'equateValues',
       'isArrayLike',
       'isBigInt64Array',
@@ -30,7 +30,7 @@ describe('index', () => {
       'contains',
       'copyArray',
       'grep',
-      'inArray',
+      'indexInArray',
       'join',
       'map',
       'merge',

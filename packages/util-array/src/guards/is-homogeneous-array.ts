@@ -36,14 +36,14 @@ export function equateValues<T>(a: T, b: T): boolean {
  * fewer than two elements; else, `false`.
  * @example
  * ```ts
- * import { arrayIsHomogeneous } from '@openinf/util-array';
+ * import { isHomogeneousArray } from '@openinf/util-array';
  *
- * arrayIsHomogeneous([3, 3, 3]); // ↪ true
- * arrayIsHomogeneous([3, 4]); // ↪ false
- * arrayIsHomogeneous(['a', 'A'], (x, y) => x.toLowerCase() === y.toLowerCase()); // ↪ true
+ * isHomogeneousArray([3, 3, 3]); // ↪ true
+ * isHomogeneousArray([3, 4]); // ↪ false
+ * isHomogeneousArray(['a', 'A'], (x, y) => x.toLowerCase() === y.toLowerCase()); // ↪ true
  * ```
  */
-export function arrayIsHomogeneous<T>(
+export function isHomogeneousArray<T>(
   array: readonly T[],
   comparer: EqualityComparer<T> = equateValues
 ): boolean {

@@ -3,7 +3,7 @@
 Array utilities with no third-party dependencies, following section 23 of the
 ECMAScript specification, Indexed Collections: the guard `isArrayLike`, a guard
 for each typed array and `isTypedArray` for any of them, and functions for
-converting, comparing (`arraysEqual`, `arrayIsHomogeneous`), searching, and
+converting, comparing (`arraysEqual`, `isHomogeneousArray`), searching, and
 combining arrays.
 
 ## Installation
