@@ -45,6 +45,5 @@ export * from './guards/is-object-coercible';
 export * from './guards/is-plain-object';
 export * from './guards/is-symbol-object';
 export * from './guards/objects-equal-shallow';
-export * from './guards/property-is-enumerable';
 export * from './guards/type';
 export * from './types';
