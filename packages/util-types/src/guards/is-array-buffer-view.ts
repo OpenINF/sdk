@@ -27,9 +27,7 @@ import type { Guard } from '@openinf/util-core';
  * @returns `true` if `value` is an `ArrayBufferView`; else, `false`.
  * @example
  * ```ts
- * import type { Guard } from '@openinf/util-core';
-
-import { isArrayBufferView } from '@openinf/util-types';
+ * import { isArrayBufferView } from '@openinf/util-types';
  *
  * isArrayBufferView(new DataView(new ArrayBuffer(16))); // ↪ true
  *
