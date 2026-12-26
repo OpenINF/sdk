@@ -157,9 +157,12 @@ the full test suite, plus:
 Releases are published from a manually triggered workflow using npm
 [trusted publishing](https://docs.npmjs.com/trusted-publishers), with
 [provenance](https://docs.npmjs.com/generating-provenance-statements)
-attestations, so no npm token exists in CI. The one long-lived secret is the
-commit queue's GitHub App key, which it exchanges for an installation token that
-expires within the hour. Third-party actions are pinned to commit SHAs.
+attestations, so no npm token exists in CI. The jobs that install dependencies
+can neither publish nor sign, and a tarball ships only if its signature shows
+that [one workflow](.github/workflows/build-packages.yml) built it from `main`.
+The one long-lived secret is the commit queue's GitHub App key, which it
+exchanges for an installation token that expires within the hour. Third-party
+actions are pinned to commit SHAs.
 
 ## Requirements
 

@@ -4,74 +4,103 @@
  * @license MIT OR Apache-2.0 OR BlueOak-1.0.0
  * @module {type ES6Module} tools/reconcile-github-releases.test
  */
-import { deepStrictEqual, rejects, strictEqual } from 'node:assert/strict';
-import { describe, test } from 'node:test';
+import { deepStrictEqual, ok, rejects, strictEqual } from 'node:assert/strict';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { after, describe, test } from 'node:test';
 
 import {
   changelogEntry,
   reconcileRelease,
+  retry,
+  writeProvenance,
+  type Run,
 } from './reconcile-github-releases.mts';
 
 const release = {
-  tag: '@openinf/util-core@3.0.0',
-  name: '@openinf/util-core@3.0.0',
   body: 'Fixed the release.',
-  prerelease: false,
+  commit: '0123456789abcdef0123456789abcdef01234567',
+  tag: '@openinf/util-core@3.0.0',
+  version: '3.0.0',
 };
+const { tag: tagName } = release;
+const provenance = async () => '/files/provenance.intoto.jsonl';
+
+function recorder() {
+  const calls: { args: readonly string[]; input: string | undefined }[] = [];
+  const run: Run = (program, args, options) => {
+    strictEqual(program, 'gh');
+    calls.push({ args, input: options?.input });
+    return '';
+  };
+  return { calls, run };
+}
 
 describe(reconcileRelease.name, () => {
-  test('creates a missing release for an existing tag', async () => {
-    const calls: { path: string; init?: RequestInit }[] = [];
-    const result = await reconcileRelease(
-      release,
-      async (requestPath, init) => {
-        calls.push({
-          path: requestPath,
-          ...(init === undefined ? {} : { init }),
-        });
-        if (requestPath.startsWith('/git/ref/')) {
-          return Response.json({ ref: release.tag });
-        }
-        if (requestPath.startsWith('/releases/tags/')) {
-          return Response.json({ message: 'Not Found' }, { status: 404 });
-        }
-        return Response.json({ id: 1 }, { status: 201 });
-      }
+  test('creates a missing release with its provenance', async () => {
+    const { calls, run } = recorder();
+    const others = [{ isDraft: false, tagName: '@openinf/util-core@2.0.0' }];
+    strictEqual(
+      await reconcileRelease(release, others, provenance, run),
+      'created'
     );
-
-    strictEqual(result, 'created');
-    strictEqual(calls.length, 3);
-    strictEqual(calls[2]?.path, '/releases');
-    deepStrictEqual(JSON.parse(String(calls[2]?.init?.body)), {
-      tag_name: release.tag,
-      name: release.name,
-      body: release.body,
-      prerelease: false,
-    });
+    deepStrictEqual(calls, [
+      {
+        args: [
+          'release',
+          'create',
+          release.tag,
+          '/files/provenance.intoto.jsonl',
+          `--target=${release.commit}`,
+          `--title=${release.tag}`,
+          '--notes-file=-',
+        ],
+        input: release.body,
+      },
+    ]);
   });
 
-  test('leaves an existing release unchanged', async () => {
-    const paths: string[] = [];
-    const result = await reconcileRelease(release, async (requestPath) => {
-      paths.push(requestPath);
-      return Response.json({ id: 1 });
-    });
-
-    strictEqual(result, 'exists');
-    strictEqual(paths.length, 2);
+  test('marks a prerelease', async () => {
+    const { calls, run } = recorder();
+    const beta = { ...release, version: '3.0.0-beta.1' };
+    await reconcileRelease(beta, [], provenance, run);
+    ok(calls[0]?.args.includes('--prerelease'));
   });
 
-  test('does not create a release when its tag is absent', async () => {
-    let calls = 0;
+  test('leaves a published release unchanged', async () => {
+    const { calls, run } = recorder();
+    const existing = [{ isDraft: false, tagName }];
+    strictEqual(
+      await reconcileRelease(release, existing, provenance, run),
+      'exists'
+    );
+    deepStrictEqual(calls, []);
+  });
+
+  test('replaces a draft that an interrupted run left', async () => {
+    const { calls, run } = recorder();
+    const existing = [{ isDraft: true, tagName }];
+    await reconcileRelease(release, existing, provenance, run);
+    deepStrictEqual(
+      calls.map(({ args }) => args.slice(0, 3)),
+      [
+        ['release', 'delete', tagName],
+        ['release', 'create', tagName],
+      ]
+    );
+  });
+
+  test('creates nothing without provenance', async () => {
+    const { calls, run } = recorder();
+    const missing = async () => {
+      throw new Error('no attestations found');
+    };
     await rejects(
-      () =>
-        reconcileRelease(release, async () => {
-          calls += 1;
-          return Response.json({ message: 'Not Found' }, { status: 404 });
-        }),
-      /Reading tag.*404/
+      reconcileRelease(release, [], missing, run),
+      /no attestations found/
     );
-    strictEqual(calls, 1);
+    deepStrictEqual(calls, []);
   });
 });
 
@@ -88,4 +117,67 @@ Release candidate fixes.
 `;
   strictEqual(changelogEntry(changelog, '3.1.0'), 'Newer entry.');
   strictEqual(changelogEntry(changelog, '3.0.0'), 'Release candidate fixes.');
+});
+
+describe(writeProvenance.name, () => {
+  const directory = mkdtempSync(path.join(tmpdir(), 'provenance-test-'));
+  after(() => rmSync(directory, { recursive: true }));
+
+  const answering =
+    (verify: () => string): Run =>
+    (program, args, options) => {
+      if (program === 'npm') {
+        strictEqual(args[1], '@a/b@1.0.0');
+        strictEqual(options?.cwd, directory);
+        return 'a-b-1.0.0.tgz\n';
+      }
+      strictEqual(args[2], path.join(directory, 'a-b-1.0.0.tgz'));
+      return verify();
+    };
+
+  test('writes the bundle that verifies the tarball on npm', async () => {
+    const bundle = { dsseEnvelope: { payload: 'signed' } };
+    const file = await writeProvenance(
+      '@a/b@1.0.0',
+      'OpenINF/sdk',
+      directory,
+      answering(() => JSON.stringify([{ attestation: { bundle } }], null, 2))
+    );
+    strictEqual(path.basename(file), 'provenance.intoto.jsonl');
+    strictEqual(readFileSync(file, 'utf8'), `${JSON.stringify(bundle)}\n`);
+  });
+
+  test('refuses a tarball that nothing verifies', async () => {
+    const attempt = async (verify: () => string) =>
+      writeProvenance(
+        '@a/b@1.0.0',
+        'OpenINF/sdk',
+        directory,
+        answering(verify)
+      );
+    await rejects(
+      attempt(() => {
+        throw new Error('no attestations found');
+      }),
+      /no attestations found/
+    );
+    await rejects(
+      attempt(() => '[]'),
+      /No provenance for the @a\/b@1\.0\.0/
+    );
+  });
+});
+
+describe(retry.name, () => {
+  test('tries again until the last wait, then gives up', async () => {
+    let tries = 0;
+    const third = async () => {
+      tries += 1;
+      if (tries < 3) throw new Error('not yet');
+      return tries;
+    };
+    strictEqual(await retry(third, [0, 0]), 3);
+    tries = 0;
+    await rejects(retry(third, [0]), /not yet/);
+  });
 });

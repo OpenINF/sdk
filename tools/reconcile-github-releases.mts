@@ -1,24 +1,50 @@
 /**
- * @file Restore GitHub releases that a partially failed release run omitted.
+ * @file Give every published version its tag and its GitHub release.
  * @author The OpenINF Authors & Friends
  * @license MIT OR Apache-2.0 OR BlueOak-1.0.0
  * @module {type ES6Module} tools/reconcile-github-releases
  */
-import { readdir, readFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import {
+  mkdir,
+  mkdtemp,
+  readdir,
+  readFile,
+  rm,
+  writeFile,
+} from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
+import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-interface ReleaseSpec {
+// OpenSSF Scorecard looks for provenance by this extension.
+const PROVENANCE_NAME = 'provenance.intoto.jsonl';
+
+export interface ReleaseSpec {
   body: string;
-  name: string;
-  prerelease: boolean;
+  commit: string;
   tag: string;
+  version: string;
 }
 
-type Request = (requestPath: string, init?: RequestInit) => Promise<Response>;
+export interface ExistingRelease {
+  isDraft: boolean;
+  tagName: string;
+}
+
+interface Verified {
+  attestation: { bundle: unknown };
+}
+
+export type Run = (
+  program: 'gh' | 'npm',
+  args: readonly string[],
+  options?: { cwd?: string; input?: string }
+) => string;
 
 /** Extract one version's body from a Changesets changelog. */
 export function changelogEntry(changelog: string, version: string): string {
@@ -35,86 +61,152 @@ export function changelogEntry(changelog: string, version: string): string {
     .trim();
 }
 
-async function responseError(response: Response, operation: string) {
-  const detail = await response.text();
-  return new Error(
-    `${operation} failed with ${response.status}${detail ? `: ${detail}` : ''}`
-  );
-}
-
-/** Ensure a tagged package version has its corresponding GitHub release. */
 export async function reconcileRelease(
   release: ReleaseSpec,
-  request: Request
+  existing: readonly ExistingRelease[],
+  provenance: () => Promise<string>,
+  run: Run
 ): Promise<'created' | 'exists'> {
-  const encodedTag = encodeURIComponent(release.tag);
-  const tag = await request(`/git/ref/tags/${encodedTag}`);
-  if (!tag.ok) throw await responseError(tag, `Reading tag ${release.tag}`);
+  const found = existing.find(({ tagName }) => tagName === release.tag);
+  if (found?.isDraft === false) return 'exists';
 
-  const existing = await request(`/releases/tags/${encodedTag}`);
-  if (existing.ok) return 'exists';
-  if (existing.status !== 404) {
-    throw await responseError(existing, `Reading release ${release.tag}`);
-  }
-
-  const created = await request('/releases', {
-    method: 'POST',
-    body: JSON.stringify({
-      tag_name: release.tag,
-      name: release.name,
-      body: release.body,
-      prerelease: release.prerelease,
-    }),
-  });
-  if (!created.ok) {
-    throw await responseError(created, `Creating release ${release.tag}`);
-  }
+  const file = await provenance();
+  // `gh` publishes only once the file is attached, so a draft is a release that
+  // was interrupted before that.
+  if (found) run('gh', ['release', 'delete', release.tag, '--yes']);
+  run(
+    'gh',
+    [
+      'release',
+      'create',
+      release.tag,
+      file,
+      `--target=${release.commit}`,
+      `--title=${release.tag}`,
+      '--notes-file=-',
+      ...(release.version.includes('-') ? ['--prerelease'] : []),
+    ],
+    { input: release.body }
+  );
   return 'created';
 }
 
+/**
+ * Looked up by the bytes npm serves rather than taken from the current build,
+ * because a version that an earlier run published can differ from a rebuild.
+ */
+export async function writeProvenance(
+  id: string,
+  repository: string,
+  directory: string,
+  run: Run
+): Promise<string> {
+  // Not from the repository, whose `devEngines` refuses npm.
+  const tarball = run(
+    'npm',
+    ['pack', id, '--registry=https://registry.npmjs.org/'],
+    { cwd: directory }
+  ).trim();
+
+  const [verified] = JSON.parse(
+    run('gh', [
+      'attestation',
+      'verify',
+      path.join(directory, tarball),
+      `--repo=${repository}`,
+      `--signer-workflow=${repository}/.github/workflows/build-packages.yml`,
+      '--source-ref=refs/heads/main',
+      '--deny-self-hosted-runners',
+      '--format=json',
+    ])
+  ) as Verified[];
+  if (!verified) throw new Error(`No provenance for the ${id} npm serves`);
+
+  const file = path.join(directory, PROVENANCE_NAME);
+  // One line, because `gh` reads a `.jsonl` bundle line by line.
+  await writeFile(file, `${JSON.stringify(verified.attestation.bundle)}\n`);
+  return file;
+}
+
+/** npm can take a while to serve what it has just accepted. */
+export async function retry<T>(
+  attempt: () => Promise<T>,
+  waits: readonly number[] = [5_000, 15_000, 30_000, 60_000]
+): Promise<T> {
+  for (const wait of waits) {
+    try {
+      return await attempt();
+    } catch {
+      await delay(wait);
+    }
+  }
+  return attempt();
+}
+
 async function main(): Promise<void> {
-  const repository = process.env['GITHUB_REPOSITORY'];
-  const token = process.env['GITHUB_TOKEN'];
-  if (!repository || !token) {
-    throw new Error('GITHUB_REPOSITORY and GITHUB_TOKEN are required');
+  const {
+    GH_TOKEN: token,
+    GITHUB_REPOSITORY: repository,
+    GITHUB_SHA: commit,
+    ...env
+  } = process.env;
+  if (!repository || !token || !commit) {
+    throw new Error('GH_TOKEN, GITHUB_REPOSITORY, and GITHUB_SHA are required');
   }
 
-  const request: Request = async (requestPath, init) =>
-    fetch(`https://api.github.com/repos/${repository}${requestPath}`, {
-      ...init,
-      headers: {
-        accept: 'application/vnd.github+json',
-        authorization: `Bearer ${token}`,
-        'content-type': 'application/json',
-        'x-github-api-version': '2022-11-28',
-      },
+  const run: Run = (program, args, options) =>
+    execFileSync(program, args, {
+      ...options,
+      encoding: 'utf8',
+      // The token is GitHub's, and must not reach npm.
+      env:
+        program === 'gh'
+          ? { ...env, GH_REPO: repository, GH_TOKEN: token }
+          : env,
+      stdio: ['pipe', 'pipe', 'inherit'],
     });
 
-  const entries = await readdir(path.join(ROOT, 'packages'), {
-    withFileTypes: true,
-  });
-  for (const entry of entries) {
-    if (!entry.isDirectory()) continue;
-    const directory = path.join(ROOT, 'packages', entry.name);
-    const manifest = JSON.parse(
-      await readFile(path.join(directory, 'package.json'), 'utf8')
-    ) as { name?: string; private?: boolean; version?: string };
-    if (!manifest.name || !manifest.version || manifest.private) continue;
-    const changelog = await readFile(
-      path.join(directory, 'CHANGELOG.md'),
-      'utf8'
-    );
-    const tag = `${manifest.name}@${manifest.version}`;
-    const result = await reconcileRelease(
-      {
-        tag,
-        name: tag,
-        body: changelogEntry(changelog, manifest.version),
-        prerelease: manifest.version.includes('-'),
-      },
-      request
-    );
-    process.stdout.write(`${result}: ${tag}\n`);
+  const existing = run('gh', [
+    'api',
+    '--paginate',
+    `repos/${repository}/releases?per_page=100`,
+    '--jq=.[] | {isDraft: .draft, tagName: .tag_name}',
+  ])
+    .split('\n')
+    .filter(Boolean)
+    .map((line) => JSON.parse(line) as ExistingRelease);
+
+  const temporary = await mkdtemp(path.join(tmpdir(), 'releases-'));
+  try {
+    const entries = await readdir(path.join(ROOT, 'packages'), {
+      withFileTypes: true,
+    });
+    for (const entry of entries) {
+      if (!entry.isDirectory()) continue;
+      const directory = path.join(ROOT, 'packages', entry.name);
+      const manifest = JSON.parse(
+        await readFile(path.join(directory, 'package.json'), 'utf8')
+      ) as { name?: string; private?: boolean; version?: string };
+      if (!manifest.name || !manifest.version || manifest.private) continue;
+      const changelog = await readFile(
+        path.join(directory, 'CHANGELOG.md'),
+        'utf8'
+      );
+      const { name, version } = manifest;
+      const tag = `${name}@${version}`;
+      const files = path.join(temporary, entry.name);
+      await mkdir(files);
+      const result = await reconcileRelease(
+        { body: changelogEntry(changelog, version), commit, tag, version },
+        existing,
+        async () =>
+          retry(async () => writeProvenance(tag, repository, files, run)),
+        run
+      );
+      process.stdout.write(`${result}: ${tag}\n`);
+    }
+  } finally {
+    await rm(temporary, { recursive: true, force: true });
   }
 }
 

@@ -1,0 +1,91 @@
+# Building and signing are separate jobs so that nothing a dependency does
+# during the build can reach the identity that signs. SLSA asks for that at
+# Build Level 3: https://slsa.dev/spec/v1.2/build-requirements.
+#
+# To keep it true:
+#
+#   - Give this workflow no inputs. The provenance doesn't record them, so a
+#     build that depended on one would not be the build it describes.
+#   - Give `pack` no more permissions and no cache. Other workflows can write
+#     to a cache, and what this job installs builds what gets published.
+#   - Run nothing in `attest` but the two actions it has.
+#
+# RELEASING.md says how to check a published package against this file.
+name: Build packages
+
+on:
+  workflow_call:
+    outputs:
+      tarballs-artifact-id:
+        description: The artifact holding one tarball for each package
+        value: ${{ jobs.pack.outputs.artifact-id }}
+      provenance-artifact-id:
+        description: The artifact holding the signed provenance
+        value: ${{ jobs.attest.outputs.artifact-id }}
+
+permissions: {}
+
+jobs:
+  pack:
+    name: Build and pack
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 12.29.0
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          package-manager-cache: false
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
+
+      # pnpm rather than npm, because the packages depend on each other through
+      # `workspace:*`, and only pnpm rewrites that into a version.
+      - run: pnpm -r exec pnpm pack --pack-destination "${RUNNER_TEMP}/tarballs"
+
+      - id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tarballs
+          path: ${{ runner.temp }}/tarballs/*.tgz
+          if-no-files-found: error
+
+  attest:
+    name: Sign the provenance
+    needs: pack
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      attestations: write
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.pack.outputs.artifact-id }}
+          path: ${{ runner.temp }}/tarballs
+
+      - id: attest
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: ${{ runner.temp }}/tarballs/*.tgz
+
+      # GitHub serves the attestation too, but publishing shouldn't depend on
+      # how soon that copy can be read.
+      - id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: provenance
+          path: ${{ steps.attest.outputs.bundle-path }}
+          if-no-files-found: error
