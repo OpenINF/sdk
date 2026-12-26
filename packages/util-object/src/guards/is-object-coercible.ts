@@ -13,9 +13,7 @@ import type { Guard } from '@openinf/util-core';
  * @returns `true` if `value` is an object; else, `false`.
  * @example
  * ```ts
- * import type { Guard } from '@openinf/util-core';
-
-import { isObjectCoercible } from '@openinf/util-object';
+ * import { isObjectCoercible } from '@openinf/util-object';
  *
  * isObjectCoercible({}); // ↪ true
  * isObjectCoercible(() => {}); // ↪ true
