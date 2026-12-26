@@ -19,4 +19,14 @@ describe(isAsyncFunction.name, () => {
       false
     );
   });
+
+  it('should classify an async function after many CRLF line comments quickly', () => {
+    const fn = new Function(
+      `return async function${'// note\r\n'.repeat(40)}named() {}`
+    )() as () => Promise<void>;
+    const started = performance.now();
+
+    assert.strictEqual(isAsyncFunction(fn), true);
+    assert.ok(performance.now() - started < 1000);
+  });
 });

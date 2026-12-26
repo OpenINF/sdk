@@ -16,7 +16,11 @@ const regExpExec = RegExp.prototype.exec;
 // way, and an async function with a few dozen of them before its name took
 // seconds to classify.
 const blockComment = String.raw`\/\*[^*]*\*+(?:[^/*][^*]*\*+)*\/`;
-const lineComment = String.raw`\/\/[^\r\n\u2028\u2029]*(?:\r\n?|\n|\u2028|\u2029)`;
+// A line comment runs to the end of its line and leaves the line break to the
+// whitespace around it. Taking the break along let a CRLF end one either way,
+// as `\r\n` or as `\r` with the `\n` left over, so each such comment doubled
+// the ways to split the source.
+const lineComment = String.raw`\/\/[^\r\n\u2028\u2029]*(?=[\r\n\u2028\u2029])`;
 const comment = String.raw`(?:${blockComment}|${lineComment})`;
 const gap = String.raw`(?:\s|${comment})+`;
 const optionalGap = String.raw`(?:\s|${comment})*`;
