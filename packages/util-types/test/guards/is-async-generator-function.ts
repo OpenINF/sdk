@@ -19,6 +19,22 @@ describe(isAsyncGeneratorFunction.name, () => {
     assert.strictEqual(isAsyncGeneratorFunction(generator), true);
   });
 
+  it('should detect an async generator after CRLF line comments', () => {
+    const generator = new Function(
+      `return async function${'// note\r\n'.repeat(3)}* generate() {}`
+    )() as AsyncGeneratorFunction;
+
+    assert.strictEqual(isAsyncGeneratorFunction(generator), true);
+  });
+
+  it('should not count a star inside a line comment', () => {
+    const generator = new Function(
+      'return async function // no star here * but\n generate() {}'
+    )() as () => Promise<void>;
+
+    assert.strictEqual(isAsyncGeneratorFunction(generator), false);
+  });
+
   it('should reject a plain function', () => {
     assert.strictEqual(
       isAsyncGeneratorFunction(function foo(): void {}),
