@@ -70,7 +70,6 @@ jobs:
       # Formatting, repo-wide rather than only the TypeScript sources.
       - run: pnpm run lint:format
 
-      # Unused files, exports, and dependencies.
       - run: pnpm run lint:knip
 
       # Commit messages on this branch, held to the format the commit queue

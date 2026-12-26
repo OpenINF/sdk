@@ -1,9 +1,9 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 //
-// Ported to TypeScript from the `supports-ansi` package (MIT), by
-// Qingrong Ke <https://github.com/keqingrong/supports-ansi>, to drop an
-// unmaintained runtime dependency. Two deliberate changes from the original:
+// Ported to TypeScript from the `supports-ansi` package (MIT), by Qingrong Ke
+// <https://github.com/keqingrong/supports-ansi>. Two deliberate differences
+// from the original:
 //
 //  1. This exports a *function*. The original evaluated detection once at
 //     import time and exported the resulting boolean, which meant the answer

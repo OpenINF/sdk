@@ -156,8 +156,8 @@ describe('validateCommitMessage: the trailers', () => {
   });
 
   test('rejects a space in place of a hyphen', () => {
-    // The mistake that has been costing this project its trailers: git reads
-    // no trailer on that line, and one unreadable line voids the block.
+    // git reads no trailer on that line, and one unreadable line voids the
+    // block.
     match(
       soleProblem('🏗️🔧：fix it\n\nPR URL: https://x/1'),
       /is spelt “PR-URL:”/
@@ -195,9 +195,8 @@ describe('validateCommitMessage: the trailers', () => {
   });
 
   test('leaves a closing paragraph of prose alone', () => {
-    // git reads no trailers in a paragraph that is not all trailers, so
-    // neither does this. Rejecting it was a false positive found in review:
-    // any commit ending on an explanatory line with a colon in it was refused.
+    // git reads no trailers in a paragraph that is not all trailers, so neither
+    // does this. A commit may end on an explanatory line with a colon in it.
     deepStrictEqual(
       validateCommitMessage(
         '🏗️🔧：fix it\n\nCloses the loop.\n\nNote: this only affects staging.\nNothing else changes here.'
@@ -208,7 +207,7 @@ describe('validateCommitMessage: the trailers', () => {
 
   test('allows a trailer folded onto an indented line', () => {
     // git's own syntax for a long trailer value, and it parses this as one
-    // trailer. Rejecting it was a false positive found in review.
+    // trailer.
     deepStrictEqual(
       validateCommitMessage(
         '🏗️🔧：fix it\n\nCo-authored-by: Jane Doe\n    <jane@example.com>'
@@ -218,8 +217,8 @@ describe('validateCommitMessage: the trailers', () => {
   });
 
   test('judges a message with carriage returns the same way', () => {
-    // git reads trailers straight through CRLF. Before this, a `\r` made the
-    // blank line look non-blank and hid every trailer problem behind it.
+    // git reads trailers straight through CRLF. A `\r` left on the blank line
+    // would make it look non-blank and hide every trailer problem behind it.
     match(
       soleProblem(
         '🏗️🔧：fix it\r\n\r\nBody line.\r\n\r\nReviewed-by: A <a@e>\r\nPR-URL: https://x/1\r\n'
@@ -247,9 +246,8 @@ describe('validateCommitMessage: the trailers', () => {
   });
 
   test('rejects an assistant written as a person', () => {
-    // What this repository had been carrying. `Assisted-by` names a tool, so
-    // an address makes a claim about authorship that the trailer exists to
-    // avoid making.
+    // `Assisted-by` names a tool, so an address makes a claim about authorship
+    // that the trailer exists to avoid making.
     match(
       soleProblem(
         '🏗️🔧：fix it\n\nAssisted-by: Claude Opus 5 <noreply@anthropic.com>'
@@ -310,7 +308,7 @@ describe('validateCommitMessage: the trailers', () => {
   test('leaves a person whose name an agent also goes by alone', () => {
     // `devin` and `gemini` are names before they are products, and both of
     // those integrations commit as `[bot]` accounts anyway, so neither has to
-    // be named here. `claude` is the one kept, and the one that can misfire.
+    // be named here. `claude` is named, and is the one that can misfire.
     deepStrictEqual(
       validateCommitMessage(
         '🏗️🔧：fix it\n\nCo-authored-by: Devin Gemini <devin@example.com>'
@@ -321,8 +319,8 @@ describe('validateCommitMessage: the trailers', () => {
 
   test('rejects an assistant whose address is on a folded line', () => {
     // git joins the indented line onto the value and reads one trailer, so a
-    // wrapped address is still the address. Keeping only the token line would
-    // have made folding a way around the check.
+    // wrapped address is still the address. Reading only the token line would
+    // make folding a way around the check.
     match(
       soleProblem(
         '🏗️🔧：fix it\n\nCo-authored-by: Some Person\n <noreply@anthropic.com>'
@@ -333,8 +331,8 @@ describe('validateCommitMessage: the trailers', () => {
 
   test('reads a folded sign-off as the whole address', () => {
     // The same fold, on the trailer whose value the sign-off check compares
-    // against the author. Dropping the continuation put the author out of
-    // reach and the sign-off passed for nobody.
+    // against the author. Without the continuation the value has no address,
+    // and could match no author.
     deepStrictEqual(
       checkSignOff(
         '🏗️🔧：fix it\n\nSigned-off-by: Ada Lovelace\n <ada@example.com>',
@@ -345,9 +343,9 @@ describe('validateCommitMessage: the trailers', () => {
   });
 
   test('rejects an assistant signing off as itself', () => {
-    // The hole the author comparison left open. An agent that commits under
-    // its own name and signs off to match is consistent with itself, so
-    // `checkSignOff` finds nothing to say, and the message went through.
+    // An agent that commits under its own name and signs off to match is
+    // consistent with itself, so `checkSignOff` finds nothing to say, and the
+    // message rules have to refuse it.
     const message =
       '🏗️🔧：fix it\n\nSigned-off-by: Claude <noreply@anthropic.com>';
 
@@ -362,8 +360,8 @@ describe('validateCommitMessage: the trailers', () => {
   });
 
   test('rejects an assistant signing off for somebody else, twice over', () => {
-    // Refused by both halves now: it does not name the author, and it does
-    // not name a person. Only the second survives a change of author.
+    // Both halves refuse it: it does not name the author, and it does not name
+    // a person. Only the second survives a change of author.
     const message =
       '🏗️🔧：fix it\n\nSigned-off-by: Claude Code <noreply@anthropic.com>';
 
@@ -449,8 +447,6 @@ describe('validateCommitMessage: the trailers', () => {
   });
 
   test('refuses a long run of spaces after [bot] in linear time', () => {
-    // Two runs of `\s*` side by side once split these spaces between them every
-    // possible way before giving up on the `x` at the end.
     const spaces = ' '.repeat(200_000);
     const started = performance.now();
     const problems = validateCommitMessage(
@@ -461,7 +457,6 @@ describe('validateCommitMessage: the trailers', () => {
   });
 
   test('refuses many unclosed addresses after [bot] in linear time', () => {
-    // Each `<` once read on to the end of the value looking for its `>`.
     const value = '[bot]<'.repeat(100_000);
     const started = performance.now();
     const problems = validateCommitMessage(
@@ -519,8 +514,8 @@ describe('validateCommitMessage: the trailers', () => {
   });
 
   test('reads no trailer from a line a line terminator breaks', () => {
-    // `.` stops at U+2028, so this line was never a trailer, and it has to
-    // stay that way: read as one, its value would be checked and rejected.
+    // `.` stops at U+2028, so this line is not a trailer. Read as one, its
+    // value would be checked and rejected.
     deepStrictEqual(
       validateCommitMessage(
         '🏗️🔧：fix it\n\nA body.\n\nAssisted-by: \u2028agent:model'
@@ -558,7 +553,7 @@ const BARE_LINK = '🏗️🔧：fix it\n\nhttps://example.com/p';
 describe('readTrailers', () => {
   test('agrees with git about where the trailers are', () => {
     // The rules describe git's behavior, so git is the thing to check them
-    // against. Every disagreement found in review is in this table.
+    // against.
     const messages = [
       '🏗️🔧：fix it',
       '🏗️🔧：fix it\n\nPR-URL: https://x/1',

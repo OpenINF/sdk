@@ -278,8 +278,8 @@ describe('documented tag fallback boundary', () => {
   });
 
   it('classifies a function with many adjacent comments quickly', () => {
-    // Each comment could once also be read as running on into the next, so
-    // the ways to split these doubled with every comment added.
+    // Each comment has to match in one way only. If one could also run on into
+    // the next, the ways to split these would double with every comment.
     const comments = '/**/'.repeat(5000);
     const asyncFunction = new Function(
       `return async function ${comments} named() {}`

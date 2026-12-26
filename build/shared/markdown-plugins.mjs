@@ -51,7 +51,7 @@ export const fragmentPlugins = [
  * A preset goes in on its own rather than in a `[plugin, options]` pair: it is
  * a list of plugins, not one of them, and unified calls the first element of a
  * pair. The command line tolerates the pair and a processor built by hand
- * throws on it, so the two passes would have disagreed about the same list.
+ * throws on it, so the two passes would disagree about the same list.
  * @param {{links?: boolean}} [options] Whether to resolve links, which only
  *   makes sense where a relative path means what it says.
  * @returns {import('unified').PluggableList} The plugins, in order.

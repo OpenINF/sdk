@@ -39,7 +39,6 @@ export function assert(
   msg?: string | (() => string)
 ): asserts expression {
   if (expression !== true) {
-    // Only call the message function if the expression doesn't evaluate to true.
     if (typeof msg === 'function') msg = msg();
     throw new AssertionError(msg ?? 'Assertion failed');
   }

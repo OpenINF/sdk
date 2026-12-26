@@ -1,7 +1,6 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-// Helpers
 export * from './helpers/blueify';
 export * from './helpers/curly-quote';
 export * from './helpers/ellipsify';

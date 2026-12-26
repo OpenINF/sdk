@@ -41,7 +41,6 @@ export function validateInt32(
   assertValue(isString, argName);
   assertValue(isInteger, min);
   assertValue(isInteger, max);
-  // The defaults for min and max correspond to the limits of 32-bit integers.
   if (!isInt32(value)) {
     if (!isNumber(value)) {
       throw new InvalidArgTypeError(argName, 'number', value);

@@ -361,8 +361,6 @@ export function deepMerge<T extends object, U extends object>(
       }
       settled?.reading(s, key);
       const newValue = s[key];
-      // Perform a deep merge IFF both target and source have the same key,
-      // the source's value is a plain object and the target's is an object.
       if (d <= depth && hasOwn(t, key)) {
         settled?.reading(t, key);
         const oldValue = t[key];
