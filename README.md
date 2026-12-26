@@ -44,8 +44,8 @@ import { validateString } from '@openinf/util';
 import { InvalidArgTypeError } from '@openinf/util-errors';
 
 validateString(42, 'name');
-// ↪ InvalidArgTypeError [ERR_INVALID_ARG_TYPE]: The "name" argument must be
-//   of type "string". Received type "number" ("42")
+// ↪ InvalidArgTypeError [ERR_INVALID_ARG_TYPE]: The “name” argument must be
+//   of type “string”. Received type “number” (“42”)
 ```
 
 Errors are classes, not string codes, so callers can catch by type.

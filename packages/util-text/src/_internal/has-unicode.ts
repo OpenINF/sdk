@@ -1,26 +1,19 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 //
-// Ported to TypeScript from the `has-unicode` package (ISC), by
-// Rebecca Turner <https://github.com/iarna/has-unicode>, to drop an
-// unmaintained runtime dependency whose CommonJS `require` calls prevented
-// @openinf/util-text from being bundled as ESM. Behavior is unchanged.
+// Adapted from the `has-unicode` package (ISC), by Rebecca Turner
+// <https://github.com/iarna/has-unicode>.
 
 /** Matches locale charsets that denote UTF-8, e.g. `en_US.UTF-8`. */
 const UTF8_CHARSET = /UTF-?8$/i;
 
-/**
- * Detects whether the current terminal can display Unicode characters.
- *
- * Windows is always reported as `false`: modern consoles *can* display
- * Unicode but frequently use a local code page instead, and determining
- * which requires Win32 system calls or shelling out to `chcp`. Outside a
- * Node-like environment (no `process`), there is no locale to read, so the
- * answer is `false` there too, as it is for `supportsAnsi`.
- * @returns `true` if Unicode is supported; else, `false`.
- */
 export function hasUnicode(): boolean {
-  if (typeof process === 'undefined') return false;
+  // Every browser console shows Unicode, but has no locale that says so. The
+  // version tells a real `process` from the one a bundler may put in.
+  if (typeof process === 'undefined' || !process.versions?.node) return true;
+
+  // A Windows console may use a local code page, and finding out which takes a
+  // Win32 system call or a run of `chcp`.
   if (process.platform === 'win32') return false;
 
   const env = process.env;
