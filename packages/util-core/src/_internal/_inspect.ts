@@ -150,8 +150,13 @@ function describe(value: unknown, depth: number, ancestors: object[]): string {
 
   const isArray = Array.isArray(value);
   const tag = apply(objectToString, value, []).slice(8, -1);
-  const constructor = (value as { constructor?: { name?: unknown } })
-    .constructor?.name;
+  // The class is what the prototype names. A property of the value itself that
+  // is called `constructor` says nothing about it.
+  const constructor = (
+    Object.getPrototypeOf(value) as {
+      constructor?: { name?: unknown };
+    } | null
+  )?.constructor?.name;
   const name =
     typeof constructor === 'string' && constructor !== '' ? constructor : tag;
   if (depth < 0) return `[${name}]`;

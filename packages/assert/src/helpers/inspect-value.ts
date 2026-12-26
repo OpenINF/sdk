@@ -4,6 +4,7 @@
 import { _inspect } from '@openinf/util-core';
 
 import { _exceedsDisplayBudget } from '../_internal/_exceeds-display-budget';
+import { _showTemporal } from '../_internal/_show-temporal';
 
 export function inspectValue(
   val: unknown,
@@ -12,7 +13,7 @@ export function inspectValue(
 ): string {
   // The util.inspect default values could be changed. This makes sure the
   // error messages contain the necessary information nevertheless.
-  return _inspect(val, {
+  const options = {
     compact: false,
     customInspect: false,
     // A value too big to show in full shows its top level only. Shown in
@@ -28,5 +29,9 @@ export function inspectValue(
     sorted: true,
     // Inspect getters as we also check them when comparing entries.
     getters: true,
-  });
+  };
+  // A value too big is shown one level deep, so there is no use in looking.
+  return tooBig
+    ? _inspect(val, options)
+    : _showTemporal(val, (shown) => _inspect(shown, options));
 }
