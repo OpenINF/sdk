@@ -5,8 +5,8 @@ name: Release
 on:
   workflow_dispatch:
 
-# Deny by default at the workflow level; the release job below re-grants only
-# the three scopes it actually needs.
+# What a job installs can use whatever that job may do. So a job that installs
+# the dependencies may not publish or sign, and one that may installs nothing.
 permissions: {}
 
 # Never let two releases run at once: both would try to push the version
@@ -19,13 +19,16 @@ concurrency:
   queue: max
 
 jobs:
-  release:
+  # A release is two runs, so that the versions and changelogs can be reviewed
+  # in a pull request before anything ships.
+  version:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
-      contents: write # push the version-bump branch and its tags
-      pull-requests: write # open/update the "Version Packages" PR
-      id-token: write # mint the OIDC token for npm trusted publishing
+      contents: write # push the version-bump branch
+      pull-requests: write # open/update the "Version packages" PR
+    outputs:
+      has-changesets: ${{ steps.changesets.outputs.has-changesets }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -36,8 +39,6 @@ jobs:
         with:
           version: 12.29.0
 
-      # No package cache: other workflows can write to it, and what this job
-      # installs builds the packages that get published.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
@@ -45,58 +46,119 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      # prepublishOnly builds each package, but building here too means a
-      # broken build fails the job before anything is published.
-      - run: pnpm run build
-
-      # What a run does depends on whether changesets are pending:
-      #   - pending  -> opens/updates the "Version packages" PR. Nothing ships.
-      #   - none     -> publishes whatever versions are not yet on the registry.
-      # So a release is two deliberate runs: one to raise the PR, and one after
-      # merging it to publish.
-      #
-      # Version 2 of the action renamed every input this step uses, and it
-      # throws rather than ignoring the old names, so the upgrade and the renames
-      # have to land together. It also takes the token as an input, defaulting to
-      # the workflow's own, and refuses a GITHUB_TOKEN environment variable that
-      # disagrees with it, so none is set here.
+      # No `publish-script`, because this job installs the dependencies. No
+      # GITHUB_TOKEN either, because the action refuses one that disagrees with
+      # its `github-token` input.
       - id: changesets
         uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
           version-script: pnpm run version-packages
-          publish-script: pnpm run release
           commit-message: '📦：version packages'
           pr-title: '📦：version packages'
 
-      # The action creates releases only for tags its current run created. If
-      # tag pushing succeeded but release creation failed, a retry sees the tag
-      # as old and cannot repair the missing release. Reconcile every publish-
-      # mode run so that the operation is safely resumable.
-      - if: steps.changesets.outputs.has-changesets == 'false'
-        run: node tools/reconcile-github-releases.mts
+  build:
+    needs: version
+    if: needs.version.outputs.has-changesets == 'false'
+    # A called workflow can't be granted more than its caller has, so what its
+    # signing job needs is listed here. Its build job doesn't ask for it.
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    uses: ./.github/workflows/build-packages.yml
+
+  # npm trusts any job in this file that has `id-token: write`, so keep this
+  # one free of installs, caches, and anything else that would run code from
+  # outside this repository.
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # mint the OIDC token for npm trusted publishing
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          package-manager-cache: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build.outputs.tarballs-artifact-id }}
+          path: ${{ runner.temp }}/tarballs
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build.outputs.provenance-artifact-id }}
+          path: ${{ runner.temp }}/provenance
+
+      - name: Check the provenance
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          bundle="$(ls "${RUNNER_TEMP}"/provenance/*)"
+          for tarball in "${RUNNER_TEMP}"/tarballs/*.tgz; do
+            gh attestation verify "${tarball}" --bundle "${bundle}" \
+              --repo "${GITHUB_REPOSITORY}" \
+              --signer-workflow "${GITHUB_REPOSITORY}/.github/workflows/build-packages.yml" \
+              --source-ref refs/heads/main \
+              --source-digest "${GITHUB_SHA}" \
+              --deny-self-hosted-runners
+          done
 
-      # The portal renders this release's API reference from a versioned
-      # Markdown artifact, which it keeps one directory of per release. Only a
-      # run that published has versions for one to describe; the run that opens
-      # the version PR has nothing to document yet, so these are skipped there.
-      #
-      # Building it here rather than earlier ties it to the versions that
-      # actually shipped, and to the commit they were published from.
-      # Run these on every publish-mode invocation. This lets a retry recreate
-      # an artifact when publication and releases succeeded but documentation
-      # generation or upload failed afterward.
-      - if: steps.changesets.outputs.has-changesets == 'false'
-        run: pnpm run docs:build
+      - run: node tools/publish-tarballs.mts "${RUNNER_TEMP}/tarballs"
 
-      - if: steps.changesets.outputs.has-changesets == 'false'
-        run: pnpm run docs:artifact
+  github-releases:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the tags and the releases
+      attestations: read # find the provenance of what npm serves
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          package-manager-cache: false
+
+      - run: node tools/reconcile-github-releases.mts
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  # After publishing, so that the reference describes versions that shipped.
+  api-docs:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 12.29.0
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          package-manager-cache: false
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run docs:build
+      - run: pnpm run docs:artifact
 
       # Handing this to the portal is a deliberate step, the way publishing is:
       # see "Publishing the API reference" in RELEASING.md.
-      - if: steps.changesets.outputs.has-changesets == 'false'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sdk-api-docs
           path: docs/artifact/

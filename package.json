@@ -35,7 +35,6 @@
     "lint:types": "tsc -p tsconfig.tools.json",
     "lint:security": "oxlint --config .oxlintrc.security.json --deny-warnings",
     "lint:xss": "oxlint --config .oxlintrc.xss.json --deny-warnings",
-    "release": "pnpm -r publish --no-git-checks --provenance && changeset git-tag",
     "sync-metadata": "node tools/sync-package-metadata.js",
     "test": "pnpm -r run test && pnpm run test:queue && pnpm run test:tools && pnpm run test:esm",
     "test:coverage": "pnpm -r run test:coverage",

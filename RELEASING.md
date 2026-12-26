@@ -66,37 +66,48 @@ The release workflow is **manual only** — it has no push trigger, so merging t
    the version numbers and that each changelog entry reads sensibly.
 4. Merge it. Still nothing is published.
 5. Run **Release** again. With no changesets left, it publishes the versions
-   that are not yet on the registry.
+   that are not yet on the registry, tags them, and creates their GitHub
+   releases.
 
 Re-run step 2 whenever new changesets land on `main` and you want the PR
 refreshed; it is not updated automatically.
 
-To do it by hand instead:
+There is no way to publish by hand. A package published from a laptop has no
+provenance, so nobody could check where it came from.
 
-```bash
-pnpm run version-packages   # changeset version + lockfile refresh
-# review the diff, then:
-pnpm run build
-pnpm run release            # pnpm publish, then changeset git-tag
-```
+### What each job may do
 
-Always `pnpm -r publish`, never `changeset publish` or `npm publish`: internal
-dependencies use the `workspace:*` protocol, and only pnpm rewrites that into a
-real version range when packing. Publishing with npm would ship a literal
-`"workspace:*"` dependency that no consumer can install.
+What a job installs can use whatever that job is allowed to do. So the release
+is split: a job that installs the dependencies can't publish or sign, and a job
+that can do either installs nothing.
 
-After pnpm succeeds, `changeset git-tag` creates missing annotated tags and
-writes the `CHANGESETS_OUTPUT` report that the release action reads. That report
-is how the action knows to push tags, create GitHub releases, and build the API
-artifact; pnpm's console output alone does not tell it anything. A failed
-publish must not tag packages, so the commands are joined with `&&`.
+| Job                | Installs | May also                   | Does                                           |
+| ------------------ | -------- | -------------------------- | ---------------------------------------------- |
+| `version`          | yes      | push a branch, open a PR   | opens or updates the "Version packages" PR     |
+| `build` / `pack`   | yes      | nothing                    | builds, and packs one tarball for each package |
+| `build` / `attest` | no       | sign                       | signs the tarballs' provenance                 |
+| `publish`          | no       | publish to npm             | checks the provenance, then publishes          |
+| `github-releases`  | no       | push tags, create releases | tags each version and writes its release       |
+| `api-docs`         | yes      | nothing                    | builds the API reference                       |
 
-On a retry, pnpm skips versions already on the registry, and Changesets skips
-tags already present. If publishing succeeded but tagging failed, re-running the
-workflow can finish tagging those versions without publishing them again. The
-workflow also reconciles a tag whose GitHub release is missing, and every
-publish-mode run rebuilds the API artifact. Those idempotent steps cover a
-failure after tags were pushed or after packages and releases were complete.
+[`tools/release-contract.test.mts`](tools/release-contract.test.mts) fails a
+change that breaks this.
+
+The tarballs are packed by pnpm, never npm: internal dependencies use the
+`workspace:*` protocol, and only pnpm rewrites that into a real version when
+packing. npm then uploads those files as they are, so what is on the registry is
+byte for byte what was signed.
+
+### When a run fails
+
+Choose **Re-run failed jobs** on that run rather than starting a new one. It
+picks up the same tarballs, from the same commit, and each step does only what
+is missing: a version that is on npm is left alone, and so is a release that
+exists.
+
+GitHub allows that for 30 days. After that, run **Release** again. If `main` has
+moved on, the packages still missing are then built from the newer commit, and
+so are the missing tags.
 
 ## Publishing the API reference
 
@@ -168,7 +179,7 @@ Publishing uses npm
 than a long-lived `NPM_TOKEN`. Short-lived, workflow-scoped credentials can't
 leak from logs or need rotating.
 
-The `release` script also passes `--provenance`, so each package ships a signed
+The publish job also passes `--provenance`, so each package ships a signed
 [provenance attestation](https://docs.npmjs.com/generating-provenance-statements)
 linking the tarball to the commit and workflow run that produced it. npm shows a
 verified badge for it on the package page.
@@ -191,6 +202,38 @@ Verify it actually landed, rather than assuming:
 ```bash
 npm view @openinf/util --json | grep -A3 attestations
 ```
+
+### The second signature
+
+npm signs its provenance in the job that publishes. The build signs its own
+before that, through GitHub, and that one is the stronger claim. It names
+[`build-packages.yml`](.github/workflows/build-packages.yml) as the builder, and
+that workflow keeps the signing out of reach of the code it builds. Anyone can
+hold a published package to it:
+
+```bash
+npm pack @openinf/util
+gh attestation verify openinf-util-*.tgz --repo OpenINF/sdk \
+  --signer-workflow OpenINF/sdk/.github/workflows/build-packages.yml \
+  --source-ref refs/heads/main --deny-self-hosted-runners
+```
+
+In the terms of [SLSA](https://slsa.dev/spec/v1.2/), npm's provenance alone
+meets
+[Build Level 2](https://slsa.dev/blog/2026/05/mini-shai-hulud-what-slsa-can-and-cannot-do).
+The build's own is made the way GitHub describes for
+[Build Level 3](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/increase-security-rating).
+Nobody certifies either level; it is a claim this repository makes and the
+command above lets a reader test. Say "Level 3" only of a release that passes
+it.
+
+Each GitHub release carries that signature too, as `provenance.intoto.jsonl`.
+Pass it to the command above with `--bundle` to check a package without asking
+GitHub for it.
+
+Neither signature says that the code is good. A malicious dependency could still
+change what the build produces, and the result would be signed. What the split
+takes away is its chance to publish or sign something else as us.
 
 Three rules of npm's shape the first release of a package:
 
@@ -268,8 +311,8 @@ CI.
 
 ## Before you publish
 
-`prepublishOnly` runs the build for each package, so a broken build can't be
-published. Beyond that:
+The release builds every package before it packs one, so a broken build can't be
+published. To check a branch the way CI does:
 
 ```bash
 pnpm run build && pnpm run lint && pnpm run test
@@ -305,7 +348,7 @@ to `src/` at runtime — `main`, `types`, and `exports` all point into `dist/`.
 - **Prerelease mode** (`changeset pre enter next`) exists for shipping a
   `3.1.0-next.0` line, but it's easy to get wrong — do it on a dedicated branch,
   never on `main`, or it blocks every other merge until you exit.
-- **pnpm's version is pinned** in both workflows and in the root
-  `package.json`'s `devEngines`. If you bump it, bump all three, and note that
-  pnpm had an OIDC publishing regression in the 11.0.x line — verify a publish
-  still works after upgrading.
+- **pnpm's version is pinned** in every workflow that uses it and in the root
+  `package.json`'s `devEngines`. If you bump one, bump them all.
+- **npm does the publishing**, in the version that comes with Node.js. Trusted
+  publishing needs 11.5.1 or newer.
