@@ -1,16 +1,14 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 //
-// Ported to TypeScript from the `console-log-level` package (MIT), by
-// Thomas Watson Steen <https://github.com/watson/console-log-level>, to drop
-// an unmaintained runtime dependency whose `require('util')` call prevented
-// @openinf/gh-file-importer from being bundled as ESM.
+// Ported to TypeScript from the `console-log-level` package (MIT), by Thomas
+// Watson Steen <https://github.com/watson/console-log-level>.
 //
-// The original's `prefix` and `stderr` options are intentionally not carried
-// over: nothing in this package used them, and a consumer wanting different
-// behavior supplies their own `Logger` via `GhFileImporterOptions.log`
-// rather than configuring this factory. Level gating and the level-to-console
-// method routing are reproduced exactly.
+// The original's `prefix` and `stderr` options are intentionally left out:
+// nothing in this package uses them, and a consumer wanting different behavior
+// supplies their own `Logger` via `GhFileImporterOptions.log` rather than
+// configuring this factory. Level gating and the level-to-console method
+// routing are reproduced exactly.
 
 import { format } from 'node:util';
 
@@ -81,8 +79,8 @@ export function isLogLevelName(value: unknown): value is LogLevelName {
 export function createLogger(options: CreateLoggerOptions = {}): Logger {
   // Guard the level rather than trusting `indexOf`: an unrecognized name
   // yields -1, which would make *every* level pass the threshold and turn a
-  // typo into unexpectedly verbose output. `console-log-level` had this
-  // behavior; callers reaching here from JS get 'info' instead.
+  // typo into unexpectedly verbose output. Callers reaching here from JS get
+  // 'info' instead.
   const level = isLogLevelName(options.level) ? options.level : 'info';
   const threshold = LEVELS.indexOf(level);
   const noop = (): void => undefined;

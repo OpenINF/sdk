@@ -10,10 +10,8 @@ export * from '@openinf/util-date';
 export * from '@openinf/util-number';
 export * from '@openinf/util-string';
 
-// assertions
 export * from './assertions/assert-is-defined';
 
-// argument validators
 export * from './validators/validate-arg-count';
 export * from './validators/validate-array';
 export * from './validators/validate-boolean';
@@ -27,12 +25,10 @@ export * from './validators/validate-one-of';
 export * from './validators/validate-string';
 export * from './validators/validate-uint32';
 
-// helpers
 export * from './helpers/generate-argument-error-message';
 export * from './helpers/is-browser';
 export * from './helpers/is-node';
 
-// guards
 export * from './guards/is-buffer';
 export * from './guards/is-falsy';
 export * from './guards/is-truthy';

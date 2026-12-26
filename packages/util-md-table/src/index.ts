@@ -88,7 +88,6 @@ export function mdTbl2json(
 
   allRows.forEach((row, index) => {
     if (index === 0) {
-      // These become the keys in each object of the array of objects.
       const cells = splitRow(row);
 
       allAttributes = cells.map((value) => {

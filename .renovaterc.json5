@@ -9,10 +9,10 @@
     'mergeConfidence:all-badges',
     'schedule:earlyMondays',
   ],
-  // `config:best-practices` pulls in `abandonments:recommended`, which calls a
-  // package abandoned after a year without a release. Held at two years to
-  // match the rest of the organization's repositories, where the shorter
-  // figure flagged small, finished packages rather than neglected ones.
+  // `config:best-practices` pulls in `abandonments:recommended`, which calls
+  // a package abandoned after a year without a release. Held at two years, as
+  // in the rest of the organization's repositories, because the shorter
+  // figure flags small, finished packages rather than neglected ones.
   // Per-package community overrides still apply.
   abandonmentThreshold: '2 years',
   groupName: 'all',
@@ -70,12 +70,11 @@
       matchDepTypes: ['devDependencies'],
       labels: ['dependencies', 'deps-dev', 'build'],
     },
-    // Carried over from the Dependabot config this replaces. The root pins
-    // typescript to 6.x on purpose: TypeDoc's peer range stops at 6.0.x, and
-    // TypeScript 7 dropped the JS compiler API that TypeDoc is built on. The
-    // packages under packages/ already build with 7.x, so this is scoped to
-    // the root manifest, which is the only place the documentation toolchain
-    // is installed.
+    // The root pins typescript to 6.x on purpose: TypeDoc's peer range stops
+    // at 6.0.x, and TypeScript 7 dropped the JS compiler API that TypeDoc is
+    // built on. The packages under packages/ build with 7.x, so this is scoped
+    // to the root manifest, which is the only place the documentation
+    // toolchain is installed.
     //
     // Revisit when TypeDoc ships a release accepting 7.x, then drop this.
     {

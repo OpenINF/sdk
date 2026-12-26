@@ -5,9 +5,6 @@
 // Adapted from TypeShield
 ////////////////////////////////////////////////////////////////////////////////
 
-///////////////////////////////
-// Exported Types
-
 /**
  * Safer version of `Function` which should not be called.
  * Every callable function is assignable to this, but a class, which can only be

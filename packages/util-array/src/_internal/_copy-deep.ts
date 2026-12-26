@@ -94,11 +94,11 @@ export function _copyDeep<T>(
     const copy: unknown[] = [];
     copy.length = value.length;
     copies.set(value, copy);
-    // Array.prototype.map, which this replaces, visits inherited indexed
-    // properties but preserves holes with no property anywhere in the chain.
-    // A long array is read through the indices it holds instead: walking
-    // every index of `new Array(2 ** 32 - 1)` to find none present would take
-    // minutes for an empty copy.
+    // Like Array.prototype.map, this visits inherited indexed properties but
+    // preserves holes with no property anywhere in the chain. A long array is
+    // read through the indices it holds instead: walking every index of
+    // `new Array(2 ** 32 - 1)` to find none present would take minutes for an
+    // empty copy.
     const copyIndex = (index: number): boolean => {
       if (!(index in value)) return false;
       defineOwn(copy, index, _copyDeep(value[index], inherited, copies));

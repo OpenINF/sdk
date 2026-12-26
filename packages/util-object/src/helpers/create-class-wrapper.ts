@@ -43,7 +43,6 @@ export function createClassWrapper<T extends new (...args: any[]) => unknown>(
 
   const ctor = type as unknown as ClassLike;
 
-  // Mask the wrapper function's name and length values
   Object.defineProperties(fn, {
     name: { value: ctor.name },
     length: { value: ctor.length },

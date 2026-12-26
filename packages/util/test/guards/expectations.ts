@@ -7,9 +7,9 @@ import { describe, it } from 'node:test';
 
 // `assertValue` reads a guard's `expectation` to say what was wanted, and falls
 // back to "be valid" when there is none -- which tells the reader nothing.
-// Attaching one is a line that is easy to forget, and three guards here had
-// forgotten it. The directory is listed rather than the guards named, so a new
-// guard is held to this without anyone remembering to add it.
+// Attaching one is a line that is easy to forget. The directory is listed
+// rather than the guards named, so a new guard is held to this without anyone
+// remembering to add it.
 //
 // Compiled next to the sources it reads, so the directory is found relative to
 // this file rather than to wherever the test runner was started.

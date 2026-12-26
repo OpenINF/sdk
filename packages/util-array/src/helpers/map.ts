@@ -31,7 +31,6 @@ export function map<T, R>(
 ): FlatArray<NonNullable<R>, 0>[] {
   const ret: NonNullable<R>[] = [];
 
-  // Go through the array, translating each of the items to their new values
   if (isArrayLike(elems)) {
     const length = elems.length;
     for (let i = 0; i < length; i++) {
@@ -44,7 +43,6 @@ export function map<T, R>(
       }
     }
   } else {
-    // Go through every key on the object
     for (const key in elems) {
       // key comes from `for...in` over elems, so it is guaranteed present.
       // oxlint-disable-next-line typescript/no-unnecessary-type-assertion -- oxlint-tsgolint doesn't currently honor noUncheckedIndexedAccess; tsc does require this.
@@ -55,6 +53,5 @@ export function map<T, R>(
     }
   }
 
-  // Flatten any nested arrays
   return ret.flat();
 }

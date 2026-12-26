@@ -1,12 +1,10 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 //
-// Minimal SGR (Select Graphic Rendition) helpers, replacing the `cli-color`
-// dependency. Only the five styles this package actually exposes are
-// implemented; `cli-color` pulled in a 14-package CommonJS tree (`es5-ext`,
-// `memoizee`, `es6-symbol`, ...) whose dynamic `require` calls made
-// @openinf/util-text impossible to bundle as ESM without a `createRequire`
-// shim.
+// Minimal SGR (Select Graphic Rendition) helpers, for only the five styles this
+// package exposes. They are written here because `cli-color` depends on a tree
+// of CommonJS packages whose dynamic `require` calls cannot be bundled as ESM
+// without a `createRequire` shim.
 //
 // Nesting behavior is byte-compatible with `cli-color`, including its
 // asymmetry between colors and formats (see `colorize` and `format` below).

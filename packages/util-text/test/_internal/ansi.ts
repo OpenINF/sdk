@@ -5,9 +5,8 @@ import { describe, it } from 'node:test';
 
 import { blue, italic, red, underline, yellow } from '../../src/_internal/ansi';
 
-// Pins the exact byte sequences these helpers emit. The expectations were
-// captured from `cli-color` before it was removed as a dependency, so a
-// regression here means output visibly changed for consumers.
+// Pins the exact byte sequences these helpers emit, which are the ones
+// `cli-color` does. A failure here means the output consumers see is different.
 const ESC = '\u001B';
 
 describe('ansi', () => {

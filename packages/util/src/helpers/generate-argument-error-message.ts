@@ -31,7 +31,6 @@ export function generateArgumentErrorMessage(
     ([, array]) => array.size !== 1
   );
 
-  // If only one error "key" is present, enumerate all of those errors only.
   if (errorArray.length === 1) {
     // length === 1 guarantees index 0 is present.
     // oxlint-disable-next-line typescript/no-unnecessary-type-assertion -- oxlint-tsgolint doesn't currently honor noUncheckedIndexedAccess; tsc does require this.
@@ -51,12 +50,10 @@ export function generateArgumentErrorMessage(
     return message.join('\n');
   }
 
-  // If every predicate returns just one error, enumerate them as is.
   if (!isAnyErrorWithoutOneItemOnly) {
     return errorArray.map(([, [item]]) => `  - ${item}`).join('\n');
   }
 
-  // Else, iterate through all the errors and enumerate them.
   for (const [key, value] of errorArray) {
     message.push(`Errors from the "${key}" predicate:`);
     for (const entry of value) {
