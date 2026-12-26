@@ -21,7 +21,8 @@ First release from the OpenINF SDK repository.
 
 **Added:**
 
-- The package can be bundled for a browser.
+- The package can be bundled for a browser, where `curlyQuote` and `ellipsify`
+  use Unicode characters.
 - `stringify`, a short, readable representation of any value.
 
 The package no longer depends on `cli-color`, `has-unicode` or `supports-ansi`.
