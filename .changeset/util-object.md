@@ -43,7 +43,7 @@ First release from the OpenINF SDK repository.
 - Guards: `isPlainObject`, `isMapLike`, `isEmptyObject`, `isNonEmptyObject`,
   `isClass`, `isError`, `isNativeError`, `isConstructor`, `isNamed`,
   `isDataDescriptor`, `isAccessorDescriptor`, `isBooleanObject`,
-  `isSymbolObject`, `isArgumentsObject` and `isObjectCoercible`.
+  `isSymbolObject` and `isArgumentsObject`.
 - Naming the type of a value: `type`, `getObjectType`, `isOfType`,
   `isObjectOfType`, and the lists of names they use.
 - `assertIsNamed`, `createClassWrapper`, `getConstructorOf` and

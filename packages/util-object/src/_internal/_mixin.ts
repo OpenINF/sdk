@@ -4,9 +4,9 @@
 // Adapted from Dojo Framework.
 
 import { _copyDeep } from '@openinf/util-array';
+import { isObjectLike } from '@openinf/util-core';
 
 import { hasOwn } from '../guards/has-own';
-import { isObjectCoercible } from '../guards/is-object-coercible';
 import { isPlainObject } from '../guards/is-plain-object';
 import { _isUnsafeKey } from './_is-unsafe-key';
 
@@ -153,12 +153,12 @@ export function _mixin<
               targetValue = target[key];
             }
             if (
-              isObjectCoercible(targetValue) &&
+              isObjectLike(targetValue) &&
               settled.get(sourceObject)?.get(targetValue) ===
                 progress.changes + progress.accessorReads
             ) {
               value = targetValue;
-            } else if (isObjectCoercible(targetValue)) {
+            } else if (isObjectLike(targetValue)) {
               const existingTarget = targetValue as Record<string, unknown>;
               // What the target already holds here is merged into, whatever
               // this source came back as somewhere else: handing back that
