@@ -1,6 +1,13 @@
 packages:
   - 'packages/*'
 
+# A week, in minutes, between a version being published and this project
+# installing it -- covering the transitive versions a lockfile refresh picks
+# up, which is past what renovate can hold back. Setting this turns on
+# minimumReleaseAgeStrict, so an immature pick fails the install rather than
+# quietly adding itself to minimumReleaseAgeExclude.
+minimumReleaseAge: 10080
+
 # The linters that pull these in still ask for ranges with no fixed release in
 # them, so an update alone cannot reach one. Remove an entry once `pnpm why`
 # shows its parent asking for a fixed version by itself.
