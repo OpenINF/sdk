@@ -1,6 +1,6 @@
 {
   "name": "@openinf/util-array",
-  "version": "0.0.0",
+  "version": "3.0.0",
   "description": "Array helpers for TypeScript, with guards for array-likes and every typed array",
   "main": "./dist/cjs/index.js",
   "types": "./dist/cjs/index.d.ts",
