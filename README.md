@@ -80,13 +80,13 @@ nothing else.
 
 ## Design
 
-**None of the thirteen has a third-party runtime dependency.** They depend on
-each other and nothing else, so installing one brings in no one else's code.
-Several packages previously depended on small unmaintained modules; those were
+None of the thirteen has a third-party runtime dependency. They depend on each
+other and nothing else, so installing one brings in no one else's code. Several
+packages previously depended on small unmaintained modules; those were
 reimplemented in TypeScript and verified against the originals by differential
 testing before removal.
 
-**The graph is layered, and follows the specification.** `util-core` sits at the
+The graph is layered, and follows the specification. `util-core` sits at the
 bottom with no dependencies at all. It holds the language types and testing
 operations of ECMAScript sections 6 and 7.2, and the vocabulary everything else
 is written in -- `Guard`, `Validator` and `Tagged`. A package for a chapter of
@@ -116,25 +116,25 @@ does, lets a package reach only what it declares:
 | `gh-file-importer` | `util-errors`                                            |
 | `util`             | `util-errors`, `util-types`                              |
 
-**Dual CommonJS and ESM, with types for both.** Each package ships a CJS build
-and an ESM build with `.mjs`/`.d.mts` extensions behind an `exports` map. A
-package that resolves correctly from `import` but hands CJS consumers ESM-only
-types is a common and near-invisible failure, so CI checks all four resolution
-modes against the real packed tarball rather than trusting the config.
+Each package ships a CommonJS build and an ESM build, each with its own types,
+behind an `exports` map. A package that resolves correctly from `import` but
+hands CJS consumers ESM-only types is a common and near-invisible failure, so CI
+checks all four resolution modes against the real packed tarball rather than
+trusting the config.
 
-**They run outside Node.js too.** Only `gh-file-importer`, which writes files,
-imports a Node.js module. The rest ask the host for `node:util` when it is there
-and do without when it is not, so they bundle for a browser as they are.
+The packages run outside Node.js too. Only `gh-file-importer`, which writes
+files, imports a Node.js module. The rest ask the host for `node:util` when it
+is there and do without when it is not, so they bundle for a browser as they
+are.
 
-**`sideEffects: false` everywhere, and it is true.** Established by auditing
-every top-level statement, not by assuming. Bundlers can drop what you do not
-import.
+Every package sets `sideEffects: false`, and it is true: every top-level
+statement was audited. Bundlers can drop what you do not import.
 
-**One version for all thirteen.** A breaking change in `util-core` can reach a
+All thirteen share one version. A breaking change in `util-core` can reach a
 consumer through re-exports from a package that did not itself change;
 independent versioning would report that as a patch bump and understate it.
 
-**Stable unless it says otherwise.** The packages follow
+The packages are stable unless they say otherwise, and follow
 [semantic versioning](https://semver.org). Because they share a version, a new
 idea cannot announce itself with a `0.x` of its own, so the doc comment does it:
 an export marked `@experimental` may change in any release, and one marked
@@ -146,13 +146,13 @@ the API reference show both.
 Every change runs the build, [oxlint](https://oxc.rs) with type-aware rules, and
 the full test suite, plus:
 
-- [**publint**](https://publint.dev) and
-  [**arethetypeswrong**](https://arethetypeswrong.github.io) against packed
-  tarballs -- catches packaging faults the build and tests cannot see, because
-  neither goes through the published `exports` map
-- [**knip**](https://knip.dev) -- unused files, exports, and dependencies
-- [**CodeQL**](https://codeql.github.com) and
-  [**OpenSSF Scorecard**](https://scorecard.dev)
+- [publint](https://publint.dev) and
+  [arethetypeswrong](https://arethetypeswrong.github.io) against packed tarballs
+  -- catches packaging faults the build and tests cannot see, because neither
+  goes through the published `exports` map
+- [knip](https://knip.dev) -- unused files, exports, and dependencies
+- [CodeQL](https://codeql.github.com) and
+  [OpenSSF Scorecard](https://scorecard.dev)
 
 Releases are published from a manually triggered workflow using npm
 [trusted publishing](https://docs.npmjs.com/trusted-publishers), with

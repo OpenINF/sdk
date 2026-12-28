@@ -35,6 +35,5 @@
 ### Patch Changes
 
 - Updated dependencies [a13c5a2]
-- Updated dependencies [a13c5a2]
   - @openinf/util-core@3.0.0
   - @openinf/util-object@3.0.0

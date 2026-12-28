@@ -67,19 +67,19 @@ result.issues?.map(({ path }) => path.join('.')); // ↪ ['state', 'tags.0']
 The parts of the ECMAScript specification that every other package is built on,
 and nothing else:
 
-1. **The language types, section 6.** One guard per type: `isUndefined`,
+1. The language types of section 6, with one guard per type: `isUndefined`,
    `isNull`, `isBoolean`, `isString`, `isSymbol`, `isNumber`, `isBigInt` and
    `isObject`. Also the unions over them, `isNullish`, `isNonNullish`,
    `isDefined`, `isPrimitive` and `isObjectLike`, and the types that name them,
    such as `Primitive` and `Nullish`.
-2. **Testing and comparison, section 7.2.** `isArray` for IsArray and
+2. Testing and comparison, from section 7.2: `isArray` for IsArray and
    `isFunction` for IsCallable, with what every guard is made from: `Guard`,
    `Validator`, `HasExpectation`, `and`, `or`, `not`, `optional`, `isOneOf`,
    `isArrayOf`, `isTupleOf`, `isRecordOf`, `hasInterface`, `isAny` and
    `isUnknown`. `toStandardSchema` hands a guard to other libraries.
-3. **The shared vocabulary types.** `Tag`, `Tagged`, `Comparable`, `Equatable`,
-   `ComparisonResult`, `Narrowable`, `AnyFunction`, `AnyConstructor`,
-   `AnyObject` and `Arrayish`.
+3. The types of the shared vocabulary: `Tag`, `Tagged`, `Comparable`,
+   `Equatable`, `ComparisonResult`, `Narrowable`, `AnyFunction`,
+   `AnyConstructor`, `AnyObject` and `Arrayish`.
 
 A guard about a particular kind of built-in object belongs with that object
 instead. An integer range, a `Date` and a `Map` each have a chapter of the
