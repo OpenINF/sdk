@@ -1,6 +1,6 @@
 {
   "name": "@openinf/gh-file-importer",
-  "version": "2.0.1",
+  "version": "3.0.0",
   "description": "Fetches files from any GitHub repository into a local folder, with no third-party dependencies",
   "main": "./dist/cjs/index.js",
   "types": "./dist/cjs/index.d.ts",
