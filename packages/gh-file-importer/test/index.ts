@@ -11,7 +11,11 @@ import {
   writeFile,
 } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join as pathJoin } from 'node:path';
+import {
+  join as pathJoin,
+  parse as pathParse,
+  relative as pathRelative,
+} from 'node:path';
 import { afterEach, describe, it, mock } from 'node:test';
 
 function freshRequire(id: string) {
@@ -852,6 +856,25 @@ describe('path traversal', () => {
         'a/b/ok.txt'
       );
       assert.ok(written.startsWith(dir));
+      assert.strictEqual(await readFile(written, 'utf8'), 'payload');
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('should accept the root of the file system as destDir', async () => {
+    mockFetch('payload');
+    const { GhFileImporter } = freshRequire('../src/index');
+    const dir = await mkdtemp(pathJoin(tmpdir(), 'ghfi-'));
+    try {
+      const destDir = pathParse(dir).root;
+      const expected = pathJoin(dir, 'sub', 'ok.txt');
+      const importer = new GhFileImporter({ destDir });
+      const written = await importer.importUrl(
+        'https://example.com/x',
+        pathRelative(destDir, expected)
+      );
+      assert.strictEqual(written, expected);
       assert.strictEqual(await readFile(written, 'utf8'), 'payload');
     } finally {
       await rm(dir, { recursive: true, force: true });

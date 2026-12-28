@@ -267,6 +267,13 @@ function validateRef(ref: string | undefined, log: Logger): void {
   }
 }
 
+function isWithinDirectory(root: string, candidate: string): boolean {
+  // The separator keeps `/tmp/safe-evil` from passing as `/tmp/safe`. Only the
+  // root of a file system, such as `/` or `C:\`, already ends with one.
+  const prefix = root.endsWith(pathSep) ? root : root + pathSep;
+  return candidate === root || candidate.startsWith(prefix);
+}
+
 /**
  * Resolves `relativePath` against `destDir` and refuses to leave it.
  *
@@ -294,8 +301,7 @@ function resolveWithinDestDir(destDir: string, relativePath: string): string {
     );
   }
 
-  // The separator check keeps `/tmp/safe-evil` from passing as `/tmp/safe`.
-  if (!resolved.startsWith(root + pathSep)) {
+  if (!isWithinDirectory(root, resolved)) {
     throw new InvalidArgValueError(
       'destPath',
       relativePath,
@@ -306,8 +312,10 @@ function resolveWithinDestDir(destDir: string, relativePath: string): string {
   return resolved;
 }
 
-function isWithinDirectory(root: string, candidate: string): boolean {
-  return candidate === root || candidate.startsWith(root + pathSep);
+async function makeDirectory(directory: string): Promise<void> {
+  // Windows refuses to create the root of a drive, even with `recursive`.
+  if (pathDirname(directory) === directory) return;
+  await mkdir(directory, { recursive: true });
 }
 
 /**
@@ -432,7 +440,7 @@ async function writeWithinDestDir(
   // fresh directory is the ordinary case. Creating the root is not an escape
   // from it: `destDir` is the boundary the caller chose, not a path derived
   // from the response.
-  await mkdir(root, { recursive: true });
+  await makeDirectory(root);
 
   const physicalRoot = await realpath(root);
 
@@ -450,7 +458,7 @@ async function writeWithinDestDir(
     refuse();
   }
 
-  await mkdir(parent, { recursive: true });
+  await makeDirectory(parent);
 
   if (!isWithinDirectory(physicalRoot, await realpath(parent))) refuse();
 
