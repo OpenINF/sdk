@@ -128,10 +128,13 @@ export async function writeProvenance(
   return file;
 }
 
-/** npm can take a while to serve what it has just accepted. */
+/**
+ * The publish job has seen npm serve every version, but npm's caches can give
+ * this one an answer that is up to five minutes old.
+ */
 export async function retry<T>(
   attempt: () => Promise<T>,
-  waits: readonly number[] = [5_000, 15_000, 30_000, 60_000]
+  waits: readonly number[] = [5_000, 15_000, 30_000, 60_000, 120_000, 120_000]
 ): Promise<T> {
   for (const wait of waits) {
     try {
