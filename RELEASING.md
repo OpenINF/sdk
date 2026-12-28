@@ -98,12 +98,24 @@ The tarballs are packed by pnpm, never npm: internal dependencies use the
 packing. npm then uploads those files as they are, so what is on the registry is
 byte for byte what was signed.
 
+### How long it takes
+
+npm scans every version before it serves it. That usually
+[takes about five minutes](https://github.blog/changelog/2026-07-28-npm-publish-time-malware-scanning-and-dual-use-metadata/),
+and 15 or more at busy times. Until then the version looks unpublished:
+`npm view` doesn't find it.
+
+The `publish` job sends a package once npm serves the ones it depends on, so
+nobody can install one whose dependencies are missing. The longest chain is
+seven packages, so allow about 35 minutes, or two hours at a busy time. The job
+says which package it is waiting for. After an hour on one package it fails.
+
 ### When a run fails
 
 Choose **Re-run failed jobs** on that run rather than starting a new one. It
 picks up the same tarballs, from the same commit, and each step does only what
-is missing: a version that is on npm is left alone, and so is a release that
-exists.
+is missing: a version that npm has is left alone, scanned or not, and so is a
+release that exists.
 
 GitHub allows that for 30 days. After that, run **Release** again. If `main` has
 moved on, the packages still missing are then built from the newer commit, and
@@ -273,10 +285,17 @@ Once, for the release that first includes a new package:
        { echo "Stopped at $name"; break; }
    done
    for name in <new-package> <another>; do
+     until npm view "@openinf/$name@0.0.0" version 2>/dev/null | grep -q .; do
+       echo "Waiting for npm to serve $name"
+       sleep 15
+     done
      npm deprecate "@openinf/$name@0.0.0" "Placeholder, use a later version" ||
        { echo "Stopped at $name"; break; }
    done
    ```
+
+   The second loop waits for npm to finish scanning each placeholder, because
+   npm can't deprecate a version that it doesn't serve yet.
 
    If a loop stops, fix that package and run the loop again from there, until it
    has been through every name.

@@ -14,11 +14,13 @@ import {
 import { describe, test } from 'node:test';
 
 import {
+  alreadySent,
   checkTarballs,
   isPublished,
   publishArguments,
   publishOrder,
   publishTarballs,
+  waitUntilServed,
   type Tarball,
 } from './publish-tarballs.mts';
 
@@ -61,12 +63,50 @@ describe(publishTarballs.name, () => {
     const result = await publishTarballs([util, errors, core], {
       has: async (name) => name === 'core',
       publish: ({ manifest }) => sent.push(manifest.name),
+      served: async () => {},
     });
     deepStrictEqual(sent, ['errors', 'util']);
     deepStrictEqual(result, {
       published: ['errors@3.0.0', 'util@3.0.0'],
       skipped: ['core@3.0.0'],
     });
+  });
+
+  test('waits for what a package needs, and at the end for the rest', async () => {
+    const steps: string[] = [];
+    const extra = tarball('extra', ['core']);
+    await publishTarballs([util, errors, core, extra], {
+      has: async () => false,
+      publish: ({ manifest }) => steps.push(`send ${manifest.name}`),
+      served: async (name) => {
+        steps.push(`await ${name}`);
+      },
+    });
+    deepStrictEqual(steps, [
+      'send core',
+      'await core',
+      'send errors',
+      'send extra',
+      'await errors',
+      'send util',
+      'await extra',
+      'await util',
+    ]);
+  });
+
+  test('sends nothing that needs a version npm does not serve', async () => {
+    const sent: string[] = [];
+    await rejects(
+      publishTarballs([util, errors, core], {
+        has: async () => false,
+        publish: ({ manifest }) => sent.push(manifest.name),
+        served: async () => {
+          throw new Error('not served');
+        },
+      }),
+      /not served/
+    );
+    deepStrictEqual(sent, ['core']);
   });
 
   test('stops at the first failure', async () => {
@@ -78,6 +118,7 @@ describe(publishTarballs.name, () => {
           tried.push(manifest.name);
           if (manifest.name === 'errors') throw new Error('ENEEDAUTH');
         },
+        served: async () => {},
       }),
       /ENEEDAUTH/
     );
@@ -131,13 +172,73 @@ describe(publishArguments.name, () => {
   });
 });
 
+describe(alreadySent.name, () => {
+  test('tells a version npm has from any other refusal', () => {
+    for (const [message, expected] of [
+      [
+        '409 Conflict - Cannot publish over previously staged version "3.0.0".',
+        true,
+      ],
+      [
+        'You cannot publish over the previously published versions: 3.0.0.',
+        true,
+      ],
+      ['409 Conflict - Failed to save packument.', false],
+      ['need auth This command requires you to be logged in', false],
+    ] as const) {
+      strictEqual(alreadySent(`npm error ${message}`), expected, message);
+    }
+  });
+});
+
 describe(isPublished.name, () => {
-  const answering = (status: number) => async () =>
-    new Response(null, { status });
+  const tarballUrl = 'https://registry.npmjs.org/@a/b/-/b-1.0.0.tgz';
+  const answering = (metadata: number, file: number) => async (url: unknown) =>
+    url === tarballUrl
+      ? new Response(null, { status: file })
+      : Response.json(
+          { versions: { '1.0.0': { dist: { tarball: tarballUrl } } } },
+          { status: metadata }
+        );
+
+  test('needs both the metadata and the files', async () => {
+    strictEqual(await isPublished('@a/b', '1.0.0', answering(200, 200)), true);
+    strictEqual(await isPublished('@a/b', '1.0.0', answering(200, 404)), false);
+    strictEqual(await isPublished('@a/b', '1.0.1', answering(200, 200)), false);
+    strictEqual(await isPublished('@a/b', '1.0.0', answering(404, 200)), false);
+  });
 
   test('tells a missing version from a failure to ask', async () => {
-    strictEqual(await isPublished('@a/b', '1.0.0', answering(200)), true);
-    strictEqual(await isPublished('@a/b', '1.0.0', answering(404)), false);
-    await rejects(isPublished('@a/b', '1.0.0', answering(503)), /503/);
+    await rejects(isPublished('@a/b', '1.0.0', answering(503, 200)), /503/);
+    await rejects(isPublished('@a/b', '1.0.0', answering(200, 503)), /503/);
+  });
+});
+
+describe(waitUntilServed.name, () => {
+  test('outlasts versions that are missing and requests that fail', async () => {
+    let tries = 0;
+    await waitUntilServed(
+      'a@3.0.0',
+      async () => {
+        tries += 1;
+        if (tries === 2) throw new Error('503');
+        return tries === 4;
+      },
+      { poll: 0 }
+    );
+    strictEqual(tries, 4);
+  });
+
+  test('gives up in the end, and says why', async () => {
+    await rejects(
+      waitUntilServed(
+        'a@3.0.0',
+        async () => {
+          throw new Error('503');
+        },
+        { patience: 0, poll: 0 }
+      ),
+      /accepted a@3\.0\.0 .*503.*Re-run the failed jobs/
+    );
   });
 });
