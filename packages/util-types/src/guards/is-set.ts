@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import { _slotCheck, isObjectLike, type Guard } from '@openinf/util-core';
+import { _slotCheck, isObjectLike } from '@openinf/util-core';
 
 const hasSlot = _slotCheck(Set, 'has', 'value', 'isSet');
 
@@ -23,4 +23,4 @@ const hasSlot = _slotCheck(Set, 'has', 'value', 'isSet');
 export function isSet(value: unknown): value is Set<unknown> {
   return isObjectLike(value) && hasSlot(value);
 }
-(isSet as Guard).expectation = 'be a Set object';
+isSet.expectation = 'be a Set object';

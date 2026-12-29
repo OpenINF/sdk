@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import { isObjectLike, type Guard } from '@openinf/util-core';
+import { isObjectLike } from '@openinf/util-core';
 
 import { _temporalCheck } from '../_internal/_temporal-check';
 
@@ -34,4 +34,4 @@ export function isTemporalPlainTime(
 ): value is Temporal.PlainTime {
   return isObjectLike(value) && hasSlot(value);
 }
-(isTemporalPlainTime as Guard).expectation = 'be a Temporal.PlainTime';
+isTemporalPlainTime.expectation = 'be a Temporal.PlainTime';

@@ -3,8 +3,6 @@
 
 // Adapted from TypeShield.
 
-import type { Guard } from '../types';
-
 /**
  * Detects whether `value` is an `unknown` value (always true).
  * @since 3.0.0
@@ -22,4 +20,4 @@ import type { Guard } from '../types';
 export function isUnknown(_value: unknown): _value is unknown {
   return true;
 }
-(isUnknown as Guard).expectation = 'be any value';
+isUnknown.expectation = 'be any value';

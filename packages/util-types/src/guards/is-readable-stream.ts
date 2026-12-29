@@ -1,8 +1,6 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import type { Guard } from '@openinf/util-core';
-
 import { _hostObjectCheck } from '../_internal/_host-object-check';
 import type { HostInstance } from '../types';
 
@@ -32,4 +30,4 @@ export function isReadableStream(
 ): value is HostInstance<'ReadableStream'> {
   return check(value);
 }
-(isReadableStream as Guard).expectation = 'be a ReadableStream object';
+isReadableStream.expectation = 'be a ReadableStream object';

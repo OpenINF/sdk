@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import { isObjectLike, type Guard } from '@openinf/util-core';
+import { isObjectLike } from '@openinf/util-core';
 
 /**
  * Detects whether `value` is map-like, i.e. a non-array object whose
@@ -24,4 +24,4 @@ export function isMapLike<T = unknown>(
 ): value is Record<string, T> {
   return isObjectLike(value) && !Array.isArray(value);
 }
-(isMapLike as Guard).expectation = 'be map-like';
+isMapLike.expectation = 'be map-like';

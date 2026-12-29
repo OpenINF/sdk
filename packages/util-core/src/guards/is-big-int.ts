@@ -1,8 +1,6 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import type { Guard } from '../types';
-
 /**
  * Detects whether `value` is classified as a
  * [`BigInt`](https://mdn.io/BigInt) primitive.
@@ -26,4 +24,4 @@ import type { Guard } from '../types';
 export function isBigInt(value: unknown): value is bigint {
   return typeof value == 'bigint';
 }
-(isBigInt as Guard).expectation = 'be a bigint';
+isBigInt.expectation = 'be a bigint';

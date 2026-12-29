@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import { _isError, isObjectLike, type Guard } from '@openinf/util-core';
+import { _isError, isObjectLike } from '@openinf/util-core';
 
 /**
  * Detects whether `value` is Error-like: an object the language, a host, or
@@ -47,4 +47,4 @@ export function isError(value: unknown): value is globalThis.Error {
     return false;
   }
 }
-(isError as Guard).expectation = 'be an Error object';
+isError.expectation = 'be an Error object';

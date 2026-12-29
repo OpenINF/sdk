@@ -1,8 +1,6 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import type { Guard } from '@openinf/util-core';
-
 import { _hostObjectCheck } from '../_internal/_host-object-check';
 import type { HostInstance } from '../types';
 
@@ -31,4 +29,4 @@ export function isURLSearchParams(
 ): value is HostInstance<'URLSearchParams'> {
   return check(value);
 }
-(isURLSearchParams as Guard).expectation = 'be a URLSearchParams object';
+isURLSearchParams.expectation = 'be a URLSearchParams object';

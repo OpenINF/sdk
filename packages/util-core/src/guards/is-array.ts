@@ -1,8 +1,6 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import { Guard } from '../types';
-
 /**
  * Alias for [`Array.isArray()`](https://mdn.io/Array/isArray).
  * Detects whether `value` is classified as an
@@ -26,4 +24,4 @@ import { Guard } from '../types';
 export function isArray(value: unknown): value is unknown[] {
   return Array.isArray(value);
 }
-(isArray as Guard).expectation = 'be an Array';
+isArray.expectation = 'be an Array';

@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import type { Guard, Tagged } from '@openinf/util-core';
+import type { Tagged } from '@openinf/util-core';
 
 import { _sizeOf } from '../_internal/_size-of';
 import { isSet } from './is-set';
@@ -36,4 +36,4 @@ export type NonEmptySet = Tagged<Set<unknown>, '__NonEmptySet__'>;
 export function isNonEmptySet(value: unknown): value is NonEmptySet {
   return isSet(value) && size(value) > 0;
 }
-(isNonEmptySet as Guard).expectation = 'be a non-empty Set';
+isNonEmptySet.expectation = 'be a non-empty Set';

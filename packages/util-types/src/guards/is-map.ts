@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import { _slotCheck, isObjectLike, type Guard } from '@openinf/util-core';
+import { _slotCheck, isObjectLike } from '@openinf/util-core';
 
 const hasSlot = _slotCheck(Map, 'has', 'value', 'isMap');
 
@@ -23,4 +23,4 @@ const hasSlot = _slotCheck(Map, 'has', 'value', 'isMap');
 export function isMap(value: unknown): value is Map<unknown, unknown> {
   return isObjectLike(value) && hasSlot(value);
 }
-(isMap as Guard).expectation = 'be a Map object';
+isMap.expectation = 'be a Map object';

@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import { _typedArrayName, type Guard } from '@openinf/util-core';
+import { _typedArrayName } from '@openinf/util-core';
 
 import type { TypedArray } from '../types';
 
@@ -37,4 +37,4 @@ import type { TypedArray } from '../types';
 export function isTypedArray(value: unknown): value is TypedArray {
   return _typedArrayName(value) !== undefined;
 }
-(isTypedArray as Guard).expectation = 'be a typed array';
+isTypedArray.expectation = 'be a typed array';

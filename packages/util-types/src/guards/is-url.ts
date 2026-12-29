@@ -1,8 +1,6 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import type { Guard } from '@openinf/util-core';
-
 import { _hostObjectCheck } from '../_internal/_host-object-check';
 import type { HostInstance } from '../types';
 
@@ -30,4 +28,4 @@ const check = _hostObjectCheck('URL', 'href', 'get');
 export function isURL(value: unknown): value is HostInstance<'URL'> {
   return check(value);
 }
-(isURL as Guard).expectation = 'be a URL object';
+isURL.expectation = 'be a URL object';

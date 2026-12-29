@@ -1,8 +1,6 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import type { Guard } from '@openinf/util-core';
-
 /**
  * Detects whether `value` is classified as an
  * [`ArrayBufferView`](https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView),
@@ -37,4 +35,4 @@ import type { Guard } from '@openinf/util-core';
 export function isArrayBufferView(value: unknown): value is ArrayBufferView {
   return ArrayBuffer.isView(value);
 }
-(isArrayBufferView as Guard).expectation = 'be a DataView or typed array';
+isArrayBufferView.expectation = 'be a DataView or typed array';

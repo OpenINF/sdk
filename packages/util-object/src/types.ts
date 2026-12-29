@@ -310,7 +310,7 @@ export type TypedArrayTypeName = (typeof typedArrayTypeNames)[number];
 export function isTypedArrayName(name: unknown): name is TypedArrayTypeName {
   return typedArrayTypeNames.includes(name as TypedArrayTypeName);
 }
-(isTypedArrayName as Guard).expectation = 'be a typed array type name';
+isTypedArrayName.expectation = 'be a typed array type name';
 
 /**
  * The tags `Object.prototype.toString` reports for the objects the ECMAScript
@@ -415,7 +415,7 @@ export type ObjectTypeName = (typeof objectTypeNames)[number];
 export function isObjectTypeName(name: unknown): name is ObjectTypeName {
   return objectTypeNames.includes(name as ObjectTypeName);
 }
-(isObjectTypeName as Guard).expectation = 'be an object type name';
+isObjectTypeName.expectation = 'be an object type name';
 
 /**
  * The names of the primitive types.
@@ -462,7 +462,7 @@ export type PrimitiveTypeName = (typeof primitiveTypeNames)[number];
 export function isPrimitiveTypeName(name: unknown): name is PrimitiveTypeName {
   return primitiveTypeNames.includes(name as PrimitiveTypeName);
 }
-(isPrimitiveTypeName as Guard).expectation = 'be a primitive type name';
+isPrimitiveTypeName.expectation = 'be a primitive type name';
 
 /**
  * The name of a built-in object type or of a primitive type.

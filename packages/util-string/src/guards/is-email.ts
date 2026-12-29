@@ -3,7 +3,7 @@
 
 // Adapted from TypeShield.
 
-import type { Guard, Tagged } from '@openinf/util-core';
+import type { Tagged } from '@openinf/util-core';
 
 /**
  * A string accepted by {@link isEmail}'s email syntax check.
@@ -43,4 +43,4 @@ export function isEmail(value: unknown): value is Email {
   const dot = value.indexOf('.', at + 2);
   return dot !== -1 && dot < value.length - 1;
 }
-(isEmail as Guard).expectation = 'be an email address';
+isEmail.expectation = 'be an email address';

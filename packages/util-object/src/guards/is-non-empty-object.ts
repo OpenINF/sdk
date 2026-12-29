@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import type { Guard, Tagged } from '@openinf/util-core';
+import type { Tagged } from '@openinf/util-core';
 import { isObjectLike } from '@openinf/util-core';
 
 import { isEmptyObject } from './is-empty-object';
@@ -35,4 +35,4 @@ export type NonEmptyObject = Tagged<object, '__NonEmptyObject__'>;
 export function isNonEmptyObject(value: unknown): value is NonEmptyObject {
   return isObjectLike(value) && !isEmptyObject(value);
 }
-(isNonEmptyObject as Guard).expectation = 'be a non-empty object';
+isNonEmptyObject.expectation = 'be a non-empty object';

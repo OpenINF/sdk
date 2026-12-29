@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import type { Guard, Tagged } from '@openinf/util-core';
+import type { Tagged } from '@openinf/util-core';
 
 /**
  * The number `-0`, which the specification writes as `-0𝔽`.
@@ -33,4 +33,4 @@ export type NegativeZero = Tagged<number, '__NegativeZero__'>;
 export function isNegativeZero(value: unknown): value is NegativeZero {
   return Object.is(value, -0);
 }
-(isNegativeZero as Guard).expectation = 'be negative zero';
+isNegativeZero.expectation = 'be negative zero';

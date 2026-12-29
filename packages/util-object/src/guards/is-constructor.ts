@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import type { AnyConstructor, Guard } from '@openinf/util-core';
+import type { AnyConstructor } from '@openinf/util-core';
 
 /**
  * Detects whether `value` can be called with `new`.
@@ -33,4 +33,4 @@ export function isConstructor(value: unknown): value is AnyConstructor {
   }
   return true;
 }
-(isConstructor as Guard).expectation = 'be a constructor';
+isConstructor.expectation = 'be a constructor';

@@ -1,8 +1,6 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import type { Guard } from '../types';
-
 /**
  * Detects whether `value` is
  * [`undefined`](https://mdn.io/Global_Objects/undefined).
@@ -24,4 +22,4 @@ import type { Guard } from '../types';
 export function isUndefined(value: unknown): value is undefined {
   return value === void 0;
 }
-(isUndefined as Guard).expectation = 'be undefined';
+isUndefined.expectation = 'be undefined';

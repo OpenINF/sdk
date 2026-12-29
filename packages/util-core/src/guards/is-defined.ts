@@ -1,8 +1,6 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import type { Guard } from '../types';
-
 /**
  * Detects whether `value` is _defined_, which passes for all value types
  * other than `undefined` and `null`.
@@ -24,4 +22,4 @@ import type { Guard } from '../types';
 export function isDefined<T>(value: T | undefined | null | void): value is T {
   return value !== undefined && value !== null;
 }
-(isDefined as Guard).expectation = 'not be undefined or null';
+isDefined.expectation = 'not be undefined or null';

@@ -1,8 +1,6 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import type { Guard } from '../types';
-
 /**
  * A value that is [nullish](https://mdn.io/Glossary/Nullish).
  * @since 3.0.0
@@ -32,4 +30,4 @@ export type Nullish = null | undefined;
 export function isNullish(value: unknown): value is Nullish {
   return value === null || value === undefined;
 }
-(isNullish as Guard).expectation = 'be a nullish value';
+isNullish.expectation = 'be a nullish value';

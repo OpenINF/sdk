@@ -3,8 +3,6 @@
 
 // Adapted from TypeShield.
 
-import type { Guard } from '../types';
-
 /**
  * Type guard that detects whether `value` is an `any` value (always true).
  * @since 3.0.0
@@ -22,4 +20,4 @@ import type { Guard } from '../types';
 export function isAny(_value: unknown): _value is any {
   return true;
 }
-(isAny as Guard).expectation = 'be any value';
+isAny.expectation = 'be any value';

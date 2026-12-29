@@ -1,7 +1,6 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import type { Guard } from '@openinf/util-core';
 import { isBigIntObject, isNumberObject } from '@openinf/util-number';
 import { isBooleanObject, isSymbolObject } from '@openinf/util-object';
 import { isStringObject } from '@openinf/util-string';
@@ -51,4 +50,4 @@ export function isBoxedPrimitive(value: unknown): value is BoxedPrimitive {
     isBigIntObject(value)
   );
 }
-(isBoxedPrimitive as Guard).expectation = 'be a boxed primitive';
+isBoxedPrimitive.expectation = 'be a boxed primitive';

@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import type { Guard, Tagged } from '@openinf/util-core';
+import type { Tagged } from '@openinf/util-core';
 
 /**
  * A string with something in it other than whitespace.
@@ -31,4 +31,4 @@ export type NonBlankString = Tagged<string, '__NonBlankString__'>;
 export function isNonBlankString(value: unknown): value is NonBlankString {
   return typeof value === 'string' && value.trim() !== '';
 }
-(isNonBlankString as Guard).expectation = 'be a non-blank string';
+isNonBlankString.expectation = 'be a non-blank string';

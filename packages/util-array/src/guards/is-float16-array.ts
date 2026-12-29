@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import { _typedArrayName, isObjectLike, type Guard } from '@openinf/util-core';
+import { _typedArrayName, isObjectLike } from '@openinf/util-core';
 
 /**
  * Detects whether `value` is classified as a
@@ -24,4 +24,4 @@ import { _typedArrayName, isObjectLike, type Guard } from '@openinf/util-core';
 export function isFloat16Array(value: unknown): value is Float16Array {
   return isObjectLike(value) && _typedArrayName(value) === 'Float16Array';
 }
-(isFloat16Array as Guard).expectation = 'be a Float16Array object';
+isFloat16Array.expectation = 'be a Float16Array object';

@@ -1,8 +1,6 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import type { Guard } from '@openinf/util-core';
-
 /**
  * An object that is named.
  * @since 3.0.0
@@ -38,4 +36,4 @@ export function isNamed(value: unknown): value is Named {
     typeof (value as Named).name === 'string'
   );
 }
-(isNamed as Guard).expectation = 'be named';
+isNamed.expectation = 'be named';

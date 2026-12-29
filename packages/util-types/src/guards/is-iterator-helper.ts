@@ -3,7 +3,7 @@
 
 // Missing from Node.js
 
-import { isObjectLike, type Guard } from '@openinf/util-core';
+import { isObjectLike } from '@openinf/util-core';
 
 import { _methodCheck } from '../_internal/_method-check';
 
@@ -35,4 +35,4 @@ const matches = _methodCheck('Iterator Helper', ['next', Symbol.iterator]);
 export function isIteratorHelper(value: unknown): boolean {
   return isObjectLike(value) && matches(value);
 }
-(isIteratorHelper as Guard).expectation = 'be an Iterator Helper object';
+isIteratorHelper.expectation = 'be an Iterator Helper object';

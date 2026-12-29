@@ -3,7 +3,7 @@
 
 // Keeps the util.types.isWebAssemblyCompiledModule that Node.js no longer has.
 
-import { isObjectLike, type Guard } from '@openinf/util-core';
+import { isObjectLike } from '@openinf/util-core';
 
 const moduleExports = (
   globalThis as unknown as {
@@ -40,5 +40,4 @@ export function isWebAssemblyCompiledModule(value: unknown): boolean {
     return false;
   }
 }
-(isWebAssemblyCompiledModule as Guard).expectation =
-  'be a compiled WebAssembly.Module';
+isWebAssemblyCompiledModule.expectation = 'be a compiled WebAssembly.Module';

@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import type { Guard, Tagged } from '@openinf/util-core';
+import type { Tagged } from '@openinf/util-core';
 
 /**
  * A NaN value.
@@ -37,4 +37,4 @@ export function isNaN(value: unknown): value is NaN {
   // The `NaN` primitive is the only value that is not equal to itself.
   return value !== value;
 }
-(isNaN as Guard).expectation = 'be NaN';
+isNaN.expectation = 'be NaN';

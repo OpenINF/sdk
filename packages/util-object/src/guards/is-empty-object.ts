@@ -3,7 +3,7 @@
 
 // Adapted from jQuery
 
-import { isObjectLike, type Guard } from '@openinf/util-core';
+import { isObjectLike } from '@openinf/util-core';
 
 /**
  * Detects whether `value` is an object with no enumerable properties, its own or
@@ -29,4 +29,4 @@ export function isEmptyObject(value: unknown): boolean {
   }
   return true;
 }
-(isEmptyObject as Guard).expectation = 'be an empty object';
+isEmptyObject.expectation = 'be an empty object';

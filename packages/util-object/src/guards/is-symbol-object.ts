@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import { _slotCheck, isObjectLike, type Guard } from '@openinf/util-core';
+import { _slotCheck, isObjectLike } from '@openinf/util-core';
 
 const hasSlot = _slotCheck(Symbol, 'valueOf', 'value', 'isSymbolObject');
 
@@ -27,4 +27,4 @@ const hasSlot = _slotCheck(Symbol, 'valueOf', 'value', 'isSymbolObject');
 export function isSymbolObject(value: unknown): value is object & Symbol {
   return isObjectLike(value) && hasSlot(value);
 }
-(isSymbolObject as Guard).expectation = 'be a Symbol object';
+isSymbolObject.expectation = 'be a Symbol object';

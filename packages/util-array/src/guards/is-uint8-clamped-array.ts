@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import { _typedArrayName, isObjectLike, type Guard } from '@openinf/util-core';
+import { _typedArrayName, isObjectLike } from '@openinf/util-core';
 
 /**
  * Detects whether `value` is classified as a
@@ -24,4 +24,4 @@ export function isUint8ClampedArray(
 ): value is Uint8ClampedArray {
   return isObjectLike(value) && _typedArrayName(value) === 'Uint8ClampedArray';
 }
-(isUint8ClampedArray as Guard).expectation = 'be a Uint8ClampedArray object';
+isUint8ClampedArray.expectation = 'be a Uint8ClampedArray object';

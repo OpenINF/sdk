@@ -3,8 +3,6 @@
 
 // Missing from Node.js
 
-import type { Guard } from '@openinf/util-core';
-
 import { _accessorValue } from '../_internal/_accessor-value';
 
 const detached = _accessorValue(ArrayBuffer, 'detached');
@@ -40,4 +38,4 @@ const detached = _accessorValue(ArrayBuffer, 'detached');
 export function isDetachedArrayBuffer(value: unknown): boolean {
   return detached(value);
 }
-(isDetachedArrayBuffer as Guard).expectation = 'be a detached ArrayBuffer';
+isDetachedArrayBuffer.expectation = 'be a detached ArrayBuffer';

@@ -3,7 +3,7 @@
 
 // Adapted from jQuery
 
-import { _isPlainObject, type Guard, type Tagged } from '@openinf/util-core';
+import { _isPlainObject, type Tagged } from '@openinf/util-core';
 
 /**
  * An object {@link isPlainObject} accepted. The values of its properties are
@@ -59,4 +59,4 @@ export type PlainObject = Tagged<Record<string, unknown>, '__PlainObject__'>;
 export function isPlainObject(value: unknown): value is PlainObject {
   return _isPlainObject(value);
 }
-(isPlainObject as Guard).expectation = 'be a plain object';
+isPlainObject.expectation = 'be a plain object';

@@ -1,8 +1,6 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import type { Guard } from '../types';
-
 /**
  * Detects whether `value` neither evaluates to
  * [`null`](https://mdn.io/Global_Objects/null) nor
@@ -25,4 +23,4 @@ import type { Guard } from '../types';
 export function isNonNullish<T = unknown>(value: T): value is NonNullable<T> {
   return value !== null && value !== undefined;
 }
-(isNonNullish as Guard).expectation = 'be a non-nullish value';
+isNonNullish.expectation = 'be a non-nullish value';

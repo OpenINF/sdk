@@ -1,8 +1,6 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import type { Guard } from '@openinf/util-core';
-
 /**
  * Detects whether `value` is an array with no elements.
  * @since 3.0.0
@@ -23,4 +21,4 @@ import type { Guard } from '@openinf/util-core';
 export function isEmptyArray(value: unknown): value is [] {
   return Array.isArray(value) && value.length === 0;
 }
-(isEmptyArray as Guard).expectation = 'be an empty array';
+isEmptyArray.expectation = 'be an empty array';

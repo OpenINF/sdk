@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import type { Guard, Tagged } from '@openinf/util-core';
+import type { Tagged } from '@openinf/util-core';
 import { isNumber } from '@openinf/util-core';
 
 /**
@@ -32,4 +32,4 @@ export type NonNegative = Tagged<number, '__NonNegative__'>;
 export function isNonNegative(value: unknown): value is NonNegative {
   return isNumber(value) && value >= 0;
 }
-(isNonNegative as Guard).expectation = 'be a non-negative number';
+isNonNegative.expectation = 'be a non-negative number';

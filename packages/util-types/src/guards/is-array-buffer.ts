@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import { _slotCheck, isObjectLike, type Guard } from '@openinf/util-core';
+import { _slotCheck, isObjectLike } from '@openinf/util-core';
 
 const hasSlot = _slotCheck(ArrayBuffer, 'byteLength', 'get', 'isArrayBuffer');
 
@@ -26,4 +26,4 @@ const hasSlot = _slotCheck(ArrayBuffer, 'byteLength', 'get', 'isArrayBuffer');
 export function isArrayBuffer(value: unknown): value is ArrayBuffer {
   return isObjectLike(value) && hasSlot(value);
 }
-(isArrayBuffer as Guard).expectation = 'be an ArrayBuffer object';
+isArrayBuffer.expectation = 'be an ArrayBuffer object';

@@ -3,7 +3,7 @@
 
 // Missing from Node.js
 
-import { isObjectLike, type Guard } from '@openinf/util-core';
+import { isObjectLike } from '@openinf/util-core';
 
 const { keyFor } = Symbol;
 
@@ -39,5 +39,4 @@ export function canBeHeldWeakly(value: unknown): boolean {
     (typeof value === 'symbol' && keyFor(value) === undefined)
   );
 }
-(canBeHeldWeakly as Guard).expectation =
-  'be an object or symbol that can be held weakly';
+canBeHeldWeakly.expectation = 'be an object or symbol that can be held weakly';

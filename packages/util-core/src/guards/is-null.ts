@@ -1,8 +1,6 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import type { Guard } from '../types';
-
 /**
  * Detects whether `value` is [`null`](https://mdn.io/Global_Objects/null).
  * @since 3.0.0
@@ -23,4 +21,4 @@ import type { Guard } from '../types';
 export function isNull(value: unknown): value is null {
   return value === null;
 }
-(isNull as Guard).expectation = 'be null';
+isNull.expectation = 'be null';

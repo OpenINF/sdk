@@ -1,8 +1,6 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import type { Guard } from '@openinf/util-core';
-
 /**
  * Detects whether `value` conforms to the
  * [iterator protocol](https://mdn.io/iteration_protocols#the_iterator_protocol):
@@ -37,4 +35,4 @@ export function isIterator(value: unknown): boolean {
     return false;
   }
 }
-(isIterator as Guard).expectation = 'be an Iterator';
+isIterator.expectation = 'be an Iterator';

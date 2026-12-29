@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import type { Guard, Tagged } from '@openinf/util-core';
+import type { Tagged } from '@openinf/util-core';
 
 import { isInteger } from './is-integer';
 
@@ -37,4 +37,4 @@ export function isUint16(value: unknown): value is Uint16 {
     isInteger(value) && !Object.is(value, -0) && value >= 0 && value <= 65535
   );
 }
-(isUint16 as Guard).expectation = 'be a Uint16';
+isUint16.expectation = 'be a Uint16';

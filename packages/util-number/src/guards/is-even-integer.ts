@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import type { Guard, Tagged } from '@openinf/util-core';
+import type { Tagged } from '@openinf/util-core';
 
 import { isInteger } from './is-integer';
 
@@ -32,4 +32,4 @@ export type EvenInteger = Tagged<number, '__EvenInteger__'>;
 export function isEvenInteger(value: unknown): value is EvenInteger {
   return isInteger(value) && value % 2 === 0;
 }
-(isEvenInteger as Guard).expectation = 'be an even integer';
+isEvenInteger.expectation = 'be an even integer';
