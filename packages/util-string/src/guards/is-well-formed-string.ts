@@ -3,7 +3,7 @@
 
 // Missing from Node.js
 
-import type { Guard, Tagged } from '@openinf/util-core';
+import type { Tagged } from '@openinf/util-core';
 
 const { apply } = Reflect;
 const isWellFormed = String.prototype.isWellFormed;
@@ -46,4 +46,4 @@ export type WellFormedString = Tagged<string, '__WellFormedString__'>;
 export function isWellFormedString(value: unknown): value is WellFormedString {
   return typeof value === 'string' && apply(isWellFormed, value, []);
 }
-(isWellFormedString as Guard).expectation = 'be a well-formed string';
+isWellFormedString.expectation = 'be a well-formed string';

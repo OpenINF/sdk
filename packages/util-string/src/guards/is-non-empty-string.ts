@@ -3,7 +3,7 @@
 
 // Adapted from TypeShield.
 
-import type { Guard, Tagged } from '@openinf/util-core';
+import type { Tagged } from '@openinf/util-core';
 
 /**
  * A string with at least one character.
@@ -33,4 +33,4 @@ export type NonEmptyString = Tagged<string, '__NonEmptyString__'>;
 export function isNonEmptyString(value: unknown): value is NonEmptyString {
   return typeof value === 'string' && value.length > 0;
 }
-(isNonEmptyString as Guard).expectation = 'be a non-empty string';
+isNonEmptyString.expectation = 'be a non-empty string';

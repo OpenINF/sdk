@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import type { Guard, Tagged } from '@openinf/util-core';
+import type { Tagged } from '@openinf/util-core';
 
 /**
  * An integer that JavaScript can tell from every other integer.
@@ -33,4 +33,4 @@ export type SafeInteger = Tagged<number, '__SafeInteger__'>;
 export function isSafeInteger(value: unknown): value is SafeInteger {
   return Number.isSafeInteger(value);
 }
-(isSafeInteger as Guard).expectation = 'be a safe integer';
+isSafeInteger.expectation = 'be a safe integer';

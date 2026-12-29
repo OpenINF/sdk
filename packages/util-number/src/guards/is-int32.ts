@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import type { Guard, Tagged } from '@openinf/util-core';
+import type { Tagged } from '@openinf/util-core';
 
 /**
  * A value that is an Int32.
@@ -31,4 +31,4 @@ export type Int32 = Tagged<number, '__Int32__'>;
 export function isInt32(value: unknown): value is Int32 {
   return typeof value === 'number' && value === (value | 0);
 }
-(isInt32 as Guard).expectation = 'be an Int32';
+isInt32.expectation = 'be an Int32';

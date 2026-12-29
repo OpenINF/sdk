@@ -1,12 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import {
-  _slotCheck,
-  isObjectLike,
-  type Guard,
-  type Tagged,
-} from '@openinf/util-core';
+import { _slotCheck, isObjectLike, type Tagged } from '@openinf/util-core';
 
 const hasSlot = _slotCheck(WeakMap, 'has', 'value', 'isWeakMap');
 
@@ -32,4 +27,4 @@ export function isWeakMap(
 ): value is Tagged<WeakMap<WeakKey, unknown>, '__WeakMap__'> {
   return isObjectLike(value) && hasSlot(value);
 }
-(isWeakMap as Guard).expectation = 'be a WeakMap object';
+isWeakMap.expectation = 'be a WeakMap object';

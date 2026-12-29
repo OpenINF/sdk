@@ -1,8 +1,6 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import type { Guard } from '@openinf/util-core';
-
 import { _hostObjectCheck } from '../_internal/_host-object-check';
 import type { HostInstance } from '../types';
 
@@ -29,4 +27,4 @@ const check = _hostObjectCheck('FormData', 'has', 'value');
 export function isFormData(value: unknown): value is HostInstance<'FormData'> {
   return check(value);
 }
-(isFormData as Guard).expectation = 'be a FormData object';
+isFormData.expectation = 'be a FormData object';

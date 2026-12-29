@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import type { Guard, Tagged } from '@openinf/util-core';
+import type { Tagged } from '@openinf/util-core';
 
 /**
  * A number that is infinite.
@@ -31,4 +31,4 @@ export type Infinite = Tagged<number, '__Infinite__'>;
 export function isInfinite(value: unknown): value is Infinite {
   return value === Infinity || value === -Infinity;
 }
-(isInfinite as Guard).expectation = 'be Infinity or -Infinity';
+isInfinite.expectation = 'be Infinity or -Infinity';

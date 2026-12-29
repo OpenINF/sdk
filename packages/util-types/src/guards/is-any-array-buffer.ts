@@ -1,8 +1,6 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import type { Guard } from '@openinf/util-core';
-
 import { isArrayBuffer } from './is-array-buffer';
 import { isSharedArrayBuffer } from './is-shared-array-buffer';
 
@@ -30,5 +28,4 @@ export function isAnyArrayBuffer(
 ): value is ArrayBuffer | SharedArrayBuffer {
   return isArrayBuffer(value) || isSharedArrayBuffer(value);
 }
-(isAnyArrayBuffer as Guard).expectation =
-  'be an ArrayBuffer or SharedArrayBuffer object';
+isAnyArrayBuffer.expectation = 'be an ArrayBuffer or SharedArrayBuffer object';

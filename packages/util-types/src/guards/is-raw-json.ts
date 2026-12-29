@@ -5,7 +5,6 @@
 
 // Read by name: Closure Compiler's ADVANCED mode has no declaration of
 // JSON.isRawJSON, so it would rename the property and find nothing.
-import type { Guard } from '@openinf/util-core';
 
 const rawJSONCheck = (
   JSON as { isRawJSON?: (this: void, value: unknown) => boolean }
@@ -28,7 +27,7 @@ const rawJSONCheck = (
  * ```ts
  * import { isRawJSON } from '@openinf/util-types';
  *
- * // @ts-expect-error -- TypeScript's lib does not declare JSON.rawJSON yet.
+ * // @ts-ignore -- TypeScript 6 does not declare JSON.rawJSON.
  * isRawJSON(JSON.rawJSON('12345678901234567890')); // ↪ true
  *
  * isRawJSON({ rawJSON: '1' }); // ↪ false
@@ -37,4 +36,4 @@ const rawJSONCheck = (
 export function isRawJSON(value: unknown): boolean {
   return rawJSONCheck !== undefined && rawJSONCheck(value);
 }
-(isRawJSON as Guard).expectation = 'be a raw JSON object';
+isRawJSON.expectation = 'be a raw JSON object';

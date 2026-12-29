@@ -3,12 +3,7 @@
 
 // Missing from Node.js
 
-import {
-  _globals,
-  _slotCheck,
-  isObjectLike,
-  type Guard,
-} from '@openinf/util-core';
+import { _globals, _slotCheck, isObjectLike } from '@openinf/util-core';
 
 // Unregistering a symbol that nothing was registered with removes nothing.
 const hasSlot = _slotCheck(
@@ -45,5 +40,4 @@ export function isFinalizationRegistry(
 ): value is FinalizationRegistry<unknown> {
   return isObjectLike(value) && hasSlot(value);
 }
-(isFinalizationRegistry as Guard).expectation =
-  'be a FinalizationRegistry object';
+isFinalizationRegistry.expectation = 'be a FinalizationRegistry object';

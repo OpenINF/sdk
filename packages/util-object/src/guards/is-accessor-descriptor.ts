@@ -1,8 +1,6 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import type { Guard } from '@openinf/util-core';
-
 import type { AccessorDescriptor } from '../types';
 
 /**
@@ -51,5 +49,4 @@ export function isAccessorDescriptor(
       typeof descriptor['configurable'] === 'boolean')
   );
 }
-(isAccessorDescriptor as Guard).expectation =
-  'be a valid accessor property descriptor';
+isAccessorDescriptor.expectation = 'be a valid accessor property descriptor';

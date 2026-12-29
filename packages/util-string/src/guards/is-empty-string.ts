@@ -3,8 +3,6 @@
 
 // Adapted from TypeShield.
 
-import type { Guard } from '@openinf/util-core';
-
 /**
  * Detects whether `value` is a string of length `0`.
  * @since 3.0.0
@@ -23,4 +21,4 @@ import type { Guard } from '@openinf/util-core';
 export function isEmptyString(value: unknown): value is '' {
   return typeof value === 'string' && value.length === 0;
 }
-(isEmptyString as Guard).expectation = 'be an empty string';
+isEmptyString.expectation = 'be an empty string';

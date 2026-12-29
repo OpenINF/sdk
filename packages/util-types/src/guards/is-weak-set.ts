@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import { _slotCheck, type Guard, type Tagged } from '@openinf/util-core';
+import { _slotCheck, type Tagged } from '@openinf/util-core';
 
 const hasSlot = _slotCheck(WeakSet, 'has', 'value', 'isWeakSet');
 
@@ -27,4 +27,4 @@ export function isWeakSet(
 ): value is Tagged<WeakSet<WeakKey>, '__WeakSet__'> {
   return hasSlot(value);
 }
-(isWeakSet as Guard).expectation = 'be a WeakSet object';
+isWeakSet.expectation = 'be a WeakSet object';

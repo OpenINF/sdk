@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import { isObjectLike, type Guard } from '@openinf/util-core';
+import { isObjectLike } from '@openinf/util-core';
 
 import { _functionKind } from '../_internal/_function-kind';
 
@@ -35,4 +35,4 @@ export function isGeneratorFunction(
 ): value is GeneratorFunction {
   return isObjectLike(value) && isKind(value);
 }
-(isGeneratorFunction as Guard).expectation = 'be a generator function';
+isGeneratorFunction.expectation = 'be a generator function';

@@ -3,7 +3,7 @@
 
 // Missing from Node.js
 
-import { isObjectLike, type Guard } from '@openinf/util-core';
+import { isObjectLike } from '@openinf/util-core';
 
 import { _functionKind } from '../_internal/_function-kind';
 
@@ -41,5 +41,4 @@ export function isAsyncGeneratorFunction(
 ): value is AsyncGeneratorFunction {
   return isObjectLike(value) && isKind(value);
 }
-(isAsyncGeneratorFunction as Guard).expectation =
-  'be an async generator function';
+isAsyncGeneratorFunction.expectation = 'be an async generator function';

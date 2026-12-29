@@ -4,7 +4,7 @@
 // Adapted from TypeShield
 
 import { isNumber } from '@openinf/util-core';
-import type { Guard, Tagged } from '@openinf/util-core';
+import type { Tagged } from '@openinf/util-core';
 
 /**
  * A number that is negative.
@@ -34,4 +34,4 @@ export type Negative = Tagged<number, '__Negative__'>;
 export function isNegative(value: unknown): value is Negative {
   return isNumber(value) && value < 0;
 }
-(isNegative as Guard).expectation = 'be a negative number';
+isNegative.expectation = 'be a negative number';

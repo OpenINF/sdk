@@ -3,12 +3,7 @@
 
 // Missing from Node.js
 
-import {
-  _globals,
-  _slotCheck,
-  isObjectLike,
-  type Guard,
-} from '@openinf/util-core';
+import { _globals, _slotCheck, isObjectLike } from '@openinf/util-core';
 
 const hasSlot = _slotCheck(_globals['WeakRef'], 'deref');
 
@@ -36,4 +31,4 @@ const hasSlot = _slotCheck(_globals['WeakRef'], 'deref');
 export function isWeakRef(value: unknown): value is WeakRef<WeakKey> {
   return isObjectLike(value) && hasSlot(value);
 }
-(isWeakRef as Guard).expectation = 'be a WeakRef object';
+isWeakRef.expectation = 'be a WeakRef object';

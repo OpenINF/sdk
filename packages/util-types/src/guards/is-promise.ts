@@ -4,7 +4,6 @@
 import { _hostCheck, isObjectLike } from '@openinf/util-core';
 
 import { _methodCheck } from '../_internal/_method-check';
-import type { Guard } from '../types';
 
 const matches =
   _hostCheck('isPromise') ??
@@ -36,4 +35,4 @@ const matches =
 export function isPromise(value: unknown): value is Promise<unknown> {
   return isObjectLike(value) && matches(value);
 }
-(isPromise as Guard).expectation = 'be a promise object';
+isPromise.expectation = 'be a promise object';

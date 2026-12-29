@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import type { Guard, Tagged } from '../types';
+import type { Tagged } from '../types';
 
 /**
  * A value that is object-like.
@@ -37,4 +37,4 @@ export function isObjectLike(value: unknown): value is ObjectLike {
     value !== null && (typeof value === 'object' || typeof value === 'function')
   );
 }
-(isObjectLike as Guard).expectation = 'be object-like';
+isObjectLike.expectation = 'be object-like';

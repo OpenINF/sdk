@@ -4,7 +4,7 @@
 // Adapted from TypeShield
 
 import { isNumber } from '@openinf/util-core';
-import type { Guard, Tagged } from '@openinf/util-core';
+import type { Tagged } from '@openinf/util-core';
 
 /**
  * A number that is an integer.
@@ -34,4 +34,4 @@ export type Integer = Tagged<number, '__Integer__'>;
 export function isInteger(value: unknown): value is Integer {
   return isNumber(value) && Number.isInteger(value);
 }
-(isInteger as Guard).expectation = 'be an integer';
+isInteger.expectation = 'be an integer';

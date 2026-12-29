@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import { _isArguments, isObjectLike, type Guard } from '@openinf/util-core';
+import { _isArguments, isObjectLike } from '@openinf/util-core';
 
 /**
  * Detects whether `value` is an
@@ -31,4 +31,4 @@ import { _isArguments, isObjectLike, type Guard } from '@openinf/util-core';
 export function isArgumentsObject(value: unknown): value is IArguments {
   return isObjectLike(value) && _isArguments(value);
 }
-(isArgumentsObject as Guard).expectation = 'be an arguments object';
+isArgumentsObject.expectation = 'be an arguments object';

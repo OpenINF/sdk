@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import type { Guard, Tagged } from '@openinf/util-core';
+import type { Tagged } from '@openinf/util-core';
 
 import { isInteger } from './is-integer';
 
@@ -37,4 +37,4 @@ export type Length = Tagged<number, '__Length__'>;
 export function isLength(value: unknown): value is Length {
   return isInteger(value) && value > -1 && value <= Number.MAX_SAFE_INTEGER;
 }
-(isLength as Guard).expectation = 'be a valid length';
+isLength.expectation = 'be a valid length';

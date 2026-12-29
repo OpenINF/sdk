@@ -1,8 +1,6 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import type { Guard } from '../types';
-
 /**
  * Detects whether `value` is classified as a
  * [`Number`](https://mdn.io/Global_Objects/Number) primitive.
@@ -35,4 +33,4 @@ import type { Guard } from '../types';
 export function isNumber(value: unknown): value is number {
   return typeof value === 'number';
 }
-(isNumber as Guard).expectation = 'be a number';
+isNumber.expectation = 'be a number';

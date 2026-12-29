@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import { _typedArrayName, type Guard } from '@openinf/util-core';
+import { _typedArrayName } from '@openinf/util-core';
 
 // oxlint-disable-next-line typescript/unbound-method -- it does not read `this`.
 const { isView } = ArrayBuffer;
@@ -25,4 +25,4 @@ const { isView } = ArrayBuffer;
 export function isDataView(value: unknown): value is DataView {
   return isView(value) && _typedArrayName(value) === undefined;
 }
-(isDataView as Guard).expectation = 'be a DataView object';
+isDataView.expectation = 'be a DataView object';

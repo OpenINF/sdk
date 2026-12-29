@@ -3,7 +3,6 @@
 
 // Adapted from jQuery
 
-import type { Guard } from '@openinf/util-core';
 import { isArray, isFunction, isNullish } from '@openinf/util-core';
 
 /**
@@ -45,4 +44,4 @@ export function isArrayLike(value: unknown): value is ArrayLike<unknown> {
     length <= Number.MAX_SAFE_INTEGER
   );
 }
-(isArrayLike as Guard).expectation = 'be array-like';
+isArrayLike.expectation = 'be array-like';

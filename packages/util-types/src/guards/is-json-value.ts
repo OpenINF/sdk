@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import { _isPlainObject, type Guard } from '@openinf/util-core';
+import { _isPlainObject } from '@openinf/util-core';
 
 /**
  * A value that JSON can hold.
@@ -127,4 +127,4 @@ export function isJSONValue(value: unknown): value is JSONValue {
     return false;
   }
 }
-(isJSONValue as Guard).expectation = 'be a JSON value';
+isJSONValue.expectation = 'be a JSON value';

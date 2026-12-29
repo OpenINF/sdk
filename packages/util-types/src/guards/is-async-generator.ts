@@ -3,7 +3,7 @@
 
 // Missing from Node.js
 
-import { isObjectLike, type Guard } from '@openinf/util-core';
+import { isObjectLike } from '@openinf/util-core';
 
 import { _methodCheck } from '../_internal/_method-check';
 
@@ -44,4 +44,4 @@ const matches = _methodCheck('AsyncGenerator', [
 export function isAsyncGenerator(value: unknown): value is AsyncGenerator {
   return isObjectLike(value) && matches(value);
 }
-(isAsyncGenerator as Guard).expectation = 'be an AsyncGenerator object';
+isAsyncGenerator.expectation = 'be an AsyncGenerator object';

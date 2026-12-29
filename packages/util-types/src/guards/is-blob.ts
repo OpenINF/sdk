@@ -1,8 +1,6 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import type { Guard } from '@openinf/util-core';
-
 import { _hostObjectCheck } from '../_internal/_host-object-check';
 import type { HostInstance } from '../types';
 
@@ -29,4 +27,4 @@ const check = _hostObjectCheck('Blob', 'size', 'get');
 export function isBlob(value: unknown): value is HostInstance<'Blob'> {
   return check(value);
 }
-(isBlob as Guard).expectation = 'be a Blob object';
+isBlob.expectation = 'be a Blob object';

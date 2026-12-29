@@ -3,7 +3,7 @@
 
 // Missing from Node.js
 
-import { isObjectLike, type Guard } from '@openinf/util-core';
+import { isObjectLike } from '@openinf/util-core';
 
 import { _methodCheck } from '../_internal/_method-check';
 
@@ -38,5 +38,4 @@ const matches = _methodCheck('RegExp String Iterator', [
 export function isRegExpStringIterator(value: unknown): boolean {
   return isObjectLike(value) && matches(value);
 }
-(isRegExpStringIterator as Guard).expectation =
-  'be a RegExp String Iterator object';
+isRegExpStringIterator.expectation = 'be a RegExp String Iterator object';

@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import type { AnyFunction, Guard } from '../types';
+import type { AnyFunction } from '../types';
 
 /**
  * Detects whether `value` is classified as a
@@ -30,4 +30,4 @@ import type { AnyFunction, Guard } from '../types';
 export function isFunction(value: unknown): value is AnyFunction {
   return typeof value === 'function';
 }
-(isFunction as Guard).expectation = 'be a Function object';
+isFunction.expectation = 'be a Function object';

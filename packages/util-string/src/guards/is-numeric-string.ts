@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import type { Guard, Tagged } from '@openinf/util-core';
+import type { Tagged } from '@openinf/util-core';
 
 /**
  * A string that `Number` reads as a number.
@@ -38,4 +38,4 @@ export function isNumericString(value: unknown): value is NumericString {
     !Number.isNaN(Number(value))
   );
 }
-(isNumericString as Guard).expectation = 'be a numeric string';
+isNumericString.expectation = 'be a numeric string';

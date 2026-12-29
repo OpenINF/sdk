@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import type { Guard, Tagged } from '@openinf/util-core';
+import type { Tagged } from '@openinf/util-core';
 
 /**
  * A string that `JSON.parse` can read.
@@ -38,4 +38,4 @@ export function isJSONString(value: unknown): value is JSONString {
     return false;
   }
 }
-(isJSONString as Guard).expectation = 'be a JSON string';
+isJSONString.expectation = 'be a JSON string';

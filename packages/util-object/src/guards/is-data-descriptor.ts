@@ -1,8 +1,6 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import type { Guard } from '@openinf/util-core';
-
 import type { DataDescriptor } from '../types';
 
 /**
@@ -45,4 +43,4 @@ export function isDataDescriptor(value: unknown): value is DataDescriptor {
       typeof descriptor['configurable'] === 'boolean')
   );
 }
-(isDataDescriptor as Guard).expectation = 'be a valid data property descriptor';
+isDataDescriptor.expectation = 'be a valid data property descriptor';

@@ -3,7 +3,7 @@
 
 // Missing from Node.js
 
-import { isObjectLike, type Guard } from '@openinf/util-core';
+import { isObjectLike } from '@openinf/util-core';
 
 import { _methodCheck } from '../_internal/_method-check';
 
@@ -35,4 +35,4 @@ const matches = _methodCheck('Array Iterator', ['next', Symbol.iterator]);
 export function isArrayIterator(value: unknown): boolean {
   return isObjectLike(value) && matches(value);
 }
-(isArrayIterator as Guard).expectation = 'be an Array Iterator object';
+isArrayIterator.expectation = 'be an Array Iterator object';

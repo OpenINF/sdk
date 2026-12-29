@@ -2,7 +2,7 @@
 // This code is available under the MIT license found in the LICENSE file.
 
 import { isNumber } from '@openinf/util-core';
-import type { Guard, Tagged } from '@openinf/util-core';
+import type { Tagged } from '@openinf/util-core';
 
 /**
  * A number that is finite.
@@ -35,4 +35,4 @@ export type FiniteNumber = Tagged<number, '__FiniteNumber__'>;
 export function isFiniteNumber(value: unknown): value is FiniteNumber {
   return isNumber(value) && Number.isFinite(value);
 }
-(isFiniteNumber as Guard).expectation = 'be a finite number';
+isFiniteNumber.expectation = 'be a finite number';

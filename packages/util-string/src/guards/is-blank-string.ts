@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import type { Guard, Tagged } from '@openinf/util-core';
+import type { Tagged } from '@openinf/util-core';
 
 /**
  * A string that is empty or has only whitespace in it.
@@ -34,4 +34,4 @@ export type BlankString = Tagged<string, '__BlankString__'>;
 export function isBlankString(value: unknown): value is BlankString {
   return typeof value === 'string' && value.trim() === '';
 }
-(isBlankString as Guard).expectation = 'be a blank string';
+isBlankString.expectation = 'be a blank string';

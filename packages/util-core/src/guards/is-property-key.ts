@@ -1,8 +1,6 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import type { Guard } from '../types';
-
 /**
  * Detects whether `value` can be the key of a property as it stands: a string, a
  * number or a symbol. Any other value is turned into a string first.
@@ -28,4 +26,4 @@ export function isPropertyKey(value: unknown): value is PropertyKey {
     typeof value === 'symbol'
   );
 }
-(isPropertyKey as Guard).expectation = 'be a property key';
+isPropertyKey.expectation = 'be a property key';

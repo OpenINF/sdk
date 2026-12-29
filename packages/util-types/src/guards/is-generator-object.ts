@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import { isObjectLike, type Guard } from '@openinf/util-core';
+import { isObjectLike } from '@openinf/util-core';
 
 import { _methodCheck } from '../_internal/_method-check';
 
@@ -45,4 +45,4 @@ const matches = _methodCheck('Generator', [
 export function isGeneratorObject(value: unknown): value is Generator {
   return isObjectLike(value) && matches(value);
 }
-(isGeneratorObject as Guard).expectation = 'be a Generator object';
+isGeneratorObject.expectation = 'be a Generator object';

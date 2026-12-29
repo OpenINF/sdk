@@ -1,8 +1,6 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import type { Guard } from '../types';
-
 /**
  * Detects whether `value` is classified as a `Symbol` primitive.
  * @since 3.0.0
@@ -25,4 +23,4 @@ import type { Guard } from '../types';
 export function isSymbol(value: unknown): value is symbol {
   return typeof value === 'symbol';
 }
-(isSymbol as Guard).expectation = 'be a symbol';
+isSymbol.expectation = 'be a symbol';

@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import type { Guard, Tagged } from '@openinf/util-core';
+import type { Tagged } from '@openinf/util-core';
 
 /**
  * A string that is a complete URL.
@@ -40,4 +40,4 @@ export function isURLString(value: unknown): value is URLString {
     return false;
   }
 }
-(isURLString as Guard).expectation = 'be a URL string';
+isURLString.expectation = 'be a URL string';

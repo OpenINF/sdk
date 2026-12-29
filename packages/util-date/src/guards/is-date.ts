@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import { _slotCheck, isObjectLike, type Guard } from '@openinf/util-core';
+import { _slotCheck, isObjectLike } from '@openinf/util-core';
 
 const hasSlot = _slotCheck(Date, 'getTime', 'value', 'isDate');
 
@@ -36,4 +36,4 @@ const hasSlot = _slotCheck(Date, 'getTime', 'value', 'isDate');
 export function isDate(value: unknown): value is Date {
   return isObjectLike(value) && hasSlot(value);
 }
-(isDate as Guard).expectation = 'be a Date object';
+isDate.expectation = 'be a Date object';

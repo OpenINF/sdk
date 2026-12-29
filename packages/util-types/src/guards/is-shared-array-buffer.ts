@@ -1,12 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import {
-  _globals,
-  _slotCheck,
-  isObjectLike,
-  type Guard,
-} from '@openinf/util-core';
+import { _globals, _slotCheck, isObjectLike } from '@openinf/util-core';
 
 const hasSlot = _slotCheck(
   _globals['SharedArrayBuffer'],
@@ -38,4 +33,4 @@ export function isSharedArrayBuffer(
 ): value is SharedArrayBuffer {
   return isObjectLike(value) && hasSlot(value);
 }
-(isSharedArrayBuffer as Guard).expectation = 'be a SharedArrayBuffer object';
+isSharedArrayBuffer.expectation = 'be a SharedArrayBuffer object';
