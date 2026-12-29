@@ -44,3 +44,4 @@ export function isIterable(value: unknown): boolean {
   }
 }
 isIterable.expectation = 'be iterable';
+isIterable.jsonSchema = { type: 'array' };

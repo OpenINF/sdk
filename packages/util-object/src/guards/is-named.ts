@@ -37,3 +37,8 @@ export function isNamed(value: unknown): value is Named {
   );
 }
 isNamed.expectation = 'be named';
+isNamed.jsonSchema = {
+  type: 'object',
+  properties: { name: { type: 'string' } },
+  required: ['name'],
+};

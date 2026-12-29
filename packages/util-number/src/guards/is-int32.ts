@@ -32,3 +32,8 @@ export function isInt32(value: unknown): value is Int32 {
   return typeof value === 'number' && value === (value | 0);
 }
 isInt32.expectation = 'be an Int32';
+isInt32.jsonSchema = {
+  type: 'integer',
+  minimum: -2147483648,
+  maximum: 2147483647,
+};

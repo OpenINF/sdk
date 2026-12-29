@@ -45,3 +45,4 @@ export function isFalsy(value: unknown): boolean {
   return !value;
 }
 isFalsy.expectation = 'be a falsy value';
+isFalsy.jsonSchema = { enum: [null, false, 0, ''] };

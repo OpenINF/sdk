@@ -65,6 +65,52 @@ const result = schema['~standard'].validate({
 result.issues?.map(({ path }) => path.join('.')); // ↪ ['state', 'tags.0']
 ```
 
+### Using a guard as the input of an AI tool
+
+The same schema gives a [JSON Schema](https://json-schema.org), which tells a
+language model what to send. So it can be the `inputSchema` of a tool in any
+toolkit that takes a
+[Standard JSON Schema](https://standardschema.dev/json-schema). A call that does
+not fit is answered with what was expected, and where:
+
+```ts
+import {
+  hasInterface,
+  isNumber,
+  isString,
+  optional,
+  toStandardSchema,
+  withDescription,
+} from '@openinf/util-core';
+
+interface ForecastQuery {
+  city: string;
+  days?: number | undefined;
+}
+
+function isDays(value: unknown): value is number {
+  return isNumber(value) && value >= 1 && value <= 7;
+}
+isDays.expectation = 'be a number of days from 1 to 7';
+isDays.jsonSchema = { type: 'number', minimum: 1, maximum: 7 };
+
+const isForecastQuery = hasInterface<ForecastQuery>('ForecastQuery', {
+  city: withDescription(isString, 'The city, in English'),
+  days: optional(withDescription(isDays, 'How far to look ahead')),
+});
+
+const inputSchema = toStandardSchema(isForecastQuery);
+const { properties } = inputSchema['~standard'].jsonSchema.input({
+  target: 'draft-2020-12',
+});
+
+Object.keys(properties ?? {}); // ↪ ['city', 'days']
+```
+
+A guard of your own needs a `jsonSchema`, as `isDays` has here. The ones in the
+OpenINF packages have one, unless they are for something that JSON cannot hold,
+such as a `Date`. The guards that `not` makes have none either.
+
 ## What belongs here
 
 The parts of the ECMAScript specification that every other package is built on,
@@ -79,7 +125,8 @@ and nothing else:
    `isFunction` for IsCallable, with what every guard is made from: `Guard`,
    `Validator`, `HasExpectation`, `and`, `or`, `not`, `optional`, `isOneOf`,
    `isArrayOf`, `isTupleOf`, `isRecordOf`, `hasInterface`, `isAny` and
-   `isUnknown`. `toStandardSchema` hands a guard to other libraries.
+   `isUnknown`. `toStandardSchema` hands a guard to other libraries, and
+   `withDescription` tells them what a value is for.
 3. The types of the shared vocabulary: `Tag`, `Tagged`, `Comparable`,
    `Equatable`, `ComparisonResult`, `Narrowable`, `AnyFunction`,
    `AnyConstructor`, `AnyObject` and `Arrayish`.

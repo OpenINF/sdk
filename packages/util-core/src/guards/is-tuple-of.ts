@@ -37,6 +37,14 @@ export function isTupleOf(...guards: Guard[]): Guard<unknown[]> {
     `be an Array of ${guards.length} whose elements are to ${
       guards.map(_expectationOf).join(', then ') || 'be absent'
     }`;
+  isTuple.jsonSchema = (of, target) => ({
+    type: 'array',
+    ...(guards.length > 0 && {
+      [target === 'draft-07' ? 'items' : 'prefixItems']: guards.map(of),
+    }),
+    minItems: guards.length,
+    maxItems: guards.length,
+  });
   (isTuple as Composite)[_parts] = (value) =>
     Array.isArray(value) && value.length === guards.length
       ? guards.map((validator, key) => ({

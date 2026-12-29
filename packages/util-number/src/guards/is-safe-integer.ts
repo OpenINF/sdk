@@ -34,3 +34,8 @@ export function isSafeInteger(value: unknown): value is SafeInteger {
   return Number.isSafeInteger(value);
 }
 isSafeInteger.expectation = 'be a safe integer';
+isSafeInteger.jsonSchema = {
+  type: 'integer',
+  minimum: Number.MIN_SAFE_INTEGER,
+  maximum: Number.MAX_SAFE_INTEGER,
+};

@@ -60,3 +60,4 @@ export function isPlainObject(value: unknown): value is PlainObject {
   return _isPlainObject(value);
 }
 isPlainObject.expectation = 'be a plain object';
+isPlainObject.jsonSchema = { type: 'object' };

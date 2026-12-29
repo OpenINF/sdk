@@ -50,3 +50,4 @@ export function isPrimitive(value: unknown): value is Primitive {
   return value === null || !isObjectLike(value) ? true : false;
 }
 isPrimitive.expectation = 'be a primitive';
+isPrimitive.jsonSchema = { type: ['string', 'number', 'boolean', 'null'] };

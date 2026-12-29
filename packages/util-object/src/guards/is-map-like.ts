@@ -25,3 +25,4 @@ export function isMapLike<T = unknown>(
   return isObjectLike(value) && !Array.isArray(value);
 }
 isMapLike.expectation = 'be map-like';
+isMapLike.jsonSchema = { type: 'object' };

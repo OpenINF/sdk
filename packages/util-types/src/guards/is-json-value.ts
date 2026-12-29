@@ -128,3 +128,4 @@ export function isJSONValue(value: unknown): value is JSONValue {
   }
 }
 isJSONValue.expectation = 'be a JSON value';
+isJSONValue.jsonSchema = {};

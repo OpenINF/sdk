@@ -31,3 +31,4 @@ export function isNullish(value: unknown): value is Nullish {
   return value === null || value === undefined;
 }
 isNullish.expectation = 'be a nullish value';
+isNullish.jsonSchema = { type: 'null' };

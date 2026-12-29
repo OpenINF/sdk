@@ -4,6 +4,7 @@
 // Adapted from TypeShield
 // https://github.com/dtjohnson/typeshield/blob/master/src/guards/has-interface.ts
 
+import { _objectSchema } from '../_internal/_object-schema';
 import { _parts, type Composite } from '../_internal/_parts';
 import type { Guard, OptionalGuard, Validator } from '../types';
 import { isObjectLike } from './is-object-like';
@@ -247,6 +248,10 @@ export function hasInterface(
         : isOptional(validator)
     );
   guard.expectation = `implement '${interfaceName}'`;
+  guard.jsonSchema = (of) => ({
+    title: interfaceName,
+    ..._objectSchema(resolve(), of),
+  });
   (guard as Composite)[_parts] = (value) =>
     isObjectLike(value)
       ? resolve()

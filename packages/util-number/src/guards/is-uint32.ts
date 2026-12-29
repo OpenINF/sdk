@@ -32,3 +32,4 @@ export function isUint32(value: unknown): value is Uint32 {
   return typeof value === 'number' && value === value >>> 0;
 }
 isUint32.expectation = 'be a Uint32';
+isUint32.jsonSchema = { type: 'integer', minimum: 0, maximum: 4294967295 };

@@ -38,3 +38,4 @@ export function isObjectLike(value: unknown): value is ObjectLike {
   );
 }
 isObjectLike.expectation = 'be object-like';
+isObjectLike.jsonSchema = { type: ['object', 'array'] };

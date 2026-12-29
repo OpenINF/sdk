@@ -311,6 +311,7 @@ export function isTypedArrayName(name: unknown): name is TypedArrayTypeName {
   return typedArrayTypeNames.includes(name as TypedArrayTypeName);
 }
 isTypedArrayName.expectation = 'be a typed array type name';
+isTypedArrayName.jsonSchema = { type: 'string', enum: typedArrayTypeNames };
 
 /**
  * The tags `Object.prototype.toString` reports for the objects the ECMAScript
@@ -416,6 +417,7 @@ export function isObjectTypeName(name: unknown): name is ObjectTypeName {
   return objectTypeNames.includes(name as ObjectTypeName);
 }
 isObjectTypeName.expectation = 'be an object type name';
+isObjectTypeName.jsonSchema = { type: 'string', enum: objectTypeNames };
 
 /**
  * The names of the primitive types.
@@ -463,6 +465,7 @@ export function isPrimitiveTypeName(name: unknown): name is PrimitiveTypeName {
   return primitiveTypeNames.includes(name as PrimitiveTypeName);
 }
 isPrimitiveTypeName.expectation = 'be a primitive type name';
+isPrimitiveTypeName.jsonSchema = { type: 'string', enum: primitiveTypeNames };
 
 /**
  * The name of a built-in object type or of a primitive type.
@@ -510,6 +513,9 @@ export function isOfType<T extends TypeOfName>(
     value: unknown
   ): value is TypeOfNameMap[T] => typeof value === type;
   guard.expectation = `be of type '${type}'`;
+  if (type === 'boolean' || type === 'number' || type === 'string') {
+    guard.jsonSchema = { type };
+  }
   return guard;
 }
 
@@ -586,5 +592,8 @@ export function isObjectOfType<T extends ObjectTypeName>(
     value: unknown
   ): value is ObjectOfType<T> => getObjectType(value) === type;
   guard.expectation = `be an object of type '${type}'`;
+  if (type === 'Array' || type === 'Object') {
+    guard.jsonSchema = { type: type.toLowerCase() };
+  }
   return guard;
 }

@@ -47,3 +47,4 @@ export function isWellFormedString(value: unknown): value is WellFormedString {
   return typeof value === 'string' && apply(isWellFormed, value, []);
 }
 isWellFormedString.expectation = 'be a well-formed string';
+isWellFormedString.jsonSchema = { type: 'string' };

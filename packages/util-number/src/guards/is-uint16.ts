@@ -38,3 +38,4 @@ export function isUint16(value: unknown): value is Uint16 {
   );
 }
 isUint16.expectation = 'be a Uint16';
+isUint16.jsonSchema = { type: 'integer', minimum: 0, maximum: 65535 };

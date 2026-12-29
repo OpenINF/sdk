@@ -10,6 +10,17 @@ import type { Guard, Tagged } from '@openinf/util-core';
  */
 export type MatchingString = Tagged<string, '__MatchingString__'>;
 
+// JSON Schema has no flags, and reads every pattern as if it had `u`.
+function withoutFlags({ source, flags }: RegExp): string | undefined {
+  const areFlagsNeeded = !/^[dgu]*$/.test(flags);
+  if (areFlagsNeeded) return undefined;
+  try {
+    return new RegExp(source, 'u').source;
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * Creates a guard that tests if a string value matches `pattern`.
  *
@@ -18,6 +29,11 @@ export type MatchingString = Tagged<string, '__MatchingString__'>;
  * read a pattern, so that type is the same for every one. Where a value has to
  * pass two of these guards, or the match means something the type should say,
  * name a type of your own: `isMatch<SemVer>(/^\d+\.\d+\.\d+$/)`.
+ *
+ * The guard's JSON Schema has the pattern as well, unless a flag such as `i`
+ * changes what it means, because JSON Schema has no flags. It reads every pattern
+ * as if it had `u`. Add that flag to a pattern with a `.` or a negated class, and
+ * both count a character such as 😀 as one.
  * @since 3.0.0
  * @category Testing and Comparison Operations
  * @template T The type a matching string is refined to.
@@ -44,5 +60,9 @@ export function isMatch<T extends string = MatchingString>(
     return matcher.test(value);
   };
   guard.expectation = () => `match ${pattern.toString()}`;
+  guard.jsonSchema = () => {
+    const source = withoutFlags(matcher);
+    return { type: 'string', ...(source !== undefined && { pattern: source }) };
+  };
   return guard;
 }

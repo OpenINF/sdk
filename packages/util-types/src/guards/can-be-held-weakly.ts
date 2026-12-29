@@ -48,3 +48,4 @@ export function canBeHeldWeakly(value: unknown): boolean {
   );
 }
 canBeHeldWeakly.expectation = 'be an object or symbol that can be held weakly';
+canBeHeldWeakly.jsonSchema = { type: ['object', 'array'] };

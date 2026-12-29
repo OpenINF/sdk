@@ -53,6 +53,7 @@
     "assert",
     "utilities",
     "standard-schema",
+    "json-schema",
     "typescript"
   ],
   "files": [

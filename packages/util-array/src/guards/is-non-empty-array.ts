@@ -26,3 +26,4 @@ export function isNonEmptyArray(
   return Array.isArray(value) && value.length > 0;
 }
 isNonEmptyArray.expectation = 'be a non-empty array';
+isNonEmptyArray.jsonSchema = { type: 'array', minItems: 1 };

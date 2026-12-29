@@ -33,3 +33,4 @@ export function isOddInteger(value: unknown): value is OddInteger {
   return isInteger(value) && value % 2 !== 0;
 }
 isOddInteger.expectation = 'be an odd integer';
+isOddInteger.jsonSchema = { type: 'integer', not: { multipleOf: 2 } };

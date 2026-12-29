@@ -35,3 +35,4 @@ export function isPositiveInteger(value: unknown): value is PositiveInteger {
   return isInteger(value) && value > 0;
 }
 isPositiveInteger.expectation = 'be a positive integer';
+isPositiveInteger.jsonSchema = { type: 'integer', minimum: 1 };

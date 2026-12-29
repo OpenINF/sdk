@@ -39,3 +39,7 @@ export function isJSONString(value: unknown): value is JSONString {
   }
 }
 isJSONString.expectation = 'be a JSON string';
+isJSONString.jsonSchema = {
+  type: 'string',
+  contentMediaType: 'application/json',
+};

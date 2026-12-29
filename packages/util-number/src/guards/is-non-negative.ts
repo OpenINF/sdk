@@ -33,3 +33,4 @@ export function isNonNegative(value: unknown): value is NonNegative {
   return isNumber(value) && value >= 0;
 }
 isNonNegative.expectation = 'be a non-negative number';
+isNonNegative.jsonSchema = { type: 'number', minimum: 0 };

@@ -34,6 +34,10 @@ export function isRecordOf<T>(guard: Guard<T>): Guard<Record<string, T>> {
     _isPlainObject(value) && Object.values(value).every((item) => guard(item));
   isRecord.expectation = () =>
     `be a plain object whose every value is to ${_expectationOf(guard)}`;
+  isRecord.jsonSchema = (of) => ({
+    type: 'object',
+    additionalProperties: of(guard),
+  });
   (isRecord as Composite)[_parts] = (value) =>
     _isPlainObject(value)
       ? Object.entries(value).map(([key, item]) => ({

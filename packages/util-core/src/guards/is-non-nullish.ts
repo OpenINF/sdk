@@ -24,3 +24,4 @@ export function isNonNullish<T = unknown>(value: T): value is NonNullable<T> {
   return value !== null && value !== undefined;
 }
 isNonNullish.expectation = 'be a non-nullish value';
+isNonNullish.jsonSchema = { not: { type: 'null' } };

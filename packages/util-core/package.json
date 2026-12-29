@@ -50,6 +50,7 @@
     "branded-types",
     "runtime-validation",
     "standard-schema",
+    "json-schema",
     "typescript"
   ],
   "files": [

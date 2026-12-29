@@ -34,3 +34,4 @@ export function isNumber(value: unknown): value is number {
   return typeof value === 'number';
 }
 isNumber.expectation = 'be a number';
+isNumber.jsonSchema = { type: 'number' };

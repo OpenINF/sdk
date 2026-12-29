@@ -4,7 +4,7 @@
 // Adapted from TypeShield.
 
 import type { Guard, OptionalGuard, Validator } from '@openinf/util-core';
-import { isObjectLike } from '@openinf/util-core';
+import { _objectSchema, isObjectLike } from '@openinf/util-core';
 
 /**
  * Extract an object of types from an object of guards. A property that its guard
@@ -14,9 +14,11 @@ import { isObjectLike } from '@openinf/util-core';
  */
 export type ExtractProperties<T extends PropertyValidators> = {
   [TP in keyof T]: T[TP] extends Guard<infer U>
-    ? T[TP] extends Pick<OptionalGuard, 'isOptional'>
-      ? U | undefined
-      : U
+    ? | U
+      // In a union of guards, one that lets it be left out is enough.
+      | ([Extract<T[TP], Pick<OptionalGuard, 'isOptional'>>] extends [never]
+          ? never
+          : undefined)
     : unknown;
 };
 
@@ -70,6 +72,15 @@ export function hasProperties<T extends PropertyValidators>(
     });
   };
   (guard as Guard).expectation = 'have specified properties';
+  (guard as Guard).jsonSchema = (of) =>
+    _objectSchema(
+      Reflect.ownKeys(validators).map((key) => [
+        key,
+        // oxlint-disable-next-line typescript/no-unnecessary-type-assertion -- As above.
+        (validators as Record<PropertyKey, Validator>)[key]!,
+      ]),
+      of
+    );
 
   return guard;
 }

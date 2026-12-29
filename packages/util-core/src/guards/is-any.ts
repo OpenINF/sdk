@@ -21,3 +21,4 @@ export function isAny(_value: unknown): _value is any {
   return true;
 }
 isAny.expectation = 'be any value';
+isAny.jsonSchema = {};

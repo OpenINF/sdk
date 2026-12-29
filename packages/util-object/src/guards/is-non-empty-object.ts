@@ -36,3 +36,4 @@ export function isNonEmptyObject(value: unknown): value is NonEmptyObject {
   return isObjectLike(value) && !isEmptyObject(value);
 }
 isNonEmptyObject.expectation = 'be a non-empty object';
+isNonEmptyObject.jsonSchema = { type: 'object', minProperties: 1 };

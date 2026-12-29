@@ -28,3 +28,4 @@ export function isTruthy<T>(
   return Boolean(value);
 }
 isTruthy.expectation = 'be a truthy value';
+isTruthy.jsonSchema = { not: { enum: [null, false, 0, ''] } };

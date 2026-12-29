@@ -23,3 +23,4 @@ export function isDefined<T>(value: T | undefined | null | void): value is T {
   return value !== undefined && value !== null;
 }
 isDefined.expectation = 'not be undefined or null';
+isDefined.jsonSchema = { not: { type: 'null' } };

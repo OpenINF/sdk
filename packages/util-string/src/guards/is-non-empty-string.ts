@@ -34,3 +34,4 @@ export function isNonEmptyString(value: unknown): value is NonEmptyString {
   return typeof value === 'string' && value.length > 0;
 }
 isNonEmptyString.expectation = 'be a non-empty string';
+isNonEmptyString.jsonSchema = { type: 'string', minLength: 1 };
