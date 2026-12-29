@@ -34,6 +34,7 @@ import {
   isArrayOf,
   isOneOf,
   isString,
+  optional,
   toStandardSchema,
 } from '@openinf/util-core';
 
@@ -41,12 +42,14 @@ interface Article {
   title: string;
   state: 'draft' | 'published';
   tags: string[];
+  summary?: string | undefined;
 }
 
 const isArticle = hasInterface<Article>('Article', {
   title: isString,
   state: isOneOf('draft', 'published'),
   tags: isArrayOf(isString),
+  summary: optional(isString),
 });
 
 isArticle({ title: 'Hello', state: 'draft', tags: [] }); // ↪ true

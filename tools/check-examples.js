@@ -14,7 +14,8 @@
 //
 //   compiles -- against the packages as a consumer resolves them, from the
 //               built declarations rather than from source, so an example
-//               that only works inside the workspace fails here.
+//               that only works inside the workspace fails here. Once with
+//               only `strict` on, and once with what `tsc --init` writes.
 //   claims   -- a line ending `// ↪ <value>` is run, and the value compared
 //               against what the expression actually returns. A comment that
 //               is prose rather than a value is left alone, so `// ↪ narrowed,
@@ -390,28 +391,59 @@ fs.writeFileSync(
   )
 );
 
-const failures = [];
+// What `tsc --init` turns on besides `strict`. A project that starts today has
+// these, and an older one often does not, so an example has to compile both
+// ways.
+fs.writeFileSync(
+  path.join(scratch, 'tsconfig.init.json'),
+  JSON.stringify(
+    {
+      extends: './tsconfig.json',
+      compilerOptions: {
+        exactOptionalPropertyTypes: true,
+        isolatedModules: true,
+        moduleDetection: 'force',
+        noUncheckedIndexedAccess: true,
+        noUncheckedSideEffectImports: true,
+        verbatimModuleSyntax: true,
+      },
+    },
+    null,
+    2
+  )
+);
 
-try {
-  execFileSync(path.join(ROOT, 'node_modules', '.bin', 'tsc'), ['-p', '.'], {
-    cwd: scratch,
-    encoding: 'utf8',
-    stdio: 'pipe',
-  });
-} catch (error) {
-  const output = `${error.stdout ?? ''}${error.stderr ?? ''}`;
-  for (const line of output.split('\n').filter(Boolean)) {
-    const found = line.match(/^example(?<index>\d+)\.mts\((?<row>\d+),/);
-    if (found === null) {
-      failures.push(`  ${line}`);
-      continue;
+const failures = [];
+const tsc = path.join(ROOT, 'node_modules', '.bin', 'tsc');
+
+for (const config of ['tsconfig.json', 'tsconfig.init.json']) {
+  try {
+    execFileSync(tsc, ['-p', config], {
+      cwd: scratch,
+      encoding: 'utf8',
+      stdio: 'pipe',
+    });
+  } catch (error) {
+    const output = `${error.stdout ?? ''}${error.stderr ?? ''}`;
+    if (config === 'tsconfig.init.json') {
+      failures.push('  With the options that `tsc --init` writes:');
+    }
+    for (const line of output.split('\n').filter(Boolean)) {
+      const found = line.match(/^example(?<index>\d+)\.mts\((?<row>\d+),/);
+      if (found === null) {
+        failures.push(`  ${line}`);
+        continue;
+      }
+
+      const block = blocks[Number(found.groups.index)];
+      const where = block
+        ? `${block.file}:${block.line + Number(found.groups.row) - 1}`
+        : line;
+      failures.push(`  ${where}\n      ${line.slice(line.indexOf(': ') + 2)}`);
     }
 
-    const block = blocks[Number(found.groups.index)];
-    const where = block
-      ? `${block.file}:${block.line + Number(found.groups.row) - 1}`
-      : line;
-    failures.push(`  ${where}\n      ${line.slice(line.indexOf(': ') + 2)}`);
+    // The other config would refuse most of these again.
+    break;
   }
 }
 

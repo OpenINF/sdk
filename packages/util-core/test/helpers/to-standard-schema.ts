@@ -12,6 +12,7 @@ import {
   isRecordOf,
   isString,
   isTupleOf,
+  isUndefined,
   optional,
   or,
   toStandardSchema,
@@ -86,10 +87,30 @@ describe(toStandardSchema.name, () => {
   });
 
   it('should ask for a missing property, also one that may be undefined', () => {
+    const isHolder = hasInterface('Holder', {
+      name: isString,
+      value: or(isString, isUndefined),
+    });
+    assert.deepStrictEqual(issues(isHolder, {}), [
+      ['name', 'be a string'],
+      ['value', 'be present'],
+    ]);
+  });
+
+  it('should not ask for a property that may be left out', () => {
     assert.deepStrictEqual(issues(isUser, { tags: [], scores: {} }), [
       ['name', 'be a string'],
-      ['at', 'be present'],
     ]);
+
+    // The type that a library gives its own callers, such as those of a tRPC
+    // procedure, lets them leave it out as well.
+    const schema = toStandardSchema(isUser)['~standard'];
+    const input: NonNullable<(typeof schema)['types']>['input'] = {
+      name: 'Ada',
+      tags: [],
+      scores: {},
+    };
+    assert.strictEqual(schema.validate(input).issues, undefined);
   });
 
   it('should report on a value that contains itself', () => {
@@ -98,7 +119,7 @@ describe(toStandardSchema.name, () => {
       next?: Node | undefined;
       last?: Node | undefined;
     }
-    const isNode: Guard<Required<Node>> = hasInterface<Node>('Node', () => ({
+    const isNode: Guard<Node> = hasInterface<Node>('Node', () => ({
       name: isString,
       next: optional(isNode),
       last: optional(isNode),

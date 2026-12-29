@@ -69,6 +69,18 @@ export type Guard<T = unknown> = ((value: unknown) => value is T) &
   HasExpectation;
 
 /**
+ * A guard for a property that may be left out, as {@link optional} makes one.
+ * It narrows to `T` or `undefined`, which is what reading such a property gives.
+ * @since 3.1.0
+ * @category Testing and Comparison Operations
+ * @template T The type of the property when it is there.
+ */
+export interface OptionalGuard<T = unknown> extends Guard<T | undefined> {
+  /** Lets a guard for objects accept one without the property. */
+  readonly isOptional: true;
+}
+
+/**
  * The type a guard narrows to, so that a guard can be the only place where a
  * type is written.
  * @since 3.0.0
