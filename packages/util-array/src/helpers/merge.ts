@@ -20,7 +20,7 @@
  * first; // ↪ [1, 2, 3, 4]
  * ```
  */
-export function merge(first: unknown[], second: unknown[]): unknown[] {
+export function merge(first: unknown[], second: readonly unknown[]): unknown[] {
   const len = +second.length;
   let j = 0,
     i = first.length;

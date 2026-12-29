@@ -25,4 +25,12 @@ describe(InvalidReturnTypeError.name, () => {
       () => new InvalidReturnTypeError(42 as unknown as string, 'string', 42)
     );
   });
+
+  it('should accept a readonly list of types', () => {
+    const expected = ['string', 'number'] as const;
+    assert.match(
+      new InvalidReturnTypeError('f', expected, true).message,
+      /one of type .string. or .number./
+    );
+  });
 });

@@ -23,13 +23,13 @@
  * keys.includes('toString'); // ↪ true
  * ```
  */
-export function getAllKeys(obj: Record<string, unknown>): string[] {
+export function getAllKeys(obj: object): string[] {
   const result: string[] = [];
   // Membership is tracked in a Set while order comes from `result`. Testing
   // the array itself, as `pushIfUnique` does, scans it again for every name
   // and would make this quadratic in the number of keys.
   const seen = new Set<string>();
-  let current: Record<string, unknown> | null = obj;
+  let current: object | null = obj;
 
   while (current !== null) {
     const names = Object.getOwnPropertyNames(current);
@@ -39,7 +39,7 @@ export function getAllKeys(obj: Record<string, unknown>): string[] {
         result.push(name);
       }
     }
-    current = Object.getPrototypeOf(current) as Record<string, unknown> | null;
+    current = Object.getPrototypeOf(current) as object | null;
   }
 
   return result;

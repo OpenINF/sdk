@@ -35,7 +35,12 @@ export * from './guards/or';
 // use, which is why its declarations are marked private and left out of the
 // API reference.
 export { _getPropertyDescriptor } from './_internal/_get-property-descriptor';
-export { _globals, _hostCheck, _slotCheck } from './_internal/_slot-check';
+export {
+  _globals,
+  _hostCheck,
+  _slotCheck,
+  _slotReader,
+} from './_internal/_slot-check';
 export { _hasMethod } from './_internal/_has-method';
 export { _tagTester } from './_internal/_tag-tester';
 export { _issuesOf } from './_internal/_issues-of';

@@ -21,4 +21,9 @@ describe(merge.name, () => {
   it('should handle an empty second array', () => {
     assert.deepStrictEqual(merge([1, 2], []), [1, 2]);
   });
+
+  it('should append a readonly array', () => {
+    const second: readonly number[] = Object.freeze([2, 3]);
+    assert.deepStrictEqual(merge([1], second), [1, 2, 3]);
+  });
 });

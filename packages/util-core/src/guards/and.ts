@@ -4,7 +4,7 @@
 // Adapted from TypeShield
 // https://github.com/dtjohnson/typeshield/blob/master/src/guards/and.ts
 
-import { _expectationOf } from '../_internal/_expectation-of';
+import { _describeJoined } from '../_internal/_expectation-of';
 import { _parts, type Composite } from '../_internal/_parts';
 import type { Guard, Validator } from '../types';
 
@@ -49,7 +49,7 @@ export function and(...validators: Validator[]): Validator;
 export function and(...guards: Validator[]): Validator {
   const guard: Validator = (value: unknown): boolean =>
     guards.every((g) => g(value));
-  guard.expectation = () => guards.map(_expectationOf).join(' and ');
+  _describeJoined(guard, guards, 'and');
   (guard as Composite)[_parts] = (value) =>
     guards.map((validator) => ({ validator, value }));
   return guard;

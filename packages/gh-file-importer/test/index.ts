@@ -700,6 +700,33 @@ describe('GhFileImporter', () => {
       }
     });
 
+    it('should not mix two imports that are written to one file', async () => {
+      const long = 'a'.repeat(20);
+      mock.method(
+        globalThis,
+        'fetch',
+        (async (input) =>
+          new Response(String(input).includes('/long/') ? long : 'b')) as Fetch
+      );
+      const { GhFileImporter } = freshRequire('../src/index');
+
+      const destDir = await mkdtemp(pathJoin(tmpdir(), 'gh-file-importer-'));
+      try {
+        const importer = new GhFileImporter({ destDir, logLevel: 'error' });
+        // Which import is last varies, so one round proves little.
+        for (let round = 0; round < 100; round += 1) {
+          const [written] = await Promise.all([
+            importer.importUrl('https://example.com/long/README.md'),
+            importer.importUrl('https://example.com/short/README.md'),
+          ]);
+          const contents = await readFile(written, 'utf-8');
+          assert.ok(contents === long || contents === 'b', contents);
+        }
+      } finally {
+        await rm(destDir, { recursive: true, force: true });
+      }
+    });
+
     it('should create a destination directory that does not exist yet', async () => {
       // The physical root has to be resolved to be compared against, and
       // resolving one that is not there is an `ENOENT`. Importing into a

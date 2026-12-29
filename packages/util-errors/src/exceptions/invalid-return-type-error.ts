@@ -24,7 +24,7 @@ export class InvalidReturnTypeError extends NodeTypeError {
    */
   public constructor(
     funcName: string,
-    expected: string[] | string,
+    expected: string | readonly string[],
     value: unknown
   ) {
     assert(

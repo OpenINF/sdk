@@ -3,14 +3,14 @@
 
 import type { Validator } from '@openinf/util-core';
 
-import { _compareRelational } from '../_internal/_compare-relational';
+import { _compare } from '../_internal/_compare';
 import { _stringifyValue } from '../_internal/_stringify-value';
-import { isComparable } from './is-comparable';
 
 /**
  * Creates a validator that tests if a value is greater than `expected`. If the
  * value implements {@link @openinf/util!Comparable | Comparable}, its `compareTo` method is used;
- * otherwise, strings, numbers, or bigints of the same type are compared.
+ * otherwise, strings, numbers, or bigints of the same type are compared. A
+ * `compareTo` that throws answers `false`.
  * @since 3.0.0
  * @category Testing and Comparison Operations
  * @param expected The value to compare against.
@@ -27,10 +27,10 @@ import { isComparable } from './is-comparable';
  * ```
  */
 export function isGreaterThan(expected: unknown): Validator {
-  const validator: Validator = (value: unknown): boolean =>
-    isComparable(value)
-      ? value.compareTo(expected) === 1
-      : _compareRelational(value, expected) === 1;
+  const validator: Validator = (value: unknown): boolean => {
+    const result = _compare(value, expected);
+    return typeof result === 'number' && result > 0;
+  };
   validator.expectation = () => `be greater than ${_stringifyValue(expected)}`;
   return validator;
 }

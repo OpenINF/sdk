@@ -15,7 +15,10 @@ import { AssertionError } from '../errors/assertion-error';
 export function fail(message?: string, stackStartFn?: AnyFunction): never {
   const error = new AssertionError(message ?? 'Assertion failed');
   if (stackStartFn) {
-    Error.captureStackTrace(error, stackStartFn);
+    // Older versions of Firefox have no such method.
+    (
+      Error as { captureStackTrace?: typeof Error.captureStackTrace }
+    ).captureStackTrace?.(error, stackStartFn);
   }
   throw error;
 }

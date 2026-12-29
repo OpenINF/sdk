@@ -51,7 +51,7 @@ export class OutOfRangeError extends NodeRangeError {
       }
       received += 'n';
     } else {
-      received = _inspect(input);
+      received = _inspect(input, { breakLength: Infinity });
     }
     msg += ` It must be ${range}. Received ${received}`;
 

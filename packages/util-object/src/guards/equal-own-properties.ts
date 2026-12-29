@@ -2,6 +2,7 @@
 // This code is available under the MIT license found in the LICENSE file.
 
 import { _equateValues } from '../_internal/_equate-values';
+import type { _StringKeyed, _ValueOf } from '../_internal/_string-keyed';
 import { hasOwn } from './has-own';
 
 /**
@@ -21,6 +22,16 @@ import { hasOwn } from './has-own';
  * equalOwnProperties({ a: 'x' }, { a: 'X' }, (l, r) => l.toLowerCase() === r.toLowerCase()); // ↪ true
  * ```
  */
+export function equalOwnProperties<T>(
+  left: Record<string, T> | undefined,
+  right: Record<string, T> | undefined,
+  equalityComparer?: (a: T, b: T) => boolean
+): boolean;
+export function equalOwnProperties<T extends _StringKeyed>(
+  left: T | undefined,
+  right: T | undefined,
+  equalityComparer?: (a: _ValueOf<T>, b: _ValueOf<T>) => boolean
+): boolean;
 export function equalOwnProperties<T>(
   left: Record<string, T> | undefined,
   right: Record<string, T> | undefined,

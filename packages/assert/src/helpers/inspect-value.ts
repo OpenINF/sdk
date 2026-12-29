@@ -3,7 +3,10 @@
 
 import { _inspect } from '@openinf/util-core';
 
-import { _exceedsDisplayBudget } from '../_internal/_exceeds-display-budget';
+import {
+  _exceedsDisplayBudget,
+  DISPLAY_BUDGET,
+} from '../_internal/_exceeds-display-budget';
 import { _showTemporal } from '../_internal/_show-temporal';
 
 export function inspectValue(
@@ -21,7 +24,7 @@ export function inspectValue(
     // one of them, which takes exponentially more time and memory than the
     // graph itself.
     depth: tooBig ? 0 : 1000,
-    maxArrayLength: Infinity,
+    maxArrayLength: tooBig ? DISPLAY_BUDGET : Infinity,
     // Assert compares only enumerable properties (with a few exceptions).
     showHidden: false,
     // Assert does not detect proxies currently.

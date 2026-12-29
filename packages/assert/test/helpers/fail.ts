@@ -18,4 +18,18 @@ describe(fail.name, () => {
   it('should throw an instance of AssertionError', () => {
     assert.throws(() => fail('boom'), AssertionError);
   });
+
+  it('should throw it where there is no captureStackTrace', () => {
+    const { captureStackTrace } = Error;
+    let thrown: unknown;
+    Reflect.deleteProperty(Error, 'captureStackTrace');
+    try {
+      fail('boom', fail);
+    } catch (error) {
+      thrown = error;
+    } finally {
+      Error.captureStackTrace = captureStackTrace;
+    }
+    assert.ok(thrown instanceof AssertionError);
+  });
 });

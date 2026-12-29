@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import { _expectationOf } from '../_internal/_expectation-of';
+import { _partialExpectationOf } from '../_internal/_expectation-of';
 import type { HasExpectation, Tag, Validator } from '../types';
 import type { Primitive } from './is-primitive';
 
@@ -70,6 +70,6 @@ export function not<T>(
 export function not(validator: Validator): Validator;
 export function not(validator: Validator): Validator {
   const negated: Validator = (value: unknown): boolean => !validator(value);
-  negated.expectation = () => `not ${_expectationOf(validator)}`;
+  negated.expectation = () => `not ${_partialExpectationOf(validator)}`;
   return negated;
 }

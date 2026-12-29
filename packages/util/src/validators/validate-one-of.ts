@@ -3,19 +3,22 @@
 
 // Adapted from Node.js
 
-import { isString } from '@openinf/util-core';
+import { _inspect, isString } from '@openinf/util-core';
 import { InvalidArgValueError } from '@openinf/util-errors';
 import { curlyQuote } from '@openinf/util-text';
 
 import { assertValue } from '../helpers/assert-value';
 
 /**
- * Quotes a string the way the error messages do, and leaves the rest.
+ * Quotes a string the way the error messages do, and writes the rest so that
+ * values of different types can be told apart.
  * @param value The value to describe.
  * @returns The value as it should read in a message.
  */
 function describe(value: unknown): string {
-  return isString(value) ? curlyQuote(value) : String(value);
+  return isString(value)
+    ? curlyQuote(value)
+    : _inspect(value, { breakLength: Infinity, compact: true });
 }
 
 /**

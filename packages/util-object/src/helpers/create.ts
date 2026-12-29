@@ -1,6 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
+import type { _StringKeyed } from '../_internal/_string-keyed';
 import { deepAssign } from './deep-assign';
 
 /**
@@ -26,8 +27,8 @@ import { deepAssign } from './deep-assign';
  * ```
  */
 export function create(
-  prototype: null | undefined | Record<string, unknown>,
-  properties?: null | Record<string, unknown>
+  prototype: null | undefined | object,
+  properties?: null | _StringKeyed
 ): Record<string, unknown> {
   const result = Object.create(prototype ?? null) as Record<string, unknown>;
   return properties ? deepAssign(result, properties) : result;

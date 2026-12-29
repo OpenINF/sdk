@@ -22,4 +22,9 @@ describe(indexInArray.name, () => {
   it('should respect the starting index', () => {
     assert.strictEqual(indexInArray(1, [1, 2, 1], 1), 2);
   });
+
+  it('should search a readonly array', () => {
+    const letters: readonly string[] = Object.freeze(['a', 'b']);
+    assert.strictEqual(indexInArray('b', letters, 0), 1);
+  });
 });

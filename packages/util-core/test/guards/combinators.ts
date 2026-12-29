@@ -126,6 +126,35 @@ describe(not.name, () => {
     assert.strictEqual(expectationOf(not(isNumber)), 'not be a number');
     assert.strictEqual(expectationOf(not(unnamed)), 'not be valid');
   });
+
+  it('should show what each word applies to', () => {
+    const either = or(isString, isNumber);
+    assert.strictEqual(
+      expectationOf(not(either)),
+      'not (be a string or be a number)'
+    );
+    assert.strictEqual(
+      expectationOf(and(either, unnamed)),
+      '(be a string or be a number) and be valid'
+    );
+    assert.strictEqual(
+      expectationOf(not(and(either))),
+      'not (be a string or be a number)'
+    );
+    assert.strictEqual(
+      expectationOf(or(and(and(isString, isNumber)), unnamed)),
+      '(be a string and be a number) or be valid'
+    );
+    assert.strictEqual(
+      expectationOf(optional(and(isString, isNumber))),
+      '(be a string and be a number) or be undefined'
+    );
+    assert.strictEqual(
+      expectationOf(optional(either)),
+      'be a string or be a number or be undefined'
+    );
+    assert.strictEqual(expectationOf(not(or(isString))), 'not be a string');
+  });
 });
 
 describe('not, given an unknown value', () => {
@@ -290,5 +319,6 @@ describe(isOneOf.name, () => {
       expectationOf(isOneOf(Symbol('s'))),
       'be one of Symbol(s)'
     );
+    assert.strictEqual(expectationOf(isOneOf(1, 1n)), 'be one of 1, 1n');
   });
 });

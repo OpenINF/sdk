@@ -2,6 +2,7 @@
 // This code is available under the MIT license found in the LICENSE file.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { runInNewContext } from 'node:vm';
 
 import { _exceedsDisplayBudget } from '../../src/_internal/_exceeds-display-budget';
 import { _stringifyValue } from '../../src/_internal/_stringify-value';
@@ -11,10 +12,10 @@ import { AssertionError } from '../../src/errors/assertion-error';
 import { inspectValue } from '../../src/helpers/inspect-value';
 
 /** Two paths to one object at each of 40 levels: 2 ** 40 leaves shown. */
-function ladder(): unknown {
+function ladder(properties: Record<string, unknown> = {}): unknown {
   let node: unknown = { leaf: true };
   for (let level = 0; level < 40; level += 1) {
-    node = { left: node, right: node };
+    node = { ...properties, left: node, right: node };
   }
   return node;
 }
@@ -64,10 +65,11 @@ describe(_exceedsDisplayBudget.name, () => {
     ]);
     Object.defineProperty(map, 'size', { value: 0 });
     assert.strictEqual(_exceedsDisplayBudget(map, 3), true);
-    assert.strictEqual(
-      _exceedsDisplayBudget(new DataView(new ArrayBuffer(8)), 0),
-      false
-    );
+    const bytes = new ArrayBuffer(8);
+    for (const value of [bytes, new DataView(bytes)]) {
+      assert.strictEqual(_exceedsDisplayBudget(value, 8), false);
+      assert.strictEqual(_exceedsDisplayBudget(value, 7), true);
+    }
   });
 
   it('should keep counting past a node that cannot be read', () => {
@@ -147,6 +149,21 @@ describe('describing a graph that shares one object along many paths', () => {
     assert.match(shown, /left: \[Object\]/);
   });
 
+  it('should be as quick for objects with the names a built-in has', () => {
+    for (const name of ['size', 'byteLength', 'length']) {
+      const shown = quickly(() => _stringifyValue(ladder({ [name]: 1 })));
+      assert.match(shown, /left: \[Object\]/);
+    }
+  });
+
+  it('should cut a wide value short in _stringifyValue', () => {
+    for (const value of [
+      new Uint8Array(50_000_000).buffer,
+      new Uint8Array(5e7),
+    ])
+      assert.ok(quickly(() => _stringifyValue(value)).length < 1_000_000);
+  });
+
   it('should still fail assertEqual promptly', () => {
     quickly(() =>
       assert.throws(() => assertEqual(ladder(), ladder()), AssertionError)
@@ -169,5 +186,145 @@ describe('describing a graph that shares one object along many paths', () => {
         })
     );
     assert.match(error.message, /left: \[Object\]/);
+  });
+
+  it('should count the properties of an object that only inherits from a built-in', () => {
+    for (const { prototype } of [ArrayBuffer, DataView, Map, Set, Uint8Array]) {
+      const value = Object.assign(Object.create(prototype) as object, { x: 1 });
+      assert.strictEqual(_exceedsDisplayBudget(value, 0), true);
+      assert.strictEqual(_exceedsDisplayBudget(value, 1), false);
+    }
+  });
+
+  it('should cut a built-in short that has lost its prototype', () => {
+    const orphan = (value: object): object =>
+      Object.setPrototypeOf(value, null) as object;
+    let maps = orphan(new Map([['leaf', 1]]));
+    let sets = orphan(new Set(['leaf']));
+    for (let level = 0; level < 40; level += 1) {
+      maps = orphan(
+        new Map([
+          ['left', maps],
+          ['right', maps],
+        ])
+      );
+      sets = orphan(new Set([sets, [sets]]));
+    }
+    const buffer = orphan(new ArrayBuffer(5_000_000));
+    for (const value of [maps, sets, buffer]) {
+      assert.ok(quickly(() => _stringifyValue(value)).length < 1_000_000);
+    }
+  });
+
+  it('should be quick for built-ins that share one object', () => {
+    type Pair = (left: unknown, right: unknown) => object;
+    const pairs: Pair[] = [
+      (left, right) => new Map([[left, right]]).set('right', right),
+      (left, right) => new Set([left, [right]]),
+      (left, right) => Object.assign(new ArrayBuffer(1), { left, right }),
+      (left, right) => Object.assign(new Uint8Array(1), { left, right }),
+      (left, right) => [new Error('no', { cause: [left, right] })],
+      (left, right) => [new AggregateError([left, right])],
+      (left, right) =>
+        Object.defineProperty([left, 0], 1, {
+          value: right,
+          enumerable: false,
+        }),
+    ];
+    for (const pair of pairs) {
+      let node: unknown = 'leaf';
+      for (let level = 0; level < 40; level += 1) node = pair(node, node);
+      quickly(() => _stringifyValue(node));
+    }
+  });
+
+  it('should not run a buffer accessor that a DataView defines', () => {
+    let runs = 0;
+    const view = Object.defineProperty(
+      new DataView(new ArrayBuffer(8)),
+      'buffer',
+      {
+        get(this: unknown) {
+          runs += 1;
+          return this;
+        },
+      }
+    );
+    assert.strictEqual(_exceedsDisplayBudget(view, 7), true);
+    assert.strictEqual(_exceedsDisplayBudget(view, 8), false);
+    assert.strictEqual(runs, 0);
+  });
+
+  it('should count the bytes of a shared buffer', () => {
+    assert.strictEqual(
+      _exceedsDisplayBudget(new SharedArrayBuffer(8), 7),
+      true
+    );
+  });
+
+  it('should count the bytes of a buffer every time it is reached', () => {
+    const buffer = new ArrayBuffer(10);
+    for (const shared of [buffer, new DataView(buffer), new Uint8Array(10)]) {
+      const value = [shared, shared];
+      assert.strictEqual(_exceedsDisplayBudget(value, 21), true);
+      assert.strictEqual(_exceedsDisplayBudget(value, 22), false);
+    }
+    const many = Array.from({ length: 50_000 }, () => buffer);
+    assert.strictEqual(_exceedsDisplayBudget(many), true);
+  });
+
+  it('should count a built-in of another realm', () => {
+    const cases: [string, number][] = [
+      ['new ArrayBuffer(8)', 8],
+      ['new SharedArrayBuffer(8)', 8],
+      ['new DataView(new ArrayBuffer(8))', 8],
+      ['new Uint8Array(8)', 8],
+      ['new Map([[1, 2], [3, 4]])', 4],
+      ['new Set([1, 2, 3])', 3],
+    ];
+    for (const [code, size] of cases) {
+      const value: unknown = runInNewContext(code);
+      assert.strictEqual(_exceedsDisplayBudget(value, size - 1), true, code);
+      assert.strictEqual(_exceedsDisplayBudget(value, size), false, code);
+    }
+  });
+
+  it('should count the properties of a proxy that refuses to be asked', () => {
+    const proxy = new Proxy(
+      { x: 1 },
+      {
+        has(): never {
+          throw new Error('no');
+        },
+      }
+    );
+    assert.strictEqual(_exceedsDisplayBudget(proxy, 0), true);
+    assert.strictEqual(_exceedsDisplayBudget(proxy, 1), false);
+  });
+
+  it('should not run an iterator that a collection defines', () => {
+    for (const collection of [new Map([[1, 2]]), new Set([1, 2])]) {
+      Object.defineProperty(collection, Symbol.iterator, {
+        *value() {
+          for (;;) yield [1, 2];
+        },
+      });
+      assert.strictEqual(_exceedsDisplayBudget(collection, 1), true);
+      assert.strictEqual(_exceedsDisplayBudget(collection, 2), false);
+    }
+  });
+
+  it('should count what a collection gains while it is counted', () => {
+    const map = new Map<number, number>();
+    const adds = new Proxy(
+      {},
+      {
+        ownKeys(): [] {
+          map.set(1, 2);
+          return [];
+        },
+      }
+    );
+    assert.strictEqual(_exceedsDisplayBudget([map, adds, map], 4), true);
   });
 });

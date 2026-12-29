@@ -19,6 +19,13 @@ describe(isEqualTo.name, () => {
     assert.strictEqual(guard('y'), false);
   });
 
+  it('should refuse a value that the equals method cannot take', () => {
+    const guard = isEqualTo(Buffer.from('a'));
+    assert.strictEqual(guard('a'), false);
+    assert.strictEqual(guard(undefined), false);
+    assert.strictEqual(guard(Buffer.from('a')), true);
+  });
+
   it('should describe an expected value String cannot convert', () => {
     const { expectation } = isEqualTo(Object.create(null));
     assert.strictEqual(typeof expectation, 'function');

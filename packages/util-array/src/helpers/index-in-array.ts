@@ -22,7 +22,7 @@ import { isNullish } from '@openinf/util-core';
  */
 export function indexInArray(
   elem: unknown,
-  arr: unknown[] | null | undefined,
+  arr: readonly unknown[] | null | undefined,
   i: number
 ): number {
   return isNullish(arr) ? -1 : Array.prototype.indexOf.call(arr, elem, i);
