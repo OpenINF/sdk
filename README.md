@@ -27,15 +27,21 @@ a plain `boolean` narrows nothing, and carries none.
 ```ts
 import { and, isInteger, isPositive } from '@openinf/util';
 
-isInteger.expectation; // ↪ 'be an integer'
-
 const isPositiveInteger = and(isInteger, isPositive);
 
 isPositiveInteger(3); // ↪ true
 isPositiveInteger(-3); // ↪ false
+```
 
-// Composition composes the specification too.
-isPositiveInteger.expectation(); // ↪ 'be an integer and be a positive number'
+Composition composes the specification too:
+
+```ts
+import { assertValue } from '@openinf/assert';
+import { and, isInteger, isPositive } from '@openinf/util';
+
+assertValue(and(isInteger, isPositive), -3, 'count');
+// ↪ AssertionError: Expected “count” to be an integer and be a positive
+//   number but received: -3
 ```
 
 Which is what makes the validators worth using: the message is derived, not
