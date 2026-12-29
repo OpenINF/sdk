@@ -100,9 +100,9 @@ jobs:
   # The build job runs on the repository's toolchain, the newest LTS. The
   # published packages promise every Node.js line still in an LTS window, so
   # their tests, and a load of each built entry point, run again on the oldest
-  # release `engines.node` admits and on the newest release of that line.
+  # release `engines.node` admits and on the newest release of each older line.
   # Installing and building stay on the toolchain, which the repository's own
-  # tooling needs; only the packages are held to the older line.
+  # tooling needs; only the packages are held to the older lines.
   supported-node:
     name: test (Node.js ${{ matrix.node }})
     runs-on: ubuntu-latest
@@ -111,7 +111,7 @@ jobs:
       matrix:
         # Keep the first entry equal to the floor in
         # tools/sync-package-metadata.js.
-        node: ['22.12.0', '22']
+        node: ['22.12.0', '22', '24']
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
