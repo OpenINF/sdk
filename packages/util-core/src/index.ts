@@ -38,6 +38,7 @@ export { _getPropertyDescriptor } from './_internal/_get-property-descriptor';
 export { _globals, _hostCheck, _slotCheck } from './_internal/_slot-check';
 export { _hasMethod } from './_internal/_has-method';
 export { _tagTester } from './_internal/_tag-tester';
+export { _issuesOf } from './_internal/_issues-of';
 export { _isArguments } from './_internal/_is-arguments';
 export { _isError } from './_internal/_is-error';
 export { _isModule } from './_internal/_is-module';

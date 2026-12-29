@@ -51,6 +51,8 @@
     "runtime-validation",
     "invariant",
     "deep-equal",
+    "isequal",
+    "temporal",
     "validation",
     "typescript"
   ],
