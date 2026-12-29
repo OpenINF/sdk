@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// Checks that the TypeScript examples in every package README, and in every
-// `@example` of the doc comments in package sources, compile, and that the
-// results they claim are the results they produce.
+// Checks that the TypeScript examples in the repository's README, in every
+// package README, and in every `@example` of the doc comments in package
+// sources, compile, and that the results they claim are the results they
+// produce.
 //
 // An example is the first code a prospective consumer reads, and it is the
 // code most likely to rot: it is prose to the compiler and to the test runner,
@@ -305,15 +306,18 @@ const blocks = [];
 const unfenced = [];
 const examples = [];
 
+/** Adds every example of one README, reported under `file`. */
+function addReadme(readme, file) {
+  if (!fs.existsSync(readme)) return;
+
+  const lines = fs.readFileSync(readme, 'utf8').split(/\r?\n/);
+  for (const example of examplesIn(lines)) examples.push({ ...example, file });
+}
+
+addReadme(path.join(ROOT, 'README.md'), 'README.md');
+
 for (const name of names) {
-  const readme = path.join(PACKAGES, name, 'README.md');
-  if (fs.existsSync(readme)) {
-    for (const example of examplesIn(
-      fs.readFileSync(readme, 'utf8').split(/\r?\n/)
-    )) {
-      examples.push({ ...example, file: `${name}/README.md` });
-    }
-  }
+  addReadme(path.join(PACKAGES, name, 'README.md'), `${name}/README.md`);
 
   for (const source of sourcesUnder(path.join(PACKAGES, name, 'src'))) {
     const file = path.relative(PACKAGES, source).split(path.sep).join('/');
@@ -471,7 +475,7 @@ const claimsIn = (list) =>
 // leave this reporting success over zero examples. Each source is held to it
 // separately, so the doc comments going unread cannot hide behind the READMEs.
 if (readmes.length === 0) {
-  console.error('No `ts` examples found in any package README.');
+  console.error('No `ts` examples found in any README.');
   process.exit(1);
 }
 if (comments.length === 0) {
