@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
+  _issuesOf,
   and,
   hasInterface,
   isArrayOf,
@@ -151,5 +152,19 @@ describe(toStandardSchema.name, () => {
       ['', 'be short'],
     ]);
     assert.deepStrictEqual(issues(guard, 'abcd'), [['', 'be short']]);
+  });
+
+  it('should check no more parts than the caller asks for', () => {
+    let asked = 0;
+    const isCounted: Validator = () => {
+      asked += 1;
+      return false;
+    };
+    const wrong = Array.from({ length: 1000 }, () => 1);
+    const found = _issuesOf(isArrayOf(isCounted as Guard), wrong);
+    for (const key of [0, 1, 2]) {
+      assert.deepStrictEqual(found.next().value?.path, [key]);
+    }
+    assert.equal(asked, 3);
   });
 });

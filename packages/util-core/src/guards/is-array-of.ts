@@ -37,13 +37,11 @@ export function isArrayOf<T>(guard: Guard<T>): Guard<T[]> {
   };
   isArrayOfT.expectation = () =>
     `be an Array whose every element is to ${_expectationOf(guard)}`;
-  (isArrayOfT as Composite)[_parts] = (value) =>
-    Array.isArray(value)
-      ? Array.from({ length: value.length }, (_, key) => ({
-          key,
-          validator: guard,
-          value: value[key] as unknown,
-        }))
-      : [];
+  (isArrayOfT as Composite)[_parts] = function* (value) {
+    if (!Array.isArray(value)) return;
+    for (let key = 0; key < value.length; key += 1) {
+      yield { key, validator: guard, value: value[key] as unknown };
+    }
+  };
   return isArrayOfT;
 }

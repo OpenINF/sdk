@@ -49,6 +49,7 @@
     "predicates",
     "branded-types",
     "runtime-validation",
+    "standard-schema",
     "typescript"
   ],
   "files": [

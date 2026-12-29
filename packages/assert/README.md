@@ -1,8 +1,8 @@
 # @openinf/assert
 
-Runtime assertions that throw a descriptive `AssertionError` when an expression,
-value, or comparison does not hold, together with the `is*` comparison guards
-they are built on.
+Assertions that narrow a TypeScript type and say in plain words what they
+expected, and `isDeepEqual` for comparing two values by what they hold. It runs
+in browsers, Node.js and Bun, and brings in no third-party code.
 
 ## Installation
 
@@ -23,6 +23,56 @@ assert(port > 0, 'PORT must be positive');
 // Both narrow, so `port` is a number from here on.
 port.toFixed();
 ```
+
+### Checking data against a guard
+
+The words in the error come from the guard, so there is no message to write. For
+an object, the error also names the parts that are wrong. The guards here come
+from `@openinf/util-core`:
+
+```bash
+npm install @openinf/util-core
+```
+
+```ts
+import { assertValue } from '@openinf/assert';
+import { hasInterface, isOneOf, isString } from '@openinf/util-core';
+
+const isArticle = hasInterface<{ title: string; state: 'draft' | 'live' }>(
+  'Article',
+  { title: isString, state: isOneOf('draft', 'live') }
+);
+
+const received: unknown = JSON.parse('{ "title": "Hello", "state": "new" }');
+
+try {
+  assertValue(isArticle, received, 'article');
+  received.title; // a string, as far as TypeScript knows
+} catch (error) {
+  // Expected “article” to implement 'Article' but received:
+  // {"title":"Hello","state":"new"}
+  // (“state” has to be one of 'draft', 'live')
+}
+```
+
+### Comparing two values
+
+`isDeepEqual` compares maps, sets, dates, errors, typed arrays and `Temporal`
+objects by what they hold:
+
+```ts
+import { isDeepEqual } from '@openinf/assert';
+
+const before = new Map([['queue', ['first', 'second']]]);
+const after = new Map([['queue', ['second', 'first']]]);
+
+isDeepEqual(before, structuredClone(before)); // ↪ true
+isDeepEqual(before, after); // ↪ false
+```
+
+If npm told you that `lodash.isequal` is deprecated,
+[this guide](https://open.inf.is/docs/sdk/guides/replacing-lodash-isequal/)
+shows how to switch.
 
 ## Requirements
 
