@@ -86,6 +86,10 @@ npm install @openinf/util
 `@openinf/util-date` and `@openinf/util-string`, so most consumers want it and
 nothing else.
 
+If a coding agent writes some of your code, the guide to
+[telling your agent about the SDK](https://open.inf.is/docs/sdk/guides/using-it-with-an-agent/)
+has lines to paste into `AGENTS.md`.
+
 ## Design
 
 None of the thirteen has a third-party runtime dependency. They depend on each
