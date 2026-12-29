@@ -1,8 +1,6 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import type { Guard } from '@openinf/util-core';
-
 /**
  * Detects whether `value` is [truthy](https://mdn.io/Glossary/Truthy): whether
  * an `if` would take it as true. What cannot be is left out of the type.
@@ -29,4 +27,4 @@ export function isTruthy<T>(
 ): value is Exclude<T, false | 0 | 0n | '' | null | undefined> {
   return Boolean(value);
 }
-(isTruthy as Guard).expectation = 'be a truthy value';
+isTruthy.expectation = 'be a truthy value';

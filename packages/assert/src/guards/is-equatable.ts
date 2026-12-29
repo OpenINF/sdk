@@ -2,7 +2,7 @@
 // This code is available under the MIT license found in the LICENSE file.
 
 import { isNonNullish } from '@openinf/util-core';
-import type { Equatable, Guard } from '@openinf/util-core';
+import type { Equatable } from '@openinf/util-core';
 
 /**
  * Detects whether `value` implements the {@link @openinf/util!Equatable | Equatable} interface, i.e.
@@ -25,4 +25,4 @@ export function isEquatable(value: unknown): value is Equatable {
     isNonNullish(value) && typeof (value as Equatable).equals === 'function'
   );
 }
-(isEquatable as Guard).expectation = 'be Equatable';
+isEquatable.expectation = 'be Equatable';

@@ -1,7 +1,6 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import type { Guard } from '@openinf/util-core';
 import { type NaN as NaNType } from '@openinf/util-number';
 
 /**
@@ -45,4 +44,4 @@ export function isFalsy(value: unknown): boolean {
   // that one, since nothing about it is observable except this.
   return !value;
 }
-(isFalsy as Guard).expectation = 'be a falsy value';
+isFalsy.expectation = 'be a falsy value';

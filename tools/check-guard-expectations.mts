@@ -18,6 +18,10 @@
 // asked whether each one carries an expectation. A function that only accepts a
 // narrower type than `unknown` is not a guard by this definition, because
 // `assertValue` cannot pass it any value, so it is not held to this.
+//
+// The declarations have to give the expectation as well. An assignment through
+// a cast, as in `(isX as Guard).expectation`, sets it where the declaration
+// cannot show it, and reading `isX.expectation` is then a type error.
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -131,6 +135,40 @@ function hasExpectation(value: unknown): boolean {
   return typeof expectation === 'string' && expectation.trim() !== '';
 }
 
+/** The names a built package's declarations give an `expectation` to read. */
+function typedExpectations(declarations: string): Set<string> {
+  const program = ts.createProgram([declarations], {
+    module: ts.ModuleKind.NodeNext,
+    moduleResolution: ts.ModuleResolutionKind.NodeNext,
+    noEmit: true,
+    strict: true,
+    target: ts.ScriptTarget.ESNext,
+  });
+  const checker = program.getTypeChecker();
+  const source = program.getSourceFile(declarations);
+  const module = source && checker.getSymbolAtLocation(source);
+  const typed = new Set<string>();
+
+  if (!source || !module) return typed;
+
+  for (const symbol of checker.getExportsOfModule(module)) {
+    const property = checker
+      .getTypeOfSymbolAtLocation(symbol, source)
+      .getProperty('expectation');
+
+    if (
+      property &&
+      checker.typeToString(
+        checker.getTypeOfSymbolAtLocation(property, source)
+      ) === 'string'
+    ) {
+      typed.add(symbol.name);
+    }
+  }
+
+  return typed;
+}
+
 const failures: string[] = [];
 let checked = 0;
 
@@ -144,6 +182,7 @@ for (const entry of fs.readdirSync(path.join(ROOT, 'packages'), {
 
   const manifest = require(path.join(directory, 'package.json')) as {
     main?: string;
+    types?: string;
   };
 
   if (!manifest.main) continue;
@@ -158,6 +197,7 @@ for (const entry of fs.readdirSync(path.join(ROOT, 'packages'), {
   }
 
   const exports = require(entryPoint) as Record<string, unknown>;
+  const typed = typedExpectations(path.join(directory, manifest.types ?? ''));
 
   for (const guard of sources(src).flatMap(guardsIn)) {
     const value = exports[guard.name];
@@ -172,6 +212,10 @@ for (const entry of fs.readdirSync(path.join(ROOT, 'packages'), {
       failures.push(
         `${path.relative(ROOT, guard.file)}:${guard.line}  ${guard.name} has no expectation, so a failed assertion would read "to be valid"`
       );
+    } else if (!typed.has(guard.name)) {
+      failures.push(
+        `${path.relative(ROOT, guard.file)}:${guard.line}  ${guard.name} has an expectation its declaration leaves out; assign it without a cast`
+      );
     }
   }
 }
@@ -181,4 +225,6 @@ if (failures.length > 0) {
   process.exit(1);
 }
 
-process.stdout.write(`${checked} guards, each with an expectation.\n`);
+process.stdout.write(
+  `${checked} guards, each with an expectation that its declaration gives.\n`
+);
