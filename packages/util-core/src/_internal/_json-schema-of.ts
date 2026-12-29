@@ -36,10 +36,23 @@ const independent = new Set([
   'type',
 ]);
 
+// The keywords whose value is data, not a schema.
+const literals = new Set(['const', 'default', 'enum', 'examples']);
+
+// The keywords whose value is a schema for each name.
+const namedSchemas = new Set([
+  '$defs',
+  'definitions',
+  'dependentSchemas',
+  'patternProperties',
+  'properties',
+]);
+
 const isSame = (first: unknown, second: unknown): boolean =>
   JSON.stringify(first) === JSON.stringify(second);
 
-const isNever = (schema: JsonSchema): boolean => isSame(schema, { not: {} });
+const isNever = (schema: unknown): boolean =>
+  schema === false || isSame(schema, { not: {} });
 
 // The type or types that both allow, where every integer is a number too, or
 // `undefined` if there are none.
@@ -54,7 +67,8 @@ function commonType(first: unknown, second: unknown): unknown {
           ? ['integer']
           : []
     );
-  return common.length > 1 ? common : common[0];
+  const [type, ...rest] = new Set(common);
+  return rest.length > 0 ? [type, ...rest] : type;
 }
 
 // One schema instead of several that all have to match, which not every library
@@ -75,12 +89,39 @@ function merge(schemas: readonly JsonSchema[]): JsonSchema | undefined {
   return merged;
 }
 
+// The schema with each `$ref` to a part of itself changed to where that part is
+// once the schema is the definition called `id`, at `own`.
+function move(schema: unknown, id: string, own: string): unknown {
+  if (Array.isArray(schema)) return schema.map((each) => move(each, id, own));
+  if (typeof schema !== 'object' || schema === null) return schema;
+  return Object.fromEntries(
+    Object.entries(schema).map(([keyword, value]: [string, unknown]) => {
+      if (literals.has(keyword)) return [keyword, value];
+      if (namedSchemas.has(keyword)) {
+        const named = Object.entries(value as object);
+        return [
+          keyword,
+          Object.fromEntries(named.map(([k, v]) => [k, move(v, id, own)])),
+        ];
+      }
+      // Another guard may have an anchor with the same name.
+      if (keyword === '$anchor') return [keyword, `${id}-${String(value)}`];
+      if (keyword !== '$ref') return [keyword, move(value, id, own)];
+      const moved = String(value)
+        .replace(/^#(?=\/|$)/, own)
+        .replace(/^#(?!\/)/, `#${id}-`);
+      return [keyword, moved];
+    })
+  );
+}
+
 // The schema without the parts that add nothing to it.
 function simplify(schema: JsonSchema): JsonSchema {
   const { allOf, anyOf, ...rest } = schema;
   if (Object.keys(rest).length > 0 || (allOf && anyOf)) return schema;
 
   if (Array.isArray(allOf)) {
+    if (allOf.some(isNever)) return { not: {} };
     const schemas = (allOf as JsonSchema[]).filter(
       (each) => Object.keys(each).length > 0
     );
@@ -169,18 +210,7 @@ export function _jsonSchemaOf(
           const id = `schema${pointers.size + 1}`;
           const own = prefix + id;
           pointers.set(validator, own);
-          definitions.set(
-            own,
-            JSON.parse(text, (name, value: unknown) => {
-              if (typeof value !== 'string') return value;
-              // Another guard may have an anchor with the same name.
-              if (name === '$anchor') return `${id}-${value}`;
-              if (name !== '$ref') return value;
-              return value
-                .replace(/^#(?=\/|$)/, own)
-                .replace(/^#(?!\/)/, `#${id}-`);
-            }) as JsonSchema
-          );
+          definitions.set(own, move(JSON.parse(text), id, own) as JsonSchema);
           return { $ref: own };
         }
       }

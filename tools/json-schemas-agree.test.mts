@@ -190,6 +190,10 @@ isText.jsonSchema = {
   $defs: { text: { type: 'string' } },
   $ref: '#/$defs/text',
 };
+const isWholeOrNumber: Guard = (value) => typeof value === 'number';
+isWholeOrNumber.jsonSchema = { type: ['number', 'integer'] };
+const isNothing: Guard = () => false;
+isNothing.jsonSchema = () => ({ allOf: [false] });
 const isNest: Guard = (value) => Array.isArray(value) && value.every(isNest);
 isNest.jsonSchema = { type: 'array', items: { $ref: '#' } };
 
@@ -219,6 +223,8 @@ const { guard: anyGuard } = fc.letrec<{ guard: Guard; several: Guard[] }>(
           ),
           ...[/a/, /b/, /^integer$/, /number/].map((it) => isMatch(it)),
           isText,
+          isWholeOrNumber,
+          isNothing,
           isNest
         ),
         fc
@@ -244,9 +250,13 @@ const { guard: anyGuard } = fc.letrec<{ guard: Guard; several: Guard[] }>(
           }),
         // Every object has a `toString`, but few hold one.
         fc
-          .tuple(tie('guard'), tie('guard'))
-          .map(([a, toString]) =>
-            hasProperties({ name: guards['isString'], a, toString })
+          .tuple(tie('guard'), tie('guard'), fc.boolean())
+          .map(([a, toString, isOptional]) =>
+            hasProperties({
+              name: guards['isString'],
+              a,
+              toString: isOptional ? makers['optional']!(toString) : toString,
+            })
           )
       ),
       several: fc.array(tie('guard'), { maxLength: 3 }),

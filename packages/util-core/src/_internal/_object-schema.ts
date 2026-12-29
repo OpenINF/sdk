@@ -17,10 +17,10 @@ export function _objectSchema(
   // Every object has some properties without holding them, such as `toString`.
   const inherited: Record<PropertyKey, unknown> = {};
   const required = validators
-    .filter(
-      ([key, validator]) =>
-        !(validator as Partial<OptionalGuard>).isOptional &&
-        !(key in inherited && validator(inherited[key]))
+    .filter(([key, validator]) =>
+      key in inherited
+        ? !validator(inherited[key])
+        : !(validator as Partial<OptionalGuard>).isOptional
     )
     .map(([key]) => key);
   return {
