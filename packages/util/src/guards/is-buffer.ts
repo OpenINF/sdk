@@ -1,8 +1,6 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import type { Guard } from '@openinf/util-core';
-
 /**
  * Alias for
  * [`Buffer.isBuffer()`](https://nodejs.org/dist/latest/docs/api/buffer.html#buffer_static_method_buffer_isbuffer_obj).
@@ -31,4 +29,4 @@ export function isBuffer(value: unknown): value is globalThis.Buffer {
   // A browser has no `Buffer`, so nothing there is one.
   return typeof Buffer !== 'undefined' && Buffer.isBuffer(value);
 }
-(isBuffer as Guard).expectation = 'be a Buffer object';
+isBuffer.expectation = 'be a Buffer object';
