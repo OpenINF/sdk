@@ -1,15 +1,21 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import { _inspect, _isPlainObject } from '@openinf/util-core';
+import { _inspect, _isPlainObject, _slotCheck } from '@openinf/util-core';
 
 import { inspectValue } from '../helpers/inspect-value';
 import { _exceedsDisplayBudget } from './_exceeds-display-budget';
 import { _showTemporal } from './_show-temporal';
 
-const { apply } = Reflect;
-// oxlint-disable-next-line typescript/unbound-method -- invoked with captured Reflect.apply.
-const objectToString = Object.prototype.toString;
+// By internal slot, because an object can give itself any tag, or one that
+// throws when it is read.
+const misstatedByString = [
+  _slotCheck(Date, 'getTime', 'value', 'isDate'),
+  ...(['BigInt', 'Boolean', 'Number', 'String', 'Symbol'] as const).map(
+    (name) =>
+      _slotCheck(globalThis[name], 'valueOf', 'value', `is${name}Object`)
+  ),
+];
 
 /**
  * What `String` gives for a value.
@@ -34,9 +40,7 @@ function textOf(value: unknown): string | undefined {
  */
 function isMisstatedByString(value: object): boolean {
   if (Array.isArray(value) || ArrayBuffer.isView(value)) return true;
-  return /^\[object (?:BigInt|Boolean|Date|Number|String|Symbol)\]$/.test(
-    apply(objectToString, value, [])
-  );
+  return misstatedByString.some((hasSlot) => hasSlot(value));
 }
 
 /**
