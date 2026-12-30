@@ -1,5 +1,13 @@
 # @openinf/util-text
 
+## 3.1.0
+
+### Patch Changes
+
+- Updated dependencies
+  - @openinf/util-object@3.1.0
+  - @openinf/util-core@3.1.0
+
 ## 3.0.0
 
 ### Major Changes

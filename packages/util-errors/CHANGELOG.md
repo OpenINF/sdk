@@ -1,5 +1,29 @@
 # @openinf/util-errors
 
+## 3.1.0
+
+### Minor Changes
+
+- d8e956f: The helpers that read an object key by key accept one that an
+  `interface` or a class describes: `getOwnKeys`, `getEntries`, `getAllKeys`,
+  `create`, `equalOwnProperties`, `objectsEqualShallow` and `map`. The compiler
+  used to refuse it for want of an index signature. `getProperty` and
+  `ownProperty` also read an optional property. `indexInArray`, `merge` and the
+  errors that list expected types accept a readonly array.
+
+### Patch Changes
+
+- d8e956f: An error about an argument describes it better. A web stream, such as
+  the `body` of a `Response`, was said to be `undefined`, and a long string with
+  line breaks was spread over several lines. `validateOneOf` tells the allowed
+  values apart, where `[]` was shown as nothing, `1n` as `1`, and an object
+  without a prototype made it throw another error.
+- Updated dependencies
+  - @openinf/util-object@3.1.0
+  - @openinf/assert@3.1.0
+  - @openinf/util-core@3.1.0
+  - @openinf/util-text@3.1.0
+
 ## 3.0.0
 
 ### Major Changes
