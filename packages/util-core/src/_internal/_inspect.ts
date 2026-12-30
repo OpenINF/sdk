@@ -227,9 +227,10 @@ function describeBytes(buffer: ArrayBuffer, maxEntries: number): string[] {
 /**
  * Whether an object can be described without looking for internal slots, which
  * takes an exception for each one it lacks. The tag of most built-ins comes
- * from a slot. The others are known by the names their prototypes give them,
- * as they are to `@openinf/assert`, which limits how much is shown: it has not
- * counted the entries of one without those names.
+ * from a slot, unless a property named by `Symbol.toStringTag` hides it. The
+ * others are known by the names their prototypes give them, as they are to
+ * `@openinf/assert`, which limits how much is shown: it has not counted the
+ * entries of one without those names.
  * @param value The object.
  * @param tag What `Object.prototype.toString` calls it.
  * @returns `true` if it can.
@@ -237,7 +238,11 @@ function describeBytes(buffer: ArrayBuffer, maxEntries: number): string[] {
 function isUntagged(value: object, tag: string): boolean {
   if (tag !== 'Object' || ArrayBuffer.isView(value)) return false;
   try {
-    return !('size' in value || 'byteLength' in value);
+    return !(
+      Symbol.toStringTag in value ||
+      'size' in value ||
+      'byteLength' in value
+    );
   } catch {
     // A proxy that refuses to be asked.
     return false;

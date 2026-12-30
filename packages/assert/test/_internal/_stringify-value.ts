@@ -132,6 +132,20 @@ describe(_stringifyValue.name, () => {
     assert.match(_stringifyValue(named), /^\[Function.*named\]/);
   });
 
+  it('should not go by the tag that an object gives itself', () => {
+    const tagged = (value: object, get: () => unknown): object =>
+      Object.defineProperty(value, Symbol.toStringTag, { get });
+    const named = { toString: () => 'named value' };
+    const throws = (): never => {
+      throw new Error('no tag');
+    };
+    assert.strictEqual(_stringifyValue(tagged(named, throws)), 'named value');
+    assert.match(
+      _stringifyValue(tagged(new Date(5), () => 'Object')),
+      /1970-01-01T00:00:00\.005Z/
+    );
+  });
+
   it('should show an object that contains itself', () => {
     const value: Record<string, unknown> = {};
     value['self'] = value;

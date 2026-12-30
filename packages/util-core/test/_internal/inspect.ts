@@ -365,6 +365,13 @@ describe('_inspect without a host', () => {
     }
   });
 
+  it('shows the time of a date that has another tag', () => {
+    const date = run(
+      "Object.defineProperty(new Date(5), Symbol.toStringTag, { value: 'Object' })"
+    );
+    assert.match(inspect(date), /1970-01-01T00:00:00\.005Z/);
+  });
+
   it('ends at a cycle, and at an object that refuses to be read', () => {
     assert.match(inspect(run('const a = {}; a.a = a; a')), /Circular/);
     assert.strictEqual(
