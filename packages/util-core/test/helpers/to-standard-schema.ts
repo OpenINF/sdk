@@ -437,6 +437,28 @@ describe('the JSON Schema of a guard', () => {
     });
   });
 
+  it('should leave data as it is, even if it looks like a schema', () => {
+    const isLink: Guard = (value): value is unknown => isString(value);
+    isLink.jsonSchema = {
+      // `const` is a name here, not a keyword.
+      $defs: { const: { enum: [{ $ref: '#' }] } },
+      anyOf: [{ const: { $ref: '#' } }, { $ref: '#/$defs/const' }],
+    };
+    assert.deepStrictEqual(jsonSchema(isArrayOf(isLink)), {
+      type: 'array',
+      items: { $ref: '#/$defs/schema1' },
+      $defs: {
+        schema1: {
+          $defs: { const: { enum: [{ $ref: '#' }] } },
+          anyOf: [
+            { const: { $ref: '#' } },
+            { $ref: '#/$defs/schema1/$defs/const' },
+          ],
+        },
+      },
+    });
+  });
+
   it('should leave out what JSON cannot hold', () => {
     assert.deepStrictEqual(jsonSchema(or(isString, isUndefined)), {
       type: 'string',

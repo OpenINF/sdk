@@ -99,6 +99,29 @@ Conventions worth knowing before your first PR:
   not a guard, and carries none.
 - Internal-only modules live in `_internal/` and are prefixed with `_`.
 
+## Testing with generated input
+
+An example only tests what its author thought of, so the code with the most ways
+to go wrong is also tested on generated input. Those tests are in `test/fuzz.ts`
+of a package, and each states something that has to hold for any input: two
+values that differ are never described alike in an assertion message, and
+imports that run at the same time never mix their files. They run with the rest
+of the tests. A failure prints the smallest input that causes it and a seed;
+pass the seed to `fc.assert` to repeat the run.
+
+Two of the checks ask for something when the code around them grows:
+
+- When JavaScript gains a new built-in class, the test in
+  `packages/assert/test/fuzz.ts` fails until the class has a row in one of its
+  tables. `isDeepEqual` and the assertion messages then have to handle it.
+- Every exported guard is called with every kind of value by
+  `tools/guards-answer.test.mts`, and has to answer `true` or `false`. A
+  function that makes guards from something other than a plain value needs its
+  arguments listed there.
+
+When you fix a bug, look for the general rule it broke, and add that to one of
+these where you can. It then covers the cases nobody has reported yet.
+
 ## Before you open a PR
 
 ```bash
