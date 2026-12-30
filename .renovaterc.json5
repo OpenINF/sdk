@@ -84,6 +84,11 @@
       matchUpdateTypes: ['major'],
       enabled: false,
     },
+    {
+      description: 'The browser tests need an older Playwright for its Firefox',
+      matchDepNames: ['playwright-older'],
+      enabled: false,
+    },
     // `config:best-practices` already waits, through
     // `security:minimumReleaseAgeNpm`, but only three days and only for npm --
     // leaving the digest-pinned actions and the dev container image with no

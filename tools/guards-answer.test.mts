@@ -22,59 +22,64 @@ type Exports = Record<string, unknown>;
 const require = createRequire(import.meta.url);
 const packages = new URL('../packages/', import.meta.url);
 
-const circular: Record<string, unknown> = {};
-circular['self'] = circular;
-
 /**
+ * Makes one value of every kind, new each time, because an exported function
+ * may change what it is given.
+ *
  * Left out are values that throw by themselves, such as a revoked proxy: some
  * guards have to read a property to answer at all.
  */
-const values: Record<string, unknown> = {
-  undefined: undefined,
-  null: null,
-  true: true,
-  zero: 0,
-  'negative zero': -0,
-  NaN: NaN,
-  Infinity: Infinity,
-  bigint: 1n,
-  string: 'a',
-  'empty string': '',
-  'numeric string': '1',
-  symbol: Symbol('a'),
-  function: () => 1,
-  class: class A {},
-  object: { a: 1 },
-  'object without a prototype': Object.create(null) as unknown,
-  'circular object': circular,
-  'object of another realm': runInNewContext('({ a: [1] })') as unknown,
-  array: [1, 'a'],
-  'empty array': [],
-  // oxlint-disable-next-line no-sparse-arrays -- a hole is the point.
-  'array with a hole': [1, , 2],
-  'array of another realm': runInNewContext('[1]') as unknown,
-  Date: new Date(0),
-  'invalid Date': new Date(NaN),
-  RegExp: /a/g,
-  Map: new Map([[1, 2]]),
-  Set: new Set([1]),
-  WeakMap: new WeakMap(),
-  Error: new Error('a'),
-  Promise: Promise.resolve(1),
-  Buffer: Buffer.from('a'),
-  Uint8Array: new Uint8Array(1),
-  ArrayBuffer: new ArrayBuffer(1),
-  DataView: new DataView(new ArrayBuffer(1)),
-  URL: new URL('https://example.com'),
-  'boxed number': Object(1) as unknown,
-  'boxed symbol': Object(Symbol('a')) as unknown,
-  // Not every Node.js version that this repository works with has it.
-  ...('Temporal' in globalThis && {
-    'Temporal.Instant': Temporal.Instant.fromEpochMilliseconds(0),
-    'Temporal.PlainDate': new Temporal.PlainDate(2000, 1, 1),
-    'Temporal.PlainMonthDay': new Temporal.PlainMonthDay(1, 1),
-  }),
-};
+function makeValues(): Record<string, unknown> {
+  const circular: Record<string, unknown> = {};
+  circular['self'] = circular;
+
+  return {
+    undefined: undefined,
+    null: null,
+    true: true,
+    zero: 0,
+    'negative zero': -0,
+    NaN: NaN,
+    Infinity: Infinity,
+    bigint: 1n,
+    string: 'a',
+    'empty string': '',
+    'numeric string': '1',
+    symbol: Symbol('a'),
+    function: () => 1,
+    class: class A {},
+    object: { a: 1 },
+    'object without a prototype': Object.create(null) as unknown,
+    'circular object': circular,
+    'object of another realm': runInNewContext('({ a: [1] })') as unknown,
+    array: [1, 'a'],
+    'empty array': [],
+    // oxlint-disable-next-line no-sparse-arrays -- a hole is the point.
+    'array with a hole': [1, , 2],
+    'array of another realm': runInNewContext('[1]') as unknown,
+    Date: new Date(0),
+    'invalid Date': new Date(NaN),
+    RegExp: /a/g,
+    Map: new Map([[1, 2]]),
+    Set: new Set([1]),
+    WeakMap: new WeakMap(),
+    Error: new Error('a'),
+    Promise: Promise.resolve(1),
+    Buffer: Buffer.from('a'),
+    Uint8Array: new Uint8Array(1),
+    ArrayBuffer: new ArrayBuffer(1),
+    DataView: new DataView(new ArrayBuffer(1)),
+    URL: new URL('https://example.com'),
+    'boxed number': Object(1) as unknown,
+    'boxed symbol': Object(Symbol('a')) as unknown,
+    // Not every Node.js version that this repository works with has it.
+    ...('Temporal' in globalThis && {
+      'Temporal.Instant': Temporal.Instant.fromEpochMilliseconds(0),
+      'Temporal.PlainDate': new Temporal.PlainDate(2000, 1, 1),
+      'Temporal.PlainMonthDay': new Temporal.PlainMonthDay(1, 1),
+    }),
+  };
+}
 
 const { isNumber, isString } = require(
   fileURLToPath(new URL('util-core', packages))
@@ -98,6 +103,7 @@ const argumentsFor: Record<string, unknown[][]> = {
   not: [[isString]],
   optional: [[isString]],
   or: [[isString, isNumber]],
+  withDescription: [[isString, 'A name']],
 };
 
 function isGuard(value: unknown): value is Guard {
@@ -118,7 +124,7 @@ function guardsMadeBy(name: string, exported: unknown): [string, Guard][] {
     });
   }
 
-  return Object.entries(values).flatMap(([label, value]) => {
+  return Object.entries(makeValues()).flatMap(([label, value]) => {
     let made: unknown;
     try {
       made = make(value);
@@ -134,7 +140,7 @@ function guardsMadeBy(name: string, exported: unknown): [string, Guard][] {
 function faultsOf(name: string, guard: Guard): string[] {
   const faults: string[] = [];
 
-  for (const [label, value] of Object.entries(values)) {
+  for (const [label, value] of Object.entries(makeValues())) {
     try {
       const answer = guard(value);
       if (typeof answer !== 'boolean') {
