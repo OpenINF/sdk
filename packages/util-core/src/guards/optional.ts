@@ -3,7 +3,7 @@
 
 import { _partialExpectationOf } from '../_internal/_expectation-of';
 import { _joiner, _parts, type Composite } from '../_internal/_parts';
-import type { Guard, OptionalGuard } from '../types';
+import type { Guard, JsonSchema, OptionalGuard, Validator } from '../types';
 
 /**
  * Creates a guard that tests if a value satisfies another one or is
@@ -52,6 +52,9 @@ export function optional<T>(guard: Guard<T>): OptionalGuard<T> {
   orUndefined.isOptional = true as const;
   orUndefined.expectation = () =>
     `${_partialExpectationOf(guard, 'or')} or be undefined`;
+  // JSON has no `undefined`, so what is left is what the other guard accepts.
+  orUndefined.jsonSchema = (of: (validator: Validator) => JsonSchema) =>
+    of(guard);
   (orUndefined as Composite)[_joiner] = 'or';
   (orUndefined as Composite)[_parts] = (value) => [{ validator: guard, value }];
   return orUndefined;

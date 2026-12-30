@@ -44,3 +44,4 @@ export function isEmail(value: unknown): value is Email {
   return dot !== -1 && dot < value.length - 1;
 }
 isEmail.expectation = 'be an email address';
+isEmail.jsonSchema = { type: 'string', format: 'email' };

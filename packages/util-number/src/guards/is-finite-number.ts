@@ -36,3 +36,4 @@ export function isFiniteNumber(value: unknown): value is FiniteNumber {
   return isNumber(value) && Number.isFinite(value);
 }
 isFiniteNumber.expectation = 'be a finite number';
+isFiniteNumber.jsonSchema = { type: 'number' };

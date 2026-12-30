@@ -30,3 +30,4 @@ export function isEmptyObject(value: unknown): boolean {
   return true;
 }
 isEmptyObject.expectation = 'be an empty object';
+isEmptyObject.jsonSchema = { type: 'object', maxProperties: 0 };

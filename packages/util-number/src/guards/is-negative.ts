@@ -35,3 +35,4 @@ export function isNegative(value: unknown): value is Negative {
   return isNumber(value) && value < 0;
 }
 isNegative.expectation = 'be a negative number';
+isNegative.jsonSchema = { type: 'number', exclusiveMaximum: 0 };

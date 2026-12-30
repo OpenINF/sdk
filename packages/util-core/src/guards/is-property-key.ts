@@ -27,3 +27,4 @@ export function isPropertyKey(value: unknown): value is PropertyKey {
   );
 }
 isPropertyKey.expectation = 'be a property key';
+isPropertyKey.jsonSchema = { type: ['string', 'number'] };

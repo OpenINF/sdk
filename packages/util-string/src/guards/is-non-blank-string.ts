@@ -32,3 +32,4 @@ export function isNonBlankString(value: unknown): value is NonBlankString {
   return typeof value === 'string' && value.trim() !== '';
 }
 isNonBlankString.expectation = 'be a non-blank string';
+isNonBlankString.jsonSchema = { type: 'string', pattern: '\\S' };

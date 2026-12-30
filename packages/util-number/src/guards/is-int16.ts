@@ -41,3 +41,4 @@ export function isInt16(value: unknown): value is Int16 {
   );
 }
 isInt16.expectation = 'be an Int16';
+isInt16.jsonSchema = { type: 'integer', minimum: -32768, maximum: 32767 };

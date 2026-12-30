@@ -58,6 +58,16 @@ export type OneOfGuard<T extends readonly unknown[]> =
       ? Guard<Tagged<T[number], '__OneOf__'>>
       : Validator;
 
+// What JSON calls the type of a value, if it can hold it.
+function jsonTypeOf(value: Primitive): string | undefined {
+  if (value === null) return 'null';
+  return typeof value === 'string' ||
+    typeof value === 'boolean' ||
+    Number.isFinite(value)
+    ? typeof value
+    : undefined;
+}
+
 /**
  * Creates a guard that tests if a value is one of a fixed set, such as the names
  * a setting can have. For the values of an `enum`, pass `...Object.values(E)`.
@@ -92,5 +102,14 @@ export function isOneOf(...values: Primitive[]): Validator {
           : `${String(value)}${typeof value === 'bigint' ? 'n' : ''}`
       )
       .join(', ')}`;
+  // JSON has no `undefined`, so there is nothing to say about it.
+  const members = [...new Set(values)].filter((value) => value !== undefined);
+  const [type, ...others] = new Set(members.map(jsonTypeOf));
+  if (members.every((value) => jsonTypeOf(value) !== undefined)) {
+    isAmong.jsonSchema =
+      members.length === 0
+        ? { not: {} }
+        : { ...(others.length === 0 && { type }), enum: members };
+  }
   return isAmong;
 }

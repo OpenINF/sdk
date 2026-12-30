@@ -23,3 +23,5 @@ export function isUndefined(value: unknown): value is undefined {
   return value === void 0;
 }
 isUndefined.expectation = 'be undefined';
+// Nothing in JSON is `undefined`.
+isUndefined.jsonSchema = { not: {} };

@@ -5,6 +5,9 @@
 
 import type { Guard, Tagged } from '@openinf/util-core';
 
+import { _containing } from '../_internal/_containing';
+import { isWellFormedString } from './is-well-formed-string';
+
 /**
  * A string that does not contain `S`.
  * @since 3.0.0
@@ -46,5 +49,12 @@ export function isStringNotContaining<const S extends string>(
   ): value is StringNotContaining<S> =>
     typeof value === 'string' && !value.includes(substring);
   guard.expectation = () => `not contain '${substring}'`;
+  guard.jsonSchema = () => ({
+    type: 'string',
+    // A pattern cannot find half of a character.
+    ...(isWellFormedString(substring) && {
+      not: { pattern: _containing(substring) },
+    }),
+  });
   return guard;
 }

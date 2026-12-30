@@ -38,3 +38,4 @@ export function isInt8(value: unknown): value is Int8 {
   );
 }
 isInt8.expectation = 'be an Int8';
+isInt8.jsonSchema = { type: 'integer', minimum: -128, maximum: 127 };

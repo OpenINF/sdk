@@ -35,3 +35,4 @@ export function isNonNegativeInteger(
   return isInteger(value) && value >= 0;
 }
 isNonNegativeInteger.expectation = 'be a non-negative integer';
+isNonNegativeInteger.jsonSchema = { type: 'integer', minimum: 0 };

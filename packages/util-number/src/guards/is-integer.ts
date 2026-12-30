@@ -35,3 +35,4 @@ export function isInteger(value: unknown): value is Integer {
   return isNumber(value) && Number.isInteger(value);
 }
 isInteger.expectation = 'be an integer';
+isInteger.jsonSchema = { type: 'integer' };

@@ -50,6 +50,9 @@ export type NegatedGuard<T> = <V>(value: V) => value is Refused<V, T>;
 
 /**
  * Creates a guard that tests if a value fails another one.
+ *
+ * It has no JSON Schema. The one of `guard` may let more through than `guard`
+ * does, and turned around it would refuse what this guard accepts.
  * @since 3.0.0
  * @category Testing and Comparison Operations
  * @param guard The guard to turn around.

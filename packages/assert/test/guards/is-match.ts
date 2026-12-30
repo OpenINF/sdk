@@ -3,6 +3,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { toStandardSchema } from '@openinf/util-core';
+
 import { isMatch } from '../../src/guards/is-match';
 
 type Foo = `foo${string}`;
@@ -52,5 +54,23 @@ describe(isMatch.name, () => {
     assert.strictEqual(guard('foo'), true);
     assert.strictEqual(guard('foo'), true);
     assert.strictEqual(guard('barfoo'), false);
+  });
+
+  it('should have a JSON Schema, with the pattern where it means the same', () => {
+    const jsonSchema = (pattern: RegExp): object => {
+      const { $schema: _, ...schema } = toStandardSchema(isMatch(pattern))[
+        '~standard'
+      ].jsonSchema.input({ target: 'draft-07' });
+      return schema;
+    };
+    assert.deepStrictEqual(jsonSchema(/^\d{4}-\d{2}$/), {
+      type: 'string',
+      pattern: '^\\d{4}-\\d{2}$',
+    });
+    assert.deepStrictEqual(jsonSchema(/a/gu), { type: 'string', pattern: 'a' });
+    // With `u`, nothing but syntax can be escaped.
+    for (const pattern of [/a/i, new RegExp('\\-')]) {
+      assert.deepStrictEqual(jsonSchema(pattern), { type: 'string' });
+    }
   });
 });

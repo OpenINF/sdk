@@ -45,3 +45,19 @@ export function isArrayLike(value: unknown): value is ArrayLike<unknown> {
   );
 }
 isArrayLike.expectation = 'be array-like';
+isArrayLike.jsonSchema = {
+  anyOf: [
+    { type: ['string', 'array'] },
+    {
+      type: 'object',
+      properties: {
+        length: {
+          type: 'integer',
+          minimum: 0,
+          maximum: Number.MAX_SAFE_INTEGER,
+        },
+      },
+      required: ['length'],
+    },
+  ],
+};

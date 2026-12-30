@@ -35,3 +35,4 @@ export function isPositive(value: unknown): value is Positive {
   return isNumber(value) && value > 0;
 }
 isPositive.expectation = 'be a positive number';
+isPositive.jsonSchema = { type: 'number', exclusiveMinimum: 0 };

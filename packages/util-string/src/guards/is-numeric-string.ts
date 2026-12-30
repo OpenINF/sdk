@@ -39,3 +39,4 @@ export function isNumericString(value: unknown): value is NumericString {
   );
 }
 isNumericString.expectation = 'be a numeric string';
+isNumericString.jsonSchema = { type: 'string' };

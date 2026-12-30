@@ -22,3 +22,4 @@ export function isEmptyString(value: unknown): value is '' {
   return typeof value === 'string' && value.length === 0;
 }
 isEmptyString.expectation = 'be an empty string';
+isEmptyString.jsonSchema = { type: 'string', maxLength: 0 };

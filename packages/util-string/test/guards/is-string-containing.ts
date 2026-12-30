@@ -3,6 +3,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { toStandardSchema } from '@openinf/util-core';
+
 import { isStringContaining } from '../../src/guards/is-string-containing';
 
 function checkStringContainingTypes(value: string, substring: string): void {
@@ -37,5 +39,20 @@ describe(isStringContaining.name, () => {
   it('should set an expectation describing the substring', () => {
     const expectation = isStringContainingFoo.expectation as () => string;
     assert.strictEqual(expectation(), "contain 'foo'");
+  });
+
+  it('should have no pattern for half of a character', () => {
+    const jsonSchema = (substring: string): object => {
+      const { $schema: _, ...rest } = toStandardSchema(
+        isStringContaining(substring)
+      )['~standard'].jsonSchema.input({ target: 'draft-07' });
+      return rest;
+    };
+    const pattern = '😀';
+    assert.deepStrictEqual(jsonSchema(pattern), {
+      type: 'string',
+      pattern,
+    });
+    assert.deepStrictEqual(jsonSchema('\ud83d'), { type: 'string' });
   });
 });

@@ -3,7 +3,13 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { optional } from '@openinf/util-core';
+import {
+  isAny,
+  isObject,
+  isString,
+  optional,
+  toStandardSchema,
+} from '@openinf/util-core';
 
 import { hasProperties } from '../../src/guards/has-properties';
 
@@ -54,6 +60,54 @@ describe(hasProperties.name, () => {
     // @ts-expect-error The property may be missing, so it is not a number yet.
     const x: number = point.x;
     assert.strictEqual(x, undefined);
+  });
+
+  it('should say so when only one of two possible guards allows it', () => {
+    const optionalNumber = Object.assign(
+      (v: unknown): v is number => typeof v === 'number',
+      { isOptional: true as const }
+    );
+    const hasX = hasProperties({
+      x: optionalNumber as typeof optionalNumber | typeof isNumberGuard,
+    });
+    const point: unknown = {};
+
+    assert.ok(hasX(point));
+    // @ts-expect-error The property may be missing, so it is not a number yet.
+    const x: number = point.x;
+    assert.strictEqual(x, undefined);
+  });
+
+  it('should look at no more validators than it has to', () => {
+    const hasBoth = hasProperties({
+      x: isNumberGuard,
+      get y(): typeof isNumberGuard {
+        throw new Error('This one is not needed');
+      },
+    });
+    assert.strictEqual(hasBoth({ x: 'a', y: 1 }), false);
+  });
+
+  it('should ask for no property that every object has', () => {
+    const guard = hasProperties({
+      toString: isAny,
+      constructor: isString,
+      ['__proto__']: isObject,
+    });
+    const { $schema: _, ...rest } = toStandardSchema(guard)[
+      '~standard'
+    ].jsonSchema.input({ target: 'draft-07' });
+    assert.strictEqual(guard({ constructor: 'a' }), true);
+    assert.strictEqual(guard({}), false);
+    assert.deepStrictEqual(rest, {
+      type: 'object',
+      properties: {
+        toString: {},
+        constructor: { type: 'string' },
+        ['__proto__']: { type: ['object', 'array'] },
+      },
+      required: ['constructor'],
+    });
   });
 
   it('should validate symbol-keyed properties', () => {

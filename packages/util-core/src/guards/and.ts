@@ -50,6 +50,7 @@ export function and(...guards: Validator[]): Validator {
   const guard: Validator = (value: unknown): boolean =>
     guards.every((g) => g(value));
   _describeJoined(guard, guards, 'and');
+  guard.jsonSchema = (of) => ({ allOf: guards.map((g) => of(g)) });
   (guard as Composite)[_parts] = (value) =>
     guards.map((validator) => ({ validator, value }));
   return guard;

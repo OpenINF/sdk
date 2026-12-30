@@ -21,3 +21,4 @@ export function isUnknown(_value: unknown): _value is unknown {
   return true;
 }
 isUnknown.expectation = 'be any value';
+isUnknown.jsonSchema = {};

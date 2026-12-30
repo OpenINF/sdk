@@ -35,3 +35,4 @@ export function isBlankString(value: unknown): value is BlankString {
   return typeof value === 'string' && value.trim() === '';
 }
 isBlankString.expectation = 'be a blank string';
+isBlankString.jsonSchema = { type: 'string', pattern: '^\\s*$' };

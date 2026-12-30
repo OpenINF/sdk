@@ -37,6 +37,7 @@ export function isArrayOf<T>(guard: Guard<T>): Guard<T[]> {
   };
   isArrayOfT.expectation = () =>
     `be an Array whose every element is to ${_expectationOf(guard)}`;
+  isArrayOfT.jsonSchema = (of) => ({ type: 'array', items: of(guard) });
   (isArrayOfT as Composite)[_parts] = function* (value) {
     if (!Array.isArray(value)) return;
     for (let key = 0; key < value.length; key += 1) {

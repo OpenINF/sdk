@@ -5,6 +5,9 @@
 
 import type { Guard, Tagged } from '@openinf/util-core';
 
+import { _containing } from '../_internal/_containing';
+import { isWellFormedString } from './is-well-formed-string';
+
 /**
  * A string that contains `S`. When `S` is only known to be a `string`, there is
  * no pattern to write, so the type is a brand instead.
@@ -44,5 +47,10 @@ export function isStringContaining<const S extends string>(
   ): value is StringContaining<S> =>
     typeof value === 'string' && value.includes(substring);
   guard.expectation = () => `contain '${substring}'`;
+  guard.jsonSchema = () => ({
+    type: 'string',
+    // A pattern cannot find half of a character.
+    ...(isWellFormedString(substring) && { pattern: _containing(substring) }),
+  });
   return guard;
 }

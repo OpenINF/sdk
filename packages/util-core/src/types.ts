@@ -52,12 +52,43 @@ export interface HasExpectation {
 }
 
 /**
+ * A [JSON Schema](https://json-schema.org), as an object of its keywords.
+ * @since 3.1.0
+ * @category Testing and Comparison Operations
+ */
+export type JsonSchema = Readonly<Record<string, unknown>>;
+
+/**
+ * An object that can say in JSON Schema which values it accepts.
+ * @since 3.1.0
+ * @category Testing and Comparison Operations
+ */
+export interface HasJsonSchema {
+  /**
+   * The JSON Schema of the values it accepts, for a library that asks for one.
+   *
+   * A guard made from others has a function that makes it. That is called with
+   * another function, which gives the JSON Schema of each of the others, and with
+   * the version of JSON Schema that is asked for. What it gives becomes part of a
+   * bigger one, so a `$ref` in it has to come from that other function.
+   */
+  jsonSchema?:
+    | JsonSchema
+    | ((
+        of: (validator: Validator, key?: PropertyKey) => JsonSchema,
+        target: string
+      ) => JsonSchema);
+}
+
+/**
  * A function that performs a validation on an unknown value and returns a
  * boolean.
  * @since 3.0.0
  * @category Testing and Comparison Operations
  */
-export type Validator = ((value: unknown) => boolean) & HasExpectation;
+export type Validator = ((value: unknown) => boolean) &
+  HasExpectation &
+  HasJsonSchema;
 
 /**
  * A function that performs a validation on an unknown value and returns a
@@ -66,7 +97,8 @@ export type Validator = ((value: unknown) => boolean) & HasExpectation;
  * @category Testing and Comparison Operations
  */
 export type Guard<T = unknown> = ((value: unknown) => value is T) &
-  HasExpectation;
+  HasExpectation &
+  HasJsonSchema;
 
 /**
  * A guard for a property that may be left out, as {@link optional} makes one.

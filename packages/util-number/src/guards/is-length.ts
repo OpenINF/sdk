@@ -38,3 +38,8 @@ export function isLength(value: unknown): value is Length {
   return isInteger(value) && value > -1 && value <= Number.MAX_SAFE_INTEGER;
 }
 isLength.expectation = 'be a valid length';
+isLength.jsonSchema = {
+  type: 'integer',
+  minimum: 0,
+  maximum: Number.MAX_SAFE_INTEGER,
+};

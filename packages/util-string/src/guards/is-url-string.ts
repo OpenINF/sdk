@@ -41,3 +41,4 @@ export function isURLString(value: unknown): value is URLString {
   }
 }
 isURLString.expectation = 'be a URL string';
+isURLString.jsonSchema = { type: 'string' };

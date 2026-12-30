@@ -40,5 +40,6 @@ export function or(...guards: Validator[]): Validator {
   const guard: Validator = (value: unknown): boolean =>
     guards.some((g) => g(value));
   _describeJoined(guard, guards, 'or');
+  guard.jsonSchema = (of) => ({ anyOf: guards.map((g) => of(g)) });
   return guard;
 }

@@ -33,3 +33,4 @@ export function isEvenInteger(value: unknown): value is EvenInteger {
   return isInteger(value) && value % 2 === 0;
 }
 isEvenInteger.expectation = 'be an even integer';
+isEvenInteger.jsonSchema = { type: 'integer', multipleOf: 2 };

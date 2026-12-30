@@ -25,3 +25,4 @@ export function isString(value: unknown): value is string {
   return typeof value === 'string';
 }
 isString.expectation = 'be a string';
+isString.jsonSchema = { type: 'string' };
