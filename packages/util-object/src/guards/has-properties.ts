@@ -3,16 +3,21 @@
 
 // Adapted from TypeShield.
 
-import type { Guard, Validator } from '@openinf/util-core';
+import type { Guard, OptionalGuard, Validator } from '@openinf/util-core';
 import { isObjectLike } from '@openinf/util-core';
 
 /**
- * Extract an object of types from an object of guards.
+ * Extract an object of types from an object of guards. A property that its guard
+ * lets be left out includes `undefined`, which is what reading it gives.
  * @since 3.0.0
  * @category Testing and Comparison Operations
  */
 export type ExtractProperties<T extends PropertyValidators> = {
-  [TP in keyof T]: T[TP] extends Guard<infer U> ? U : unknown;
+  [TP in keyof T]: T[TP] extends Guard<infer U>
+    ? T[TP] extends Pick<OptionalGuard, 'isOptional'>
+      ? U | undefined
+      : U
+    : unknown;
 };
 
 /**
@@ -27,7 +32,9 @@ export interface PropertyValidators {
 
 /**
  * Creates a guard that detects whether a value is an object with properties
- * matching the specified property validators.
+ * matching the specified property validators. Every one of them must be present,
+ * except one whose guard comes from `optional`, which reads as `undefined` when
+ * it is missing.
  * @since 3.0.0
  * @category Testing and Comparison Operations
  * @param validators The property validators.
@@ -35,13 +42,14 @@ export interface PropertyValidators {
  * @example
  * ```ts
  * import { hasProperties } from '@openinf/util-object';
- * import { isNumber, isString } from '@openinf/util-core';
+ * import { isNumber, isString, optional } from '@openinf/util-core';
  *
  * const isPoint = hasProperties({ x: isNumber, y: isNumber });
  *
  * isPoint({ x: 1, y: 2 }); // ↪ true
  * isPoint({ x: 1, y: '2' }); // ↪ false
  * hasProperties({ name: isString })({ name: 'Ada', age: 36 }); // ↪ true
+ * hasProperties({ name: optional(isString) })({ age: 36 }); // ↪ true
  * ```
  */
 export function hasProperties<T extends PropertyValidators>(
@@ -53,11 +61,12 @@ export function hasProperties<T extends PropertyValidators>(
     const record = value as Record<PropertyKey, unknown>;
     const validatorRecord = validators as Record<PropertyKey, Validator>;
     return Reflect.ownKeys(validators).every((key) => {
-      if (!(key in record)) return false;
-
       // key comes from Reflect.ownKeys(validators), so it is guaranteed present.
       // oxlint-disable-next-line typescript/no-unnecessary-type-assertion -- oxlint-tsgolint doesn't currently honor noUncheckedIndexedAccess; tsc does require this.
-      return validatorRecord[key]!(record[key]);
+      const validator = validatorRecord[key]!;
+      return key in record
+        ? validator(record[key])
+        : (validator as Partial<OptionalGuard>).isOptional === true;
     });
   };
   (guard as Guard).expectation = 'have specified properties';

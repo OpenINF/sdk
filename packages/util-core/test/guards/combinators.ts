@@ -12,10 +12,12 @@ import {
   isRecordOf,
   isString,
   isTupleOf,
+  isUndefined,
   not,
   optional,
   or,
   type Guard,
+  type OptionalGuard,
   type Primitive,
   type Tagged,
   type Validator,
@@ -186,6 +188,14 @@ describe(optional.name, () => {
     assert.strictEqual(guard(null), false);
     assert.strictEqual(guard('1'), false);
     assert.strictEqual(expectationOf(guard), 'be a number or be undefined');
+  });
+
+  it('should be told apart from a guard that also accepts undefined', () => {
+    const guard: OptionalGuard<number> = optional(isNumber);
+    // @ts-expect-error -- nothing says that the property may be left out.
+    const other: typeof guard = or(isNumber, isUndefined);
+    assert.strictEqual(guard.isOptional, true);
+    assert.strictEqual(other.isOptional, undefined);
   });
 });
 

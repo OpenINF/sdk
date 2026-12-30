@@ -3,6 +3,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { optional } from '@openinf/util-core';
+
 import { hasProperties } from '../../src/guards/has-properties';
 
 const isNumberGuard = (v: unknown): v is number => typeof v === 'number';
@@ -28,6 +30,30 @@ describe(hasProperties.name, () => {
 
     assert.strictEqual(hasOptionalValue({ value: undefined }), true);
     assert.strictEqual(hasOptionalValue({}), false);
+  });
+
+  it('should let a property with an optional guard be left out', () => {
+    const hasOptionalX = hasProperties({ x: optional(isNumberGuard) });
+
+    assert.strictEqual(hasOptionalX({}), true);
+    assert.strictEqual(hasOptionalX({ x: undefined }), true);
+    assert.strictEqual(hasOptionalX({ x: 1 }), true);
+    assert.strictEqual(hasOptionalX({ x: null }), false);
+    assert.strictEqual(hasOptionalX(Object.create({ x: 'nope' })), false);
+    assert.strictEqual(hasOptionalX(null), false);
+  });
+  it('should say that a property that may be left out can be undefined', () => {
+    const optionalNumber = Object.assign(
+      (v: unknown): v is number => typeof v === 'number',
+      { isOptional: true as const }
+    );
+    const hasOptionalX = hasProperties({ x: optionalNumber });
+    const point: unknown = {};
+
+    assert.ok(hasOptionalX(point));
+    // @ts-expect-error The property may be missing, so it is not a number yet.
+    const x: number = point.x;
+    assert.strictEqual(x, undefined);
   });
 
   it('should validate symbol-keyed properties', () => {
