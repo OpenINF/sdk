@@ -87,7 +87,9 @@ export function isOneOf(...values: Primitive[]): Validator {
   isAmong.expectation = () =>
     `be one of ${values
       .map((value) =>
-        typeof value === 'string' ? `'${value}'` : String(value)
+        typeof value === 'string'
+          ? `'${value}'`
+          : `${String(value)}${typeof value === 'bigint' ? 'n' : ''}`
       )
       .join(', ')}`;
   return isAmong;

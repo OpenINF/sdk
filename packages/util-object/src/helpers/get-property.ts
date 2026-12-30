@@ -22,6 +22,14 @@ import { hasOwn } from '../guards/has-own';
  * getProperty(config, 'toString'); // ↪ undefined
  * ```
  */
+export function getProperty<T extends object, K extends keyof T>(
+  obj: T,
+  key: K
+): T[K] | undefined;
+export function getProperty<P extends PropertyKey, T>(
+  obj: Record<P, T>,
+  key: P
+): T | undefined;
 export function getProperty<P extends PropertyKey, T>(
   obj: Record<P, T>,
   key: P

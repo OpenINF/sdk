@@ -3,6 +3,7 @@
 
 // Adapted from TypeScript Compiler
 
+import type { _StringKeyed, _ValueOf } from '../_internal/_string-keyed';
 import type { MapLike } from '../types';
 import { getOwnKeys } from './get-own-keys';
 
@@ -20,6 +21,10 @@ import { getOwnKeys } from './get-own-keys';
  * getEntries({ a: 1 })[0]; // ↪ ['a', 1]
  * ```
  */
+export function getEntries<T>(obj: MapLike<T>): [string, T][];
+export function getEntries<T extends _StringKeyed>(
+  obj: T
+): [string, _ValueOf<T>][];
 export function getEntries<T>(obj: MapLike<T>): [string, T][] {
   const keys = getOwnKeys(obj);
   const result: [string, T][] = Array.from({ length: keys.length });

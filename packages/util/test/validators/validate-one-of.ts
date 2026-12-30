@@ -37,4 +37,23 @@ describe(validateOneOf.name, () => {
       message: /must be one of: 1, 2\./,
     });
   });
+
+  it('should describe the allowed values as they are in source', () => {
+    const allowed = [1n, -0, [], { a: 1 }, Object.create(null) as object];
+    assert.throws(() => validateOneOf(3, 'value', allowed), {
+      message:
+        /must be one of: 1n, -0, \[\], \{ a: 1 \}, \[Object: null prototype\] \{\}\./,
+    });
+  });
+
+  it('should throw its own error when a value cannot describe itself', () => {
+    const value = {
+      [Symbol.for('nodejs.util.inspect.custom')](): never {
+        throw new Error('no description');
+      },
+    };
+    const refused = { code: 'ERR_INVALID_ARG_VALUE' };
+    assert.throws(() => validateOneOf(3, 'value', [value]), refused);
+    assert.throws(() => validateOneOf(value, 'value', [3]), refused);
+  });
 });

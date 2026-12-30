@@ -21,6 +21,14 @@ import { hasOwn } from '../guards/has-own';
  * ownProperty(headers, 'constructor'); // ↪ undefined
  * ```
  */
+export function ownProperty<T extends object, K extends keyof T>(
+  map: T,
+  key: K
+): T[K] | undefined;
+export function ownProperty<P extends PropertyKey, T>(
+  map: Record<P, T>,
+  key: P
+): T | undefined;
 export function ownProperty<P extends PropertyKey, T>(
   map: Record<P, T>,
   key: P

@@ -37,4 +37,22 @@ describe(isLessThanOrEqualTo.name, () => {
       assert.doesNotThrow(expectation);
     }
   });
+
+  it('should go by the sign of what compareTo returns', () => {
+    const guard = isLessThanOrEqualTo(0);
+    assert.strictEqual(guard({ compareTo: () => 5 }), false);
+    assert.strictEqual(guard({ compareTo: () => -5 }), true);
+    assert.strictEqual(guard({ compareTo: () => undefined }), false);
+    assert.strictEqual(guard({ compareTo: () => null }), false);
+    assert.strictEqual(guard({ compareTo: () => Number.NaN }), false);
+  });
+
+  it('should answer false when compareTo throws', () => {
+    const value = {
+      compareTo(): never {
+        throw new TypeError('not comparable');
+      },
+    };
+    assert.strictEqual(isLessThanOrEqualTo(0)(value), false);
+  });
 });

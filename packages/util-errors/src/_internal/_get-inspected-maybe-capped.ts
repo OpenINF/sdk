@@ -22,10 +22,14 @@ export function getInspectedMaybeCapped(
   value: unknown,
   maxLen: number
 ): string {
-  const raw = _inspect(value, { colors: false });
+  // Without the limit a long string is split into quoted lines joined by `+`.
+  const raw = _inspect(value, { breakLength: Infinity, colors: false });
   let inspected = typeof value === 'string' ? raw.slice(1, -1) : raw;
   if (inspected.length > maxLen) {
-    inspected = ellipsify(inspected.slice(0, maxLen));
+    // Not in the middle of a character that takes two code units.
+    const end =
+      maxLen - Number(/[\uD800-\uDBFF]/.test(inspected.charAt(maxLen - 1)));
+    inspected = ellipsify(inspected.slice(0, end));
   }
   return curlyQuote(inspected);
 }

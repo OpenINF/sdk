@@ -1,45 +1,140 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
+import {
+  _globals,
+  _hostCheck,
+  _slotCheck,
+  _slotReader,
+} from '@openinf/util-core';
+
 /**
  * How many properties a value may show, counted every time a shared object is
  * reached, before describing it in full is no longer worth it. Far more than a
  * message can usefully hold, and still quick to count.
  */
-const DISPLAY_BUDGET = 100_000;
+export const DISPLAY_BUDGET = 100_000;
 
 const { getOwnPropertyDescriptor, getPrototypeOf } = Object;
-const { apply, ownKeys } = Reflect;
+const { ownKeys } = Reflect;
 
-// The built-in getters, so a size is read without running a getter that the
-// value itself defines.
-// oxlint-disable-next-line typescript/unbound-method -- invoked with captured Reflect.apply.
-const getMapSize = getOwnPropertyDescriptor(Map.prototype, 'size')?.get;
-// oxlint-disable-next-line typescript/unbound-method -- invoked with captured Reflect.apply.
-const getSetSize = getOwnPropertyDescriptor(Set.prototype, 'size')?.get;
-// oxlint-disable-next-line typescript/unbound-method -- invoked with captured Reflect.apply.
-const getTypedArrayLength = getOwnPropertyDescriptor(
+const SharedBuffer = _globals['SharedArrayBuffer'];
+
+// By internal slot, because a built-in of another realm, such as an iframe, is
+// not an instance of this realm's classes.
+const isMap = _slotCheck(Map, 'has', 'value', 'isMap');
+const isSet = _slotCheck(Set, 'has', 'value', 'isSet');
+const isBuffer = _slotCheck(ArrayBuffer, 'byteLength', 'get', 'isArrayBuffer');
+const isSharedBuffer = _slotCheck(
+  SharedBuffer,
+  'byteLength',
+  'get',
+  'isSharedArrayBuffer'
+);
+const isDataView = _slotCheck(DataView, 'byteLength', 'get', 'isDataView');
+
+const bufferLength = _slotReader<number>(ArrayBuffer.prototype, 'byteLength');
+const sharedBufferLength = _slotReader<number>(
+  SharedBuffer?.prototype,
+  'byteLength'
+);
+const viewedBuffer = _slotReader<object>(DataView.prototype, 'buffer');
+const mapSize = _slotReader<number>(Map.prototype, 'size');
+const setSize = _slotReader<number>(Set.prototype, 'size');
+const mapEntries = _slotReader<Iterable<[unknown, unknown]>>(
+  Map.prototype,
+  'entries',
+  'value'
+);
+const setValues = _slotReader<Iterable<unknown>>(
+  Set.prototype,
+  'values',
+  'value'
+);
+const typedArrayLength = _slotReader<number>(
   getPrototypeOf(Uint8Array.prototype) as object,
   'length'
-)?.get;
+);
 
 /**
- * How many entries a Map, Set, or typed array holds, read from its internal
- * slots, or 0 for anything else.
- * @param node The object about to be enumerated.
- * @returns The number of entries a full description would show for it.
+ * How many bytes a description shows for a buffer, or for the buffer of a
+ * `DataView`.
+ * @param node The object about to be described.
+ * @returns The number of bytes, or 0 for anything else.
  */
-function wideSize(node: object): number {
-  if (node instanceof Map) return 2 * (apply(getMapSize!, node, []) as number);
-  if (node instanceof Set) return apply(getSetSize!, node, []) as number;
-  if (ArrayBuffer.isView(node) && !(node instanceof DataView)) {
-    try {
-      return apply(getTypedArrayLength!, node, []) as number;
-    } catch {
-      return 0;
-    }
+function shownBytes(node: object): number {
+  if (isBuffer(node)) return bufferLength(node);
+  if (isSharedBuffer(node)) return sharedBufferLength(node);
+  return isDataView(node) ? shownBytes(viewedBuffer(node)) : 0;
+}
+
+/** What a built-in shows from its internal slots, besides its properties. */
+interface Contents {
+  /** How many bytes a description shows. */
+  readonly bytes: number;
+  /** How many entries or elements it holds. */
+  readonly size: number;
+  /** Reads the entries that may hold objects. */
+  readonly entries?: () => unknown[];
+}
+
+/**
+ * Reads what an object holds in its internal slots.
+ * @param node The object about to be enumerated.
+ * @returns What it holds, which is nothing for an object without such slots.
+ */
+function contentsOf(node: object): Contents {
+  if (isMap(node)) {
+    return {
+      bytes: 0,
+      size: 2 * mapSize(node),
+      entries: () => [...mapEntries(node)].flat(),
+    };
   }
-  return 0;
+  if (isSet(node)) {
+    return {
+      bytes: 0,
+      size: setSize(node),
+      entries: () => [...setValues(node)],
+    };
+  }
+  if (ArrayBuffer.isView(node) && !isDataView(node)) {
+    return { bytes: 0, size: typedArrayLength(node) };
+  }
+  return { bytes: shownBytes(node), size: 0 };
+}
+
+/**
+ * Whether `util.inspect` shows a property that is not enumerable: any element
+ * of an array, and what an error was caused by or holds.
+ * @param node The object the property is on.
+ * @param key Its name.
+ * @returns `true` if it does.
+ */
+function isShownHidden(node: object, key: string | symbol): boolean {
+  return Array.isArray(node)
+    ? key !== 'length'
+    : key === 'cause' || key === 'errors';
+}
+
+const hasHostChecks = _hostCheck('isMap') !== undefined;
+
+/**
+ * Whether an object may be one of the built-ins read here. Where the host has
+ * no checks of its own, finding that an object lacks a slot takes several
+ * exceptions, which is too slow for each of many objects. Only one with a name
+ * that the prototype of each built-in gives it is then looked into, and
+ * `_inspect` shows no entries of a built-in without that name.
+ * @param node The object about to be enumerated.
+ * @returns `false` if there are no slots worth looking for.
+ */
+function mayHaveSlots(node: object): boolean {
+  return (
+    hasHostChecks ||
+    ArrayBuffer.isView(node) ||
+    'size' in node ||
+    'byteLength' in node
+  );
 }
 
 /**
@@ -65,6 +160,9 @@ export function _exceedsDisplayBudget(
 ): boolean {
   let remaining = budget;
   const ancestors = new Set<object>();
+  // Looking into a built-in is slow without a host, and one object may be
+  // reached along many paths.
+  const looked = new Map<object, Contents>();
 
   // Returns false once the budget is spent, so the walk unwinds at once.
   const visit = (node: unknown): boolean => {
@@ -79,24 +177,37 @@ export function _exceedsDisplayBudget(
     try {
       const children: unknown[] = [];
       try {
-        // A Map, Set, or typed array too wide for what is left is refused
-        // before its entries are collected, so a large buffer costs nothing
-        // to refuse.
-        if (wideSize(node) > remaining) return false;
-        if (node instanceof Map) {
-          for (const [key, entry] of node) children.push(key, entry);
-        } else if (node instanceof Set) {
-          for (const entry of node) children.push(entry);
+        let contents = looked.get(node);
+        if (contents === undefined && mayHaveSlots(node)) {
+          contents = contentsOf(node);
+          looked.set(node, contents);
         }
+        if (contents !== undefined) {
+          // A Map, Set, or typed array too wide for what is left is refused
+          // before its entries are collected, so a large one costs nothing to
+          // refuse. Bytes are not collected, so they are counted here.
+          const { bytes, size, entries } = contents;
+          if (Math.max(bytes, size) > remaining) return false;
+          remaining -= bytes;
+          for (const entry of entries?.() ?? []) children.push(entry);
+        }
+      } catch {
+        // A proxy that refuses to be asked still has its properties counted.
+      }
+      try {
         for (const key of ownKeys(node)) {
           const descriptor = getOwnPropertyDescriptor(node, key);
-          if (descriptor?.enumerable !== true) continue;
+          if (
+            descriptor === undefined ||
+            !(descriptor.enumerable === true || isShownHidden(node, key))
+          ) {
+            continue;
+          }
           if ('value' in descriptor) children.push(descriptor.value);
           else if (runsGetters) return false;
         }
       } catch {
-        // A node that refuses to be read (a revoked proxy, a proxy around a
-        // Map, an object that only inherits from one) is counted with what
+        // A node that refuses to be read (a revoked proxy) is counted with what
         // could be read of it, and the rest of the graph is still counted:
         // giving up on the whole value would describe it in full.
       }

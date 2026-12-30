@@ -5,6 +5,13 @@ import { describe, it } from 'node:test';
 
 import { isDeepEqualTo } from '../../src/guards/is-deep-equal-to';
 
+// Node.js 22 has none.
+const SuppressedErrorClass = (
+  globalThis as {
+    SuppressedError?: new (error: unknown, suppressed: unknown) => Error;
+  }
+).SuppressedError;
+
 describe(isDeepEqualTo.name, () => {
   it('should match deeply equal plain objects', () => {
     const guard = isDeepEqualTo({ a: [1, 2], b: { c: 3 } });
@@ -81,6 +88,20 @@ describe(isDeepEqualTo.name, () => {
         () => new AggregateError([new Error('a')]),
         () => new AggregateError([new Error('b')]),
       ],
+      ...(SuppressedErrorClass === undefined
+        ? []
+        : [
+            [
+              'SuppressedError error',
+              () => new SuppressedErrorClass(1, 2),
+              () => new SuppressedErrorClass(3, 2),
+            ] as [string, () => unknown, () => unknown],
+            [
+              'SuppressedError suppressed',
+              () => new SuppressedErrorClass(1, 2),
+              () => new SuppressedErrorClass(1, 3),
+            ] as [string, () => unknown, () => unknown],
+          ]),
       ['ArrayBuffer', () => buffer(1, 2), () => buffer(1, 3)],
       ['ArrayBuffer length', () => buffer(0), () => buffer(0, 0)],
       [
@@ -354,5 +375,22 @@ describe(isDeepEqualTo.name, () => {
       Array.from<Uint8Array>({ length: 1e4 }).fill(new Uint8Array(1e6));
     // Ten billion elements if each were read again.
     assert.strictEqual(isDeepEqualTo(many())(many()), true);
+  });
+
+  it('should not read an inherited error or suppressed property', () => {
+    let reads = 0;
+    class Counting extends Error {
+      public get error(): number {
+        return (reads += 1);
+      }
+      public get suppressed(): number {
+        return (reads += 1);
+      }
+    }
+    assert.strictEqual(
+      isDeepEqualTo(new Counting('a'))(new Counting('a')),
+      true
+    );
+    assert.strictEqual(reads, 0);
   });
 });

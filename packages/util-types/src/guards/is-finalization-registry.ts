@@ -5,13 +5,14 @@
 
 import { _globals, _slotCheck, isObjectLike } from '@openinf/util-core';
 
-// Unregistering a symbol that nothing was registered with removes nothing.
+// Unregistering an object that nothing was registered with removes nothing. An
+// object, because Firefox before 146 throws for any symbol.
 const hasSlot = _slotCheck(
   _globals['FinalizationRegistry'],
   'unregister',
   'value',
   '',
-  [Symbol('unregistered')]
+  [{}]
 );
 
 /**

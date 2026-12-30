@@ -44,4 +44,12 @@ describe(InvalidPropertyTypeError.name, () => {
         )
     );
   });
+
+  it('should accept a readonly list of types', () => {
+    const expected = ['string', 'number'] as const;
+    assert.match(
+      new InvalidPropertyTypeError('o', 'p', expected, true).message,
+      /one of type .string. or .number./
+    );
+  });
 });

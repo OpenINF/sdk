@@ -93,4 +93,12 @@ describe(InvalidArgTypeError.name, () => {
       () => new InvalidArgTypeError(42 as unknown as string, 'string', 42)
     );
   });
+
+  it('should accept a readonly list of types', () => {
+    const expected = ['string', 'number'] as const;
+    assert.match(
+      new InvalidArgTypeError('a', expected, true).message,
+      /one of type .string. or .number./
+    );
+  });
 });

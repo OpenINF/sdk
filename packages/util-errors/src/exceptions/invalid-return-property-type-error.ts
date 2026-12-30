@@ -26,7 +26,7 @@ export class InvalidReturnPropertyTypeError extends NodeTypeError {
   public constructor(
     funcName: string,
     propName: string,
-    expected: string[] | string,
+    expected: string | readonly string[],
     value: unknown
   ) {
     assert(

@@ -5,7 +5,15 @@
 
 import { isObjectLike } from '@openinf/util-core';
 
-const { keyFor } = Symbol;
+// Firefox before 146 holds no symbol weakly, so the engine has the last word.
+function takesSymbol(value: symbol): boolean {
+  try {
+    new WeakSet().add(value);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 /**
  * Detects whether `value` can be held weakly, the CanBeHeldWeakly operation of
@@ -15,7 +23,8 @@ const { keyFor } = Symbol;
  * Every object qualifies, functions among them. So does a symbol, unless it is
  * one `Symbol.for` put in the global registry, which lives as long as the
  * realm and so could never be collected. A well-known symbol such as
- * `Symbol.iterator` is not registered, and does qualify. Nothing else does.
+ * `Symbol.iterator` is not registered, and does qualify. Nothing else does. In a
+ * runtime that holds only objects weakly, no symbol qualifies.
  * @since 3.0.0
  * @category Managing Memory
  * @param value The value to identify.
@@ -35,8 +44,7 @@ const { keyFor } = Symbol;
  */
 export function canBeHeldWeakly(value: unknown): boolean {
   return (
-    isObjectLike(value) ||
-    (typeof value === 'symbol' && keyFor(value) === undefined)
+    isObjectLike(value) || (typeof value === 'symbol' && takesSymbol(value))
   );
 }
 canBeHeldWeakly.expectation = 'be an object or symbol that can be held weakly';

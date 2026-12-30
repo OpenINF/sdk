@@ -6,7 +6,14 @@
 // -----------------------------------------------------------------------------
 
 import { constants as fsConstants } from 'node:fs';
-import { lstat, mkdir, open, readlink, realpath } from 'node:fs/promises';
+import {
+  lstat,
+  mkdir,
+  open,
+  readlink,
+  realpath,
+  type FileHandle,
+} from 'node:fs/promises';
 import {
   basename as pathBasename,
   dirname as pathDirname,
@@ -403,6 +410,37 @@ function printableUrl(url: string): string {
   );
 }
 
+// The last write in line for each file, by device and inode, so that two paths
+// to one file wait for each other too.
+const lastWrites = new Map<string, Promise<void>>();
+
+/**
+ * Replaces what an open file holds, once every earlier call for the same file
+ * has finished. Two imports can name one destination, as two URLs that both end
+ * in `README.md` do, and overlapping writes would leave a mixture of both.
+ * @param handle The open file. It stays open.
+ * @param contents The bytes to write, unchanged.
+ */
+async function replaceContents(
+  handle: FileHandle,
+  contents: Uint8Array
+): Promise<void> {
+  const { dev, ino } = await handle.stat({ bigint: true });
+  const file = `${dev}:${ino}`;
+  const write = async (): Promise<void> => {
+    await handle.truncate(0);
+    await handle.writeFile(contents);
+  };
+  // An earlier write that failed is its own caller's to report.
+  const turn = (lastWrites.get(file) ?? Promise.resolve()).then(write, write);
+  lastWrites.set(file, turn);
+  try {
+    await turn;
+  } finally {
+    if (lastWrites.get(file) === turn) lastWrites.delete(file);
+  }
+}
+
 /**
  * Writes a file, confined to `destDir` at every step.
  *
@@ -492,8 +530,7 @@ async function writeWithinDestDir(
       refuse();
     }
 
-    await handle.truncate(0);
-    await handle.writeFile(contents);
+    await replaceContents(handle, contents);
   } finally {
     await handle.close();
   }

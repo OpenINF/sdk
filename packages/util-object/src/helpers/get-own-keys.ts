@@ -3,6 +3,7 @@
 
 // Adapted from TypeScript Compiler. Copyright Microsoft. All rights reserved.
 
+import type { _StringKeyed } from '../_internal/_string-keyed';
 import { hasOwn } from '../guards/has-own';
 import type { MapLike } from '../types';
 
@@ -21,7 +22,9 @@ import type { MapLike } from '../types';
  * getOwnKeys(child); // ↪ ['own']
  * ```
  */
-export function getOwnKeys<T>(map: MapLike<T>): string[] {
+export function getOwnKeys<T>(map: MapLike<T>): string[];
+export function getOwnKeys(map: _StringKeyed): string[];
+export function getOwnKeys(map: object): string[] {
   const keys: string[] = [];
 
   for (const key in map) {

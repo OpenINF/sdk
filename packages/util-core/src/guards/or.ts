@@ -4,7 +4,7 @@
 // Adapted from TypeShield
 // https://github.com/dtjohnson/typeshield/blob/master/src/guards/or.ts
 
-import { _expectationOf } from '../_internal/_expectation-of';
+import { _describeJoined } from '../_internal/_expectation-of';
 import type { Guard, Validator } from '../types';
 
 /**
@@ -39,6 +39,6 @@ export function or(...validators: Validator[]): Validator;
 export function or(...guards: Validator[]): Validator {
   const guard: Validator = (value: unknown): boolean =>
     guards.some((g) => g(value));
-  guard.expectation = () => guards.map(_expectationOf).join(' or ');
+  _describeJoined(guard, guards, 'or');
   return guard;
 }

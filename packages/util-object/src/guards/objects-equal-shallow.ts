@@ -1,6 +1,8 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
+import type { _StringKeyed } from '../_internal/_string-keyed';
+
 /**
  * Performs a shallow equality comparison of the contents of two map-likes.
  * @since 1.0.0
@@ -17,6 +19,14 @@
  * objectsEqualShallow({ a: [] }, { a: [] }); // ↪ false, two different arrays
  * ```
  */
+export function objectsEqualShallow<T>(
+  obj1: Record<string, T> | null | undefined,
+  obj2: Record<string, T> | null | undefined
+): boolean;
+export function objectsEqualShallow(
+  obj1: _StringKeyed | null | undefined,
+  obj2: _StringKeyed | null | undefined
+): boolean;
 export function objectsEqualShallow<T>(
   obj1: Record<string, T> | null | undefined,
   obj2: Record<string, T> | null | undefined

@@ -6,6 +6,17 @@
 import { isArrayLike } from '../guards/is-array-like';
 
 /**
+ * The type of the values under the string keys of an object. Each member of a
+ * union is asked for its own keys, since `keyof` a union has only the shared
+ * ones.
+ */
+type ValueOf<T> = T extends unknown
+  ? [Exclude<keyof T, symbol>] extends [never]
+    ? unknown
+    : T[Exclude<keyof T, symbol>]
+  : never;
+
+/**
  * Translates the elements of an array-like or object into a new array,
  * flattening any nested arrays produced by `callback` one level deep. A
  * `null` or `undefined` result is left out.
@@ -24,6 +35,24 @@ import { isArrayLike } from '../guards/is-array-like';
  * map({ a: 1, b: 2 }, (n, key) => `${key}=${n}`); // ↪ ['a=1', 'b=2']
  * ```
  */
+export function map<T, R>(
+  elems: ArrayLike<T> | Record<string, T>,
+  callback: (elem: T, key: number | string, arg: unknown) => R,
+  arg?: unknown
+): FlatArray<NonNullable<R>, 0>[];
+export function map<
+  // A `Map` or a `Set` has no enumerable properties to map over, and an object
+  // that has a `length` may be read as an array.
+  T extends object & {
+    readonly [Symbol.iterator]?: never;
+    readonly length?: never;
+  },
+  R,
+>(
+  elems: T,
+  callback: (elem: ValueOf<T>, key: number | string, arg: unknown) => R,
+  arg?: unknown
+): FlatArray<NonNullable<R>, 0>[];
 export function map<T, R>(
   elems: ArrayLike<T> | Record<string, T>,
   callback: (elem: T, key: number | string, arg: unknown) => R,

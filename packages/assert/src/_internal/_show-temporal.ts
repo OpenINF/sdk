@@ -1,7 +1,7 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import { _isPlainObject } from '@openinf/util-core';
+import { _isPlainObject, _slotReader } from '@openinf/util-core';
 
 import { _temporalContents } from './_temporal-contents';
 
@@ -11,6 +11,17 @@ const {
   getPrototypeOf,
   setPrototypeOf,
 } = Object;
+
+const mapEntries = _slotReader<Iterable<[unknown, unknown]>>(
+  Map.prototype,
+  'entries',
+  'value'
+);
+const setValues = _slotReader<Iterable<unknown>>(
+  Set.prototype,
+  'values',
+  'value'
+);
 
 // How many objects to look into. A message cannot usefully hold more.
 const LIMIT = 1000;
@@ -105,14 +116,15 @@ class Copier {
     if (prototype === Map.prototype && node instanceof Map) {
       const map = new Map<unknown, unknown>();
       this.#copies.set(node, map);
-      for (const [key, entry] of node)
+      for (const [key, entry] of mapEntries(node)) {
         map.set(this.copy(key), this.copy(entry));
+      }
       return this.#withProperties(map, node);
     }
     if (prototype === Set.prototype && node instanceof Set) {
       const set = new Set<unknown>();
       this.#copies.set(node, set);
-      for (const entry of node) set.add(this.copy(entry));
+      for (const entry of setValues(node)) set.add(this.copy(entry));
       return this.#withProperties(set, node);
     }
     if (prototype === Array.prototype || _isPlainObject(node)) {

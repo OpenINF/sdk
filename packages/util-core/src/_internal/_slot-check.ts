@@ -74,6 +74,29 @@ export function _slotCheck(
 }
 
 /**
+ * Captures a method or getter that reads what a built-in object holds, so that
+ * one overridden on the value is never asked instead.
+ * @private
+ * @param prototype The built-in prototype it is defined on, or `undefined`
+ * where the host lacks the built-in: there is then nothing to call it on.
+ * @param key Its name.
+ * @param kind Whether it is a method or a getter.
+ * @returns A function that calls it on an object.
+ */
+export function _slotReader<R>(
+  prototype: object | undefined,
+  key: string,
+  kind: 'value' | 'get' = 'get'
+): (target: object, ...args: unknown[]) => R {
+  const method = (prototype &&
+    getOwnPropertyDescriptor(prototype, key)?.[kind]) as (
+    this: unknown,
+    ...args: unknown[]
+  ) => R;
+  return (target, ...args) => apply(method, target, args);
+}
+
+/**
  * The global object, for the built-ins that not every host has. Read them by a
  * quoted name: a minifier that renames properties, such as Closure Compiler's
  * ADVANCED mode, renames any it has no declaration for, and the guard of a

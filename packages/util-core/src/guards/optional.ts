@@ -1,8 +1,8 @@
 // Copyright (c) The OpenINF Authors. All rights reserved.
 // This code is available under the MIT license found in the LICENSE file.
 
-import { _expectationOf } from '../_internal/_expectation-of';
-import { _parts, type Composite } from '../_internal/_parts';
+import { _partialExpectationOf } from '../_internal/_expectation-of';
+import { _joiner, _parts, type Composite } from '../_internal/_parts';
 import type { Guard } from '../types';
 
 /**
@@ -29,7 +29,9 @@ export function optional<T>(guard: Guard<T>): Guard<T | undefined> {
   const orUndefined: Guard<T | undefined> = (
     value: unknown
   ): value is T | undefined => value === undefined || guard(value);
-  orUndefined.expectation = () => `${_expectationOf(guard)} or be undefined`;
+  orUndefined.expectation = () =>
+    `${_partialExpectationOf(guard, 'or')} or be undefined`;
+  (orUndefined as Composite)[_joiner] = 'or';
   (orUndefined as Composite)[_parts] = (value) => [{ validator: guard, value }];
   return orUndefined;
 }

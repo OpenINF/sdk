@@ -38,6 +38,49 @@ describe(copyError.name, () => {
     assert.strictEqual(copy.stack, original.stack);
   });
 
+  it('should keep a stack that every error inherits', () => {
+    // In Firefox, `stack` is an accessor of `Error.prototype` that has an
+    // answer only for an object an error constructor made.
+    const made = new WeakSet<object>();
+    class Inherits extends Error {
+      public constructor(message: string) {
+        super(message);
+        Reflect.deleteProperty(this, 'stack');
+        made.add(this);
+      }
+    }
+    Object.defineProperty(Inherits.prototype, 'stack', {
+      configurable: true,
+      get(this: object) {
+        return made.has(this) ? 'make@a.js:1:2' : '';
+      },
+    });
+
+    for (const harden of [Object.preventExtensions, Object.freeze]) {
+      const copy = copyError(harden(new Inherits('boom')));
+      assert.strictEqual(copy.stack, 'make@a.js:1:2');
+      assert.ok(copy instanceof Inherits);
+    }
+  });
+
+  it('should keep a stack that every error inherits and a copy cannot read', () => {
+    const made = new WeakSet<object>();
+    class Strict extends Error {
+      public constructor(message: string) {
+        super(message);
+        Reflect.deleteProperty(this, 'stack');
+        made.add(this);
+      }
+    }
+    Object.defineProperty(Strict.prototype, 'stack', {
+      get(this: object) {
+        if (!made.has(this)) throw new TypeError('not an error');
+        return 'make@a.js:1:2';
+      },
+    });
+    assert.strictEqual(copyError(new Strict('boom')).stack, 'make@a.js:1:2');
+  });
+
   it('should leave a stack accessor that is not V8 own alone', () => {
     // Materializing the string is a workaround for V8's accessor answering
     // for the error it was captured on. An accessor somebody wrote has no

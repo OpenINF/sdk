@@ -24,7 +24,7 @@ const kTypes = [
 ];
 
 export function _getInvalidTypeSubMsg(
-  expected: string | string[],
+  expected: string | readonly string[],
   actual: unknown
 ): string {
   if (!Array.isArray(expected)) {

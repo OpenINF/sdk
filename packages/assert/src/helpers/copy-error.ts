@@ -47,6 +47,20 @@ function v8StackOf(
 }
 
 /**
+ * The stack that an error without one of its own inherits.
+ * @param source The error being copied.
+ * @returns The stack, or `undefined` if there is none to read.
+ */
+function inheritedStackOf(source: Error): string | undefined {
+  try {
+    const stack: unknown = source.stack;
+    return typeof stack === 'string' ? stack : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
  * Creates a copy of `source`, preserving its prototype and every own
  * property descriptor.
  * @since 3.0.0
@@ -92,5 +106,23 @@ export function copyError(source: Error): Error {
     };
   }
 
-  return Object.create(Object.getPrototypeOf(source), descriptors) as Error;
+  const copy = Object.create(
+    Object.getPrototypeOf(source),
+    descriptors
+  ) as Error;
+
+  // In Firefox `stack` is an accessor that every error inherits, and it only
+  // answers for an object that was made by an error constructor.
+  if (descriptor === undefined) {
+    const inherited = inheritedStackOf(source);
+    if (inherited !== undefined && inheritedStackOf(copy) !== inherited) {
+      Object.defineProperty(copy, 'stack', {
+        configurable: true,
+        enumerable: false,
+        value: inherited,
+        writable: true,
+      });
+    }
+  }
+  return copy;
 }

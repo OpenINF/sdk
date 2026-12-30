@@ -25,7 +25,7 @@ export class InvalidArgTypeError extends NodeTypeError {
    */
   public constructor(
     argName: string,
-    expected: string[] | string,
+    expected: string | readonly string[],
     value: unknown
   ) {
     assert(

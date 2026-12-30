@@ -20,7 +20,15 @@ interface Part {
  */
 export const _parts: unique symbol = Symbol('parts');
 
-/** A validator that can take a value apart. */
+/**
+ * Where a guard made from several others keeps the word that joins what they
+ * expect.
+ * @private
+ */
+export const _joiner: unique symbol = Symbol('joiner');
+
+/** A validator made from others. */
 export type Composite = Validator & {
+  [_joiner]?: 'and' | 'or';
   [_parts]?: (value: unknown) => Iterable<Part>;
 };

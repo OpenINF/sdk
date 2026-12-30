@@ -2,6 +2,9 @@
 // This code is available under the MIT license found in the LICENSE file.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { inspect } from 'node:util';
+
+import { curlyQuote } from '@openinf/util-text';
 
 import { _getReceivedSubMsg } from '../../src/_internal/_get-received-sub-msg';
 
@@ -67,5 +70,32 @@ describe('_getReceivedSubMsg', () => {
     class Numbered {}
     Object.defineProperty(Numbered, 'name', { value: 5 });
     assert.match(_getReceivedSubMsg(Numbered), /Received type .function. /);
+  });
+
+  it('should name an object whose own description is no use', () => {
+    const quoted = (text: string): string => `. Received ${curlyQuote(text)}`;
+    assert.strictEqual(
+      _getReceivedSubMsg(new ReadableStream()),
+      quoted('ReadableStream')
+    );
+    const throws = {
+      [inspect.custom]: () => {
+        throw new Error('no description');
+      },
+    };
+    assert.strictEqual(_getReceivedSubMsg(throws), quoted('Object'));
+  });
+
+  it('should describe a function that refuses to be read', () => {
+    const { proxy, revoke } = Proxy.revocable(() => 0, {});
+    revoke();
+    assert.match(_getReceivedSubMsg(proxy), /Received type .function/);
+  });
+
+  it('should keep a long string on one line, and its characters whole', () => {
+    const lines = _getReceivedSubMsg(`a\n${'b'.repeat(100)}`);
+    assert.match(lines, /a\\nb+/);
+    assert.ok(!lines.includes('\n'));
+    assert.ok(_getReceivedSubMsg(`${'a'.repeat(24)}😀bcd`).isWellFormed());
   });
 });

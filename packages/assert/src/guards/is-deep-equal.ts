@@ -6,63 +6,43 @@ import {
   _isError,
   _isRegExp,
   _slotCheck,
+  _slotReader,
   _typedArrayName,
 } from '@openinf/util-core';
 
 import { _temporalContents } from '../_internal/_temporal-contents';
 
-const { getOwnPropertyDescriptor, getOwnPropertySymbols, getPrototypeOf } =
-  Object;
+const { getOwnPropertySymbols, getPrototypeOf } = Object;
 const { apply } = Reflect;
 const objectPrototype = Object.prototype;
 // oxlint-disable-next-line typescript/unbound-method -- invoked with captured Reflect.apply.
 const propertyIsEnumerable = Object.prototype.propertyIsEnumerable;
 
-/**
- * Captures a method or getter that reads what a built-in object holds, so that
- * one overridden on the value is never asked instead.
- * @param prototype The built-in prototype it is defined on.
- * @param key Its name.
- * @param kind Whether it is a method or a getter.
- * @returns A function that calls it on an object.
- */
-function reader<R>(
-  prototype: object,
-  key: string,
-  kind: 'value' | 'get' = 'get'
-): (target: object, ...args: unknown[]) => R {
-  const method = getOwnPropertyDescriptor(prototype, key)?.[kind] as (
-    this: unknown,
-    ...args: unknown[]
-  ) => R;
-  return (target, ...args) => apply(method, target, args);
-}
-
 type AnyMap = Map<unknown, unknown>;
 type Entries = IterableIterator<[unknown, unknown]>;
-const mapSize = reader<number>(Map.prototype, 'size');
-const mapEntries = reader<Entries>(Map.prototype, 'entries', 'value');
-const mapHas = reader<boolean>(Map.prototype, 'has', 'value');
-const mapGet = reader<unknown>(Map.prototype, 'get', 'value');
-const setSize = reader<number>(Set.prototype, 'size');
-const setValues = reader<IterableIterator<unknown>>(
+const mapSize = _slotReader<number>(Map.prototype, 'size');
+const mapEntries = _slotReader<Entries>(Map.prototype, 'entries', 'value');
+const mapHas = _slotReader<boolean>(Map.prototype, 'has', 'value');
+const mapGet = _slotReader<unknown>(Map.prototype, 'get', 'value');
+const setSize = _slotReader<number>(Set.prototype, 'size');
+const setValues = _slotReader<IterableIterator<unknown>>(
   Set.prototype,
   'values',
   'value'
 );
-const setHas = reader<boolean>(Set.prototype, 'has', 'value');
-const typedArrayLength = reader<number>(
+const setHas = _slotReader<boolean>(Set.prototype, 'has', 'value');
+const typedArrayLength = _slotReader<number>(
   getPrototypeOf(Uint8Array.prototype) as object,
   'length'
 );
-const typedArrayKeys = reader<unknown>(
+const typedArrayKeys = _slotReader<unknown>(
   getPrototypeOf(Uint8Array.prototype) as object,
   'keys',
   'value'
 );
-const viewBuffer = reader<ArrayBuffer>(DataView.prototype, 'buffer');
-const viewOffset = reader<number>(DataView.prototype, 'byteOffset');
-const viewLength = reader<number>(DataView.prototype, 'byteLength');
+const viewBuffer = _slotReader<ArrayBuffer>(DataView.prototype, 'buffer');
+const viewOffset = _slotReader<number>(DataView.prototype, 'byteOffset');
+const viewLength = _slotReader<number>(DataView.prototype, 'byteLength');
 // `toString` and the `flags` getter both read the properties of the value, so
 // each flag is asked for by itself. A host may not have the newer ones.
 const regExpParts = [
@@ -77,7 +57,7 @@ const regExpParts = [
   'sticky',
 ]
   .filter((key) => Object.hasOwn(RegExp.prototype, key))
-  .map((key) => reader<unknown>(RegExp.prototype, key));
+  .map((key) => _slotReader<unknown>(RegExp.prototype, key));
 
 // The built-ins that one primitive stands for, each with the method that reads
 // it. The methods are captured, so one overridden on the value is not called.
@@ -90,7 +70,7 @@ const valued = (
     'value',
     name === 'Date' ? 'isDate' : `is${name}Object`
   ),
-  read: reader<unknown>(globalThis[name].prototype, 'valueOf', 'value'),
+  read: _slotReader<unknown>(globalThis[name].prototype, 'valueOf', 'value'),
 }));
 const isMap = _slotCheck(Map, 'has', 'value', 'isMap');
 const isSet = _slotCheck(Set, 'has', 'value', 'isSet');
@@ -213,6 +193,9 @@ function sameBytes<T extends object>(
   }
 }
 
+// What a `SuppressedError` holds.
+const suppressedErrorParts = ['error', 'suppressed'];
+
 /**
  * One comparison of two graphs of objects. It keeps the pairs already compared,
  * or being compared further up, and takes one it meets again as equal: if it is
@@ -235,10 +218,12 @@ class Comparison {
    * Records a pair of objects as compared.
    * @param a One object.
    * @param b The other.
+   * @param always Whether to record it however early it comes, as is worth it
+   * for a pair that takes long to compare.
    * @returns `true` if the pair was there already.
    */
-  #met(a: object, b: object): boolean {
-    if (this.#untracked > 0) {
+  #met(a: object, b: object, always = false): boolean {
+    if (this.#untracked > 0 && !always) {
       this.#untracked -= 1;
       return false;
     }
@@ -404,7 +389,7 @@ class Comparison {
   }
 
   #sameError(a: Error, b: Error): boolean {
-    // An error's own message, cause and errors are not enumerable.
+    // None of these are enumerable on a built-in error.
     return (
       a.name === b.name &&
       a.message === b.message &&
@@ -413,6 +398,12 @@ class Comparison {
       this.equal(
         (a as Partial<AggregateError>).errors,
         (b as Partial<AggregateError>).errors
+      ) &&
+      suppressedErrorParts.every(
+        (key) =>
+          Object.hasOwn(a, key) === Object.hasOwn(b, key) &&
+          (!Object.hasOwn(a, key) ||
+            this.equal(Reflect.get(a, key), Reflect.get(b, key)))
       )
     );
   }
@@ -489,7 +480,7 @@ class Comparison {
       if (typedArray !== _typedArrayName(b)) return false;
       if (typedArray !== undefined) {
         return (
-          this.#met(a, b) ||
+          this.#met(a, b, typedArrayLength(a) > 1000) ||
           (sameElements(a, b) &&
             this.#sameProperties(a, b, typedArrayLength(a)))
         );
