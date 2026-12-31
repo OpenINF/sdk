@@ -10,7 +10,7 @@ import { generateText, Output, stepCountIs, tool } from 'ai';
 import { MockLanguageModelV4 } from 'ai/test';
 
 import {
-  forecastQuery,
+  forecastQueries,
   order,
   queryError,
   rightOrder,
@@ -20,53 +20,55 @@ import {
 } from './guards.mts';
 import { assertStrict, fakeModel } from './model.mts';
 
-test('Vercel AI SDK: the input of a tool', async () => {
-  const inputs = [wrongQuery, rightQuery];
-  const model = new MockLanguageModelV4({
-    doGenerate: async () => {
-      const input = inputs.shift();
-      return {
-        content: input
-          ? [
-              {
-                type: 'tool-call',
-                toolCallId: `call${inputs.length}`,
-                toolName: 'forecast',
-                input: JSON.stringify(input),
-              },
-            ]
-          : [{ type: 'text', text: 'done' }],
-        finishReason: {
-          unified: input ? 'tool-calls' : 'stop',
-          raw: undefined,
-        },
-        usage: {
-          inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 },
-          outputTokens: { total: 1, text: 1, reasoning: 0 },
-        },
-        warnings: [],
-      };
-    },
+for (const [name, inputSchema] of Object.entries(forecastQueries)) {
+  test(`Vercel AI SDK: the input of a tool, with ${name}`, async () => {
+    const inputs = [wrongQuery, rightQuery];
+    const model = new MockLanguageModelV4({
+      doGenerate: async () => {
+        const input = inputs.shift();
+        return {
+          content: input
+            ? [
+                {
+                  type: 'tool-call',
+                  toolCallId: `call${inputs.length}`,
+                  toolName: 'forecast',
+                  input: JSON.stringify(input),
+                },
+              ]
+            : [{ type: 'text', text: 'done' }],
+          finishReason: {
+            unified: input ? 'tool-calls' : 'stop',
+            raw: undefined,
+          },
+          usage: {
+            inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 },
+            outputTokens: { total: 1, text: 1, reasoning: 0 },
+          },
+          warnings: [],
+        };
+      },
+    });
+    const ran: unknown[] = [];
+    await generateText({
+      model,
+      prompt: 'How is the weather in Oslo?',
+      stopWhen: stepCountIs(3),
+      tools: {
+        forecast: tool({
+          description: 'The weather',
+          inputSchema,
+          execute: async (query) => {
+            ran.push(query);
+            return `Sun in ${query.city} for ${query.days} days`;
+          },
+        }),
+      },
+    });
+    deepStrictEqual(ran, [rightQuery]);
+    match(JSON.stringify(model.doGenerateCalls[1]?.prompt.at(-1)), queryError);
   });
-  const ran: unknown[] = [];
-  await generateText({
-    model,
-    prompt: 'How is the weather in Oslo?',
-    stopWhen: stepCountIs(3),
-    tools: {
-      forecast: tool({
-        description: 'The weather',
-        inputSchema: forecastQuery,
-        execute: async (query) => {
-          ran.push(query);
-          return `Sun in ${query.city} for ${query.days} days`;
-        },
-      }),
-    },
-  });
-  deepStrictEqual(ran, [rightQuery]);
-  match(JSON.stringify(model.doGenerateCalls[1]?.prompt.at(-1)), queryError);
-});
+}
 
 for (const [name, provider, schemaIn] of [
   [

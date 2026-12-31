@@ -16,6 +16,7 @@ import { readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 
 import { Ajv, type Options, type ValidateFunction } from 'ajv';
 import { Ajv2020 } from 'ajv/dist/2020.js';
@@ -270,22 +271,27 @@ const { guard: anyGuard } = fc.letrec<{ guard: Guard; several: Guard[] }>(
   }
 );
 
-const { json } = fc.letrec<{ json: Json }>((tie) => ({
-  json: fc.oneof(
-    { depthSize: 'medium', withCrossShrink: true },
-    fc.constantFrom<Json[]>(
-      ...[null, true, false, 0, 1, -1, 1.5, 256],
-      ...['', ' ', 'a', 'b', 'ab', 'integer', 'number']
+const jsonWith = (...keys: string[]) =>
+  fc.letrec<{ json: Json }>((tie) => ({
+    json: fc.oneof(
+      { depthSize: 'medium', withCrossShrink: true },
+      fc.constantFrom<Json[]>(
+        ...[null, true, false, 0, 1, -1, 1.5, 256],
+        ...['', ' ', 'a', 'b', 'ab', 'integer', 'number']
+      ),
+      fc.array(tie('json'), { maxLength: 3 }),
+      fc.dictionary(
+        fc.constantFrom(...keys),
+        tie('json'),
+        // As `JSON.parse` makes them.
+        { noNullPrototype: true }
+      )
     ),
-    fc.array(tie('json'), { maxLength: 3 }),
-    fc.dictionary(
-      fc.constantFrom('a', 'b', 'c', 'name', 'toString'),
-      tie('json'),
-      // As `JSON.parse` makes them.
-      { noNullPrototype: true }
-    )
-  ),
-}));
+  })).json;
+const json = jsonWith('a', 'b', 'c', 'name', 'toString');
+// Ajv calls the `toString` of an object that it compares with another, and takes
+// an object for one that has it.
+const comparable = jsonWith('a', 'b', 'c', 'name');
 
 test('guards made from others agree with their JSON Schema', () => {
   fc.assert(
@@ -299,6 +305,141 @@ test('guards made from others agree with their JSON Schema', () => {
               validate(value),
               guard(value),
               `${target}: ${JSON.stringify(value)}, ${JSON.stringify(validate.schema)}`
+            );
+          }
+        }
+      }
+    ),
+    { numRuns: 100 }
+  );
+});
+
+/**
+ * A schema of somebody else's, some levels deep, that may refer to itself. It has
+ * no `contains`, because Ajv takes an empty array for one beside `prefixItems`.
+ */
+const { schema: anySchema } = fc.letrec<{ schema: unknown }>((tie) => {
+  const some = fc.array(tie('schema'), { minLength: 1, maxLength: 3 });
+  const count = fc.nat({ max: 3 });
+  const key = fc.constantFrom('a', 'b', 'c', 'name');
+  const type = fc.constantFrom(
+    ...['array', 'boolean', 'integer', 'null', 'number', 'object', 'string']
+  );
+  return {
+    schema: fc.oneof(
+      { depthSize: 'small', withCrossShrink: true },
+      fc.record(
+        {
+          type: fc.oneof(
+            type,
+            fc.uniqueArray(type, { minLength: 1, maxLength: 3 })
+          ),
+          minLength: count,
+          maxLength: count,
+          pattern: fc.constantFrom('a', '^b', '^.$'),
+          minimum: count,
+          exclusiveMaximum: count,
+          multipleOf: fc.constantFrom(1, 2, 0.5),
+        },
+        { requiredKeys: [] }
+      ),
+      fc.record(
+        {
+          properties: fc.dictionary(key, tie('schema'), { maxKeys: 3 }),
+          patternProperties: fc.dictionary(
+            fc.constantFrom('a', '^n'),
+            tie('schema')
+          ),
+          additionalProperties: tie('schema'),
+          propertyNames: tie('schema'),
+          required: fc.uniqueArray(key, { maxLength: 2 }),
+          minProperties: count,
+          maxProperties: count,
+        },
+        { requiredKeys: [] }
+      ),
+      fc.record(
+        {
+          prefixItems: some,
+          items: tie('schema'),
+          minItems: count,
+          maxItems: count,
+          uniqueItems: fc.boolean(),
+        },
+        { requiredKeys: [] }
+      ),
+      fc.record(
+        {
+          allOf: some,
+          anyOf: some,
+          oneOf: some,
+          // Ajv trips over a `not` of what is always true, unless it is wrapped.
+          not: tie('schema').map((each) => ({ allOf: [each] })),
+        },
+        { requiredKeys: [] }
+      ),
+      fc.record({
+        enum: fc.uniqueArray(comparable, {
+          minLength: 1,
+          maxLength: 3,
+          comparator: isDeepStrictEqual,
+        }),
+      }),
+      fc.record({ const: comparable }),
+      // Inside something, so that it does not lead straight back to itself.
+      fc
+        .constantFrom('items', 'contains', 'additionalProperties')
+        .map((keyword) => ({ [keyword]: { $ref: '#' } })),
+      fc.boolean()
+    ),
+  };
+});
+
+test('a guard from one build gives its JSON Schema through the other', () => {
+  const other = load('util-core/dist/esm/index.mjs');
+  const old = { items: [{ type: 'string' }], additionalItems: false };
+  const recent = { prefixItems: [{ type: 'string' }], items: false };
+  for (const [from, to] of [
+    [core, other],
+    [other, core],
+  ] as const) {
+    const make = from['fromJsonSchema'] as Maker;
+    const convert = to['toStandardSchema'] as typeof toStandardSchema;
+    for (const guard of [make(old), make(recent)]) {
+      const { jsonSchema } = convert(guard)['~standard'];
+      for (const [target, wanted] of [
+        ['draft-07', old],
+        ['draft-2020-12', recent],
+      ] as const) {
+        const { $schema: _, ...schema } = jsonSchema.input({ target });
+        deepStrictEqual(schema, wanted);
+      }
+    }
+  }
+});
+
+test('guards made from a JSON Schema agree with it', () => {
+  const ajv = new Ajv2020(options);
+  fc.assert(
+    fc.property(
+      anySchema,
+      fc.array(comparable, { minLength: 20, maxLength: 20 }),
+      (schema, several) => {
+        const guard = makers['fromJsonSchema']!(schema);
+        const validators = [
+          ['itself', ajv.compile(schema as object)] as const,
+          ...validatorsOf(guard),
+          ...validatorsOf(makers['isTupleOf']!(guard)).map(
+            ([target, validate]) =>
+              [`part, ${target}`, (value: Json) => validate([value])] as const
+          ),
+        ];
+        for (const [name, validate] of validators) {
+          for (const value of several) {
+            deepStrictEqual(
+              guard(value),
+              validate(value),
+              `${name}: ${JSON.stringify(value)}, ${JSON.stringify(schema)}`
             );
           }
         }

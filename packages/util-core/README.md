@@ -111,6 +111,62 @@ A guard of your own needs a `jsonSchema`, as `isDays` has here. The ones in the
 OpenINF packages have one, unless they are for something that JSON cannot hold,
 such as a `Date`. The guards that `not` makes have none either.
 
+### Making a guard from a JSON Schema
+
+Where the data already has a JSON Schema, `fromJsonSchema` makes the guard from
+it. TypeScript reads the type from the schema, so there is nothing to write
+twice:
+
+```ts
+import { fromJsonSchema } from '@openinf/util-core';
+
+const isBooking = fromJsonSchema({
+  type: 'object',
+  properties: {
+    room: { enum: ['garden', 'attic'] },
+    nights: { type: 'integer', minimum: 1 },
+  },
+  required: ['room'],
+});
+
+const request: unknown = { room: 'attic', nights: 2 };
+
+if (isBooking(request)) {
+  request.room; // ↪ 'attic'
+}
+```
+
+A schema from a file or a server is only known when the program runs. The guard
+checks it all the same, but its type is yours to state, as in
+`fromJsonSchema(schema) as Guard<Booking>`.
+
+A schema that asks for something the guard cannot check is refused with an error
+that says where, so no part of it goes unchecked in silence. That includes `if`,
+`dependentRequired`, `unevaluatedProperties` and a `$ref` to another document.
+Only keywords that start with `x-` are passed over, since they are notes of your
+own.
+
+A `format` needs a `type` beside it and a guard of its own. The one for `email`
+here is from another package, which `npm install @openinf/util-string` adds:
+
+```ts
+import { fromJsonSchema } from '@openinf/util-core';
+import { isEmail } from '@openinf/util-string';
+
+const isAddress = fromJsonSchema(
+  { type: 'string', format: 'email' },
+  { formats: { email: isEmail } }
+);
+
+isAddress('ada@example.com'); // ↪ true
+
+isAddress('ada'); // ↪ false
+```
+
+Only give it a schema that you trust, since a regular expression in one can be
+made to run for ever. `fromJsonSchema` is experimental: it may still change in a
+minor release.
+
 ## What belongs here
 
 The parts of the ECMAScript specification that every other package is built on,
@@ -125,8 +181,9 @@ and nothing else:
    `isFunction` for IsCallable, with what every guard is made from: `Guard`,
    `Validator`, `HasExpectation`, `and`, `or`, `not`, `optional`, `isOneOf`,
    `isArrayOf`, `isTupleOf`, `isRecordOf`, `hasInterface`, `isAny` and
-   `isUnknown`. `toStandardSchema` hands a guard to other libraries, and
-   `withDescription` tells them what a value is for.
+   `isUnknown`. `toStandardSchema` hands a guard to other libraries,
+   `withDescription` tells them what a value is for, and `fromJsonSchema` makes
+   a guard from what they describe.
 3. The types of the shared vocabulary: `Tag`, `Tagged`, `Comparable`,
    `Equatable`, `ComparisonResult`, `Narrowable`, `AnyFunction`,
    `AnyConstructor`, `AnyObject` and `Arrayish`.

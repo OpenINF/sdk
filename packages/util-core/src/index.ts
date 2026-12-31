@@ -55,6 +55,7 @@ export { _isPlainObject } from './_internal/_is-plain-object';
 export { _typedArrayName } from './_internal/_typed-array-name';
 
 // helpers
+export * from './helpers/from-json-schema';
 export * from './helpers/to-standard-schema';
 export * from './helpers/with-description';
 
