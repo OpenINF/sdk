@@ -205,7 +205,7 @@ export function hasInterface(
   interfaceName: string,
   validators: Validators | (() => Validators)
 ): Guard<object> {
-  const resolve = (): [PropertyKey, Validator][] => {
+  const gather = (): [PropertyKey, Validator][] => {
     const resolvedValidators =
       typeof validators === 'function' ? validators() : validators;
     const keys = new Set<PropertyKey>();
@@ -238,15 +238,20 @@ export function hasInterface(
       resolvedValidators[key]!,
     ]);
   };
+  let settled: [PropertyKey, Validator][] | undefined;
+  const resolve = (): [PropertyKey, Validator][] => (settled ??= gather());
+  const fits = (value: Record<PropertyKey, unknown>): boolean => {
+    for (const [key, validator] of resolve()) {
+      if (key in value ? !validator(value[key]) : !isOptional(validator)) {
+        return false;
+      }
+    }
+    return true;
+  };
   const guard: Guard<object> = (value: unknown): value is object =>
     // A function is an object, and can implement an interface as well as any
     // other object can: a class with static members, for instance.
-    isObjectLike(value) &&
-    resolve().every(([key, validator]) =>
-      key in value
-        ? validator((value as Record<PropertyKey, unknown>)[key])
-        : isOptional(validator)
-    );
+    isObjectLike(value) && fits(value);
   guard.expectation = `implement '${interfaceName}'`;
   guard.jsonSchema = (of) => ({
     title: interfaceName,
