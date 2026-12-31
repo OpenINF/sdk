@@ -145,6 +145,7 @@ for (const directory of readdirSync(packages)) {
 
 const numbers = load('util-number') as Record<string, Guard>;
 const strings = load('util-string') as Record<string, Guard>;
+const arrays = load('util-array') as Record<string, Guard>;
 const { isStringContaining, isStringNotContaining } = load(
   'util-string'
 ) as Record<string, Maker>;
@@ -222,6 +223,8 @@ const { guard: anyGuard } = fc.letrec<{ guard: Guard; several: Guard[] }>(
             (name) => strings[name]!
           ),
           ...[/a/, /b/, /^integer$/, /number/].map((it) => isMatch(it)),
+          arrays['isNonEmptyArray']!,
+          arrays['isEmptyArray']!,
           isText,
           isWholeOrNumber,
           isNothing,

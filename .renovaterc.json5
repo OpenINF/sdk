@@ -89,6 +89,13 @@
       matchDepNames: ['playwright-older'],
       enabled: false,
     },
+    // One of them breaking must not hold up every other update, which a shared
+    // pull request would.
+    {
+      description: 'The libraries that guards are tried in go separately',
+      matchFileNames: ['tools/integrations/**'],
+      groupName: 'libraries that guards are tried in',
+    },
     // `config:best-practices` already waits, through
     // `security:minimumReleaseAgeNpm`, but only three days and only for npm --
     // leaving the digest-pinned actions and the dev container image with no

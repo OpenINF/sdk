@@ -40,5 +40,8 @@
     "build/shared/*.mjs",
     ".remarkrc.mjs",
     "documentation/.remarkrc.mjs"
-  ]
+  ],
+
+  // Has libraries of its own, and a `tsconfig.json` that finds them.
+  "exclude": ["tools/integrations"]
 }

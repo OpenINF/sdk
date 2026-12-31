@@ -1,0 +1,34 @@
+{
+  "name": "integrations",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "tsc && node --test \"*.test.mts\""
+  },
+  "devDependencies": {
+    "@ai-sdk/anthropic": "^4.0.0",
+    "@ai-sdk/openai": "^4.0.0",
+    "@anthropic-ai/sdk": "^1.0.0",
+    "@hono/standard-validator": "^0.4.0",
+    "@hookform/resolvers": "^7.0.0",
+    "@langchain/core": "^1.0.0",
+    "@langchain/openai": "^1.0.0",
+    "@modelcontextprotocol/client": "^2.0.0",
+    "@modelcontextprotocol/server": "^2.0.0",
+    "@openai/agents": "^0.25.0",
+    "@openinf/util-array": "link:../../packages/util-array",
+    "@openinf/util-core": "link:../../packages/util-core",
+    "@openinf/util-number": "link:../../packages/util-number",
+    "@t3-oss/env-core": "^0.13.0",
+    "@tanstack/ai": "^1.0.0",
+    "@tanstack/ai-openai": "^1.0.0",
+    "@trpc/server": "^11.0.0",
+    "@types/node": "^26.0.0",
+    "ai": "^7.0.0",
+    "hono": "^5.0.0",
+    "hono-openapi": "^1.0.0",
+    "openai": "^7.0.0",
+    "react-hook-form": "^7.0.0",
+    "typescript": "^7.0.0"
+  }
+}

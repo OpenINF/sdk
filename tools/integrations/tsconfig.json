@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.tools.json",
+  "compilerOptions": {
+    // The declarations of the libraries are theirs to check.
+    "skipLibCheck": true,
+    "types": ["node"]
+  },
+  "include": ["*.mts"],
+  "exclude": []
+}
