@@ -89,11 +89,14 @@ const argumentsFor: Record<string, unknown[][]> = {
     [{ a: guards['isString'] }],
     [{ a: makers['optional']?.(guards['isString']) }],
   ],
+  isIntegerInRange: [[0, 2], [-Infinity, 2 ** 31 - 1], [1]],
   isMatch: [[/^a/], [/\.b$/g], [/^.$/u]],
+  isNumberInRange: [[0.5, 1.5], [-Infinity, 1e21], [-1.5]],
   isObjectOfType: [['Array'], ['Object']],
   isOfType: [['boolean'], ['number'], ['string']],
   isStringContaining: [['a'], ['.'], [''], ['😀']],
   isStringNotContaining: [['a'], ['.'], [''], ['😀']],
+  isStringOfLength: [[0, 1], [1, 1], [2, 3], [1], [3, 5]],
 };
 
 /**

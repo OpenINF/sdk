@@ -3,7 +3,7 @@
 Guards for ECMAScript strings and regular expressions, following section 22 of
 the specification, Text Processing: `isStringObject` for a boxed `String`,
 `isRegExp` for a regular expression, and guards for the content of a string,
-such as `isEmptyString` and `isStringContaining`.
+such as `isEmptyString`, `isStringContaining` and `isStringOfLength`.
 
 `isStringObject` and `isRegExp` check the internal slots only the `String` and
 `RegExp` constructors give an object, so a look-alike carrying
@@ -25,6 +25,7 @@ import {
   isNumericString,
   isRegExp,
   isStringContaining,
+  isStringOfLength,
   isURLString,
 } from '@openinf/util-string';
 
@@ -33,6 +34,9 @@ isRegExp({ [Symbol.toStringTag]: 'RegExp' }); // ↪ false
 
 const mentionsNode = isStringContaining('Node');
 mentionsNode('Node.js'); // ↪ true
+
+const isUserName = isStringOfLength(3, 20);
+isUserName('al'); // ↪ false
 
 isNumericString('1e3'); // ↪ true
 isNumericString(''); // ↪ false
