@@ -62,11 +62,11 @@ Errors are classes, not string codes, so callers can catch by type.
 
 | Package                                                  |                                                                                | Exports |
 | -------------------------------------------------------- | ------------------------------------------------------------------------------ | ------: |
-| [`@openinf/util`](packages/util)                         | Guards, validators, and assertion helpers for every ECMAScript primitive       |     109 |
+| [`@openinf/util`](packages/util)                         | Guards, validators, and assertion helpers for every ECMAScript primitive       |     110 |
 | [`@openinf/util-types`](packages/util-types)             | Type-related predicates, including exotic and internal-slot detection          |      74 |
 | [`@openinf/util-object`](packages/util-object)           | Object utilities -- merge, clone, mixin, omit -- and Fundamental Object guards |      48 |
 | [`@openinf/util-array`](packages/util-array)             | Array utilities, and guards for typed arrays                                   |      31 |
-| [`@openinf/util-core`](packages/util-core)               | The language types and the guard vocabulary. No dependencies                   |      29 |
+| [`@openinf/util-core`](packages/util-core)               | The language types and the guard vocabulary. No dependencies                   |      30 |
 | [`@openinf/util-number`](packages/util-number)           | Integers, their sign and ranges, and Number and BigInt objects                 |      26 |
 | [`@openinf/assert`](packages/assert)                     | Runtime assertions and comparison guards                                       |      23 |
 | [`@openinf/util-errors`](packages/util-errors)           | Error classes modeled on Node.js core error codes                              |      13 |

@@ -67,7 +67,7 @@
     "jsdoc/check-property-names": "error",
     "jsdoc/check-tag-names": [
       "error",
-      { "definedTags": ["category", "deprecated"] }
+      { "definedTags": ["category", "deprecated", "experimental"] }
     ],
     "jsdoc/empty-tags": "error",
     "jsdoc/implements-on-classes": "off",

@@ -91,6 +91,11 @@ const { isNumber, isString } = require(
  */
 const argumentsFor: Record<string, unknown[][]> = {
   and: [[isString, isNumber]],
+  fromJsonSchema: [
+    [true],
+    [{ type: ['object', 'null'], required: ['a'] }],
+    [{ enum: [{ a: 1 }, [1, 'a']], uniqueItems: true, minProperties: 1 }],
+  ],
   hasInterface: [['A', { a: isString }]],
   hasProperties: [[{ a: isString }]],
   isArrayOf: [[isString]],

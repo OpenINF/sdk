@@ -4,6 +4,7 @@
 import { isNonEmptyArray } from '@openinf/util-array';
 import {
   and,
+  fromJsonSchema,
   hasInterface,
   isArrayOf,
   isNull,
@@ -30,9 +31,30 @@ export const isForecastQuery = hasInterface<ForecastQuery>('ForecastQuery', {
 });
 export const forecastQuery = toStandardSchema(isForecastQuery);
 
+/** The same, from the schema that somebody else describes it with. */
+const forecastQueryFromJsonSchema = toStandardSchema(
+  fromJsonSchema({
+    $schema: 'http://json-schema.org/draft-07/schema#',
+    type: 'object',
+    properties: {
+      city: { type: 'string', description: 'The city, in English' },
+      days: { type: 'integer', exclusiveMinimum: 0 },
+      units: { enum: ['metric', 'imperial'] },
+    },
+    required: ['city', 'days'],
+    additionalProperties: false,
+  })
+);
+
+export const forecastQueries = {
+  'a guard': forecastQuery,
+  'a guard made from a JSON Schema': forecastQueryFromJsonSchema,
+};
+
 export const rightQuery = { city: 'Oslo', days: 3 };
 export const wrongQuery = { city: 'Oslo', days: 0 };
-export const queryError = /days.*Expected value to be a positive integer/s;
+export const queryError =
+  /days.*Expected value to be (?:a positive integer|more than 0)/s;
 
 interface Item {
   name: string;

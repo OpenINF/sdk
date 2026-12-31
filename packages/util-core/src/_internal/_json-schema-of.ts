@@ -3,6 +3,8 @@
 
 import type { JsonSchema, Validator } from '../types';
 import { _expectationOf } from './_expectation-of';
+import { _isDataKeyword, _namedSchemas, _pathOf } from './_json-value';
+import { _schemaIn, type Composite } from './_parts';
 
 // Each version with its address and where it keeps definitions.
 const versions = new Map([
@@ -39,18 +41,6 @@ const independent = new Set([
   'required',
   'title',
   'type',
-]);
-
-// The keywords whose value is data, not a schema.
-const literals = new Set(['const', 'default', 'enum', 'examples']);
-
-// The keywords whose value is a schema for each name.
-const namedSchemas = new Set([
-  '$defs',
-  'definitions',
-  'dependentSchemas',
-  'patternProperties',
-  'properties',
 ]);
 
 const isSame = (first: unknown, second: unknown): boolean =>
@@ -141,8 +131,8 @@ function move(schema: unknown, id: string, own: string): unknown {
   if (typeof schema !== 'object' || schema === null) return schema;
   return Object.fromEntries(
     Object.entries(schema).map(([keyword, value]: [string, unknown]) => {
-      if (literals.has(keyword)) return [keyword, value];
-      if (namedSchemas.has(keyword)) {
+      if (_isDataKeyword(keyword)) return [keyword, value];
+      if (_namedSchemas.has(keyword)) {
         const named = Object.entries(value as object);
         return [
           keyword,
@@ -152,10 +142,8 @@ function move(schema: unknown, id: string, own: string): unknown {
       // Another guard may have an anchor with the same name.
       if (keyword === '$anchor') return [keyword, `${id}-${String(value)}`];
       if (keyword !== '$ref') return [keyword, move(value, id, own)];
-      const moved = String(value)
-        .replace(/^#(?=\/|$)/, own)
-        .replace(/^#(?!\/)/, `#${id}-`);
-      return [keyword, moved];
+      const start = _pathOf(value) === undefined ? `#${id}-` : own;
+      return [keyword, String(value).replace(/^#/, () => start)];
     })
   );
 }
@@ -240,7 +228,11 @@ export function _jsonSchemaOf(
     if (key !== undefined) path.push(key);
     inside.push(validator);
     try {
-      const { jsonSchema } = validator;
+      const given = validator.jsonSchema;
+      const jsonSchema =
+        typeof given === 'function'
+          ? given
+          : ((validator as Composite)[_schemaIn]?.(target) ?? given);
       const at = path.length > 0 ? ` of '${path.map(String).join('.')}'` : '';
       if (jsonSchema === undefined) {
         throw new TypeError(
