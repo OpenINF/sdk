@@ -1,0 +1,11 @@
+# A workspace of its own, so that installing the SDK's does not bring in every
+# library that a guard is tried in.
+packages:
+  - '.'
+
+# As in the SDK's workspace, and for the same reasons.
+minimumReleaseAge: 10080
+
+# The OpenAI Agents SDK asks for one exact version, which has known holes.
+overrides:
+  'tar@>=8 <8.2.0': 8.2.0

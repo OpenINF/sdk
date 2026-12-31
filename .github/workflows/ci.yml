@@ -97,6 +97,12 @@ jobs:
       # missing from `files` or a dependency nobody declared still resolves.
       - run: pnpm run test:installed
 
+      # A guard as the input of a tool and as the answer of a model, in the
+      # libraries people use it with. Their versions are locked, so a release of
+      # theirs that breaks this fails in the pull request that brings it in, and
+      # nowhere else.
+      - run: pnpm run test:integrations
+
   # The build job runs on the repository's toolchain, the newest LTS. The
   # published packages promise every Node.js line still in an LTS window, so
   # their tests, and a load of each built entry point, run again on the oldest

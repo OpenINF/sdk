@@ -16,13 +16,15 @@ const versions = new Map([
   ],
 ]);
 
-// The keywords that mean the same whatever stands beside them. What
-// `additionalProperties` is about, for one, depends on `properties`.
+// The keywords that mean the same whatever stands beside them, as long as that
+// is one of these too. What `additionalProperties` is about, for one, depends on
+// `properties`, and what `items` is about depends on `prefixItems`.
 const independent = new Set([
   'description',
   'enum',
   'exclusiveMaximum',
   'exclusiveMinimum',
+  'items',
   'maxItems',
   'maxLength',
   'maxProperties',
@@ -33,6 +35,9 @@ const independent = new Set([
   'minimum',
   'multipleOf',
   'pattern',
+  'properties',
+  'required',
+  'title',
   'type',
 ]);
 
@@ -71,20 +76,60 @@ function commonType(first: unknown, second: unknown): unknown {
   return rest.length > 0 ? [type, ...rest] : type;
 }
 
+// What a keyword has to say to mean what two values of it mean together, or
+// `undefined` if it cannot say that.
+function commonValue(
+  keyword: string,
+  first: unknown,
+  second: unknown,
+  simplified: (schema: JsonSchema) => JsonSchema
+): unknown {
+  switch (keyword) {
+    case 'description':
+      return `${String(first)}; ${String(second)}`;
+    case 'items':
+      return simplified({ allOf: [first, second] });
+    case 'properties': {
+      const properties = new Map(Object.entries(first as object));
+      for (const [key, value] of Object.entries(second as object)) {
+        properties.set(
+          key,
+          properties.has(key)
+            ? simplified({ allOf: [properties.get(key), value] })
+            : value
+        );
+      }
+      return Object.fromEntries(properties);
+    }
+    case 'required':
+      return [...new Set([first, second].flat())];
+    case 'title':
+      return `${String(first)} & ${String(second)}`;
+    case 'type':
+      return commonType(first, second);
+    default:
+      return undefined;
+  }
+}
+
 // One schema instead of several that all have to match, which not every library
 // takes, or `undefined` where that would mean something else.
-function merge(schemas: readonly JsonSchema[]): JsonSchema | undefined {
+function merge(
+  schemas: readonly JsonSchema[],
+  simplified: (schema: JsonSchema) => JsonSchema
+): JsonSchema | undefined {
   const merged: Record<string, unknown> = {};
   for (const [keyword, value] of schemas.flatMap(Object.entries)) {
-    if (!independent.has(keyword)) return undefined;
+    // A list has a schema for each place, and says nothing about the rest.
+    const isList = keyword === 'items' && Array.isArray(value);
+    if (!independent.has(keyword) || isList) return undefined;
     const other = merged[keyword];
-    if (other === undefined || isSame(other, value)) {
-      merged[keyword] = value;
-    } else {
-      const common = keyword === 'type' ? commonType(other, value) : undefined;
-      if (common === undefined) return undefined;
-      merged[keyword] = common;
-    }
+    const common =
+      other === undefined || isSame(other, value)
+        ? value
+        : commonValue(keyword, other, value, simplified);
+    if (common === undefined) return undefined;
+    merged[keyword] = common;
   }
   return merged;
 }
@@ -131,7 +176,7 @@ function simplify(schema: JsonSchema): JsonSchema {
       .filter((type) => type !== undefined);
     const type = types.length > 0 ? types.reduce(commonType) : undefined;
     return (
-      merge(schemas) ?? {
+      merge(schemas, simplify) ?? {
         // The input of a tool has to be an object, which libraries look for here.
         ...(type !== undefined && { type }),
         allOf: schemas,

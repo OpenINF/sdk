@@ -139,6 +139,23 @@ something only Node.js has, write it without that, or add it to
 `tools/browser-tests/expected-failures.mts` with the reason. A test on that list
 has to go on failing, so take it off once it passes.
 
+## Testing with other libraries
+
+Guards are used through other libraries: as the input of an AI tool, as the
+shape of a model's answer, in a form or behind a route. `tools/integrations`
+runs a guard in each library we say it works with, against a stand-in for the
+model, so it needs no key:
+
+```bash
+pnpm run build
+pnpm run test:integrations
+```
+
+The versions of those libraries are locked. Renovate brings in new ones in a
+pull request of their own, and one that breaks a guard fails there. Before you
+write that a guard works with a library, add the library here, with a value that
+has to be refused as well as one that has to pass.
+
 ## Before you open a PR
 
 ```bash

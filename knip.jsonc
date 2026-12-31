@@ -32,6 +32,9 @@
     },
   },
 
+  // Has a `package.json` of its own, outside this workspace.
+  "ignore": ["tools/integrations/**"],
+
   // publint and attw are invoked as `pnpm exec` subprocesses from inside
   // tools/check-package-quality.js, so knip's static analysis cannot see them.
   // The browser tests bundle `assert`, which knip takes for the module Node.js

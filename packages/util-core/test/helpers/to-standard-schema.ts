@@ -373,6 +373,42 @@ describe('the JSON Schema of a guard', () => {
     );
   });
 
+  it('should make one schema for an object or an array out of several', () => {
+    const isTexts: Validator = Object.assign(
+      (value: unknown) => Array.isArray(value) && value.length > 0,
+      { jsonSchema: { type: 'array', minItems: 1 } }
+    );
+    assert.deepStrictEqual(jsonSchema(and(isTexts, isArrayOf(isString))), {
+      type: 'array',
+      minItems: 1,
+      items: { type: 'string' },
+    });
+
+    const isA = hasInterface<{ id: string; a: number }>('A', {
+      id: withDescription(isString, 'An id'),
+      a: isNumber,
+    });
+    const isB = hasInterface<{ id: string; b?: number | undefined }>('B', {
+      id: withDescription(isString, 'As in the URL'),
+      b: optional(isNumber),
+    });
+    assert.deepStrictEqual(jsonSchema(and(isA, isB)), {
+      title: 'A & B',
+      type: 'object',
+      properties: {
+        id: { type: 'string', description: 'An id; As in the URL' },
+        a: { type: 'number' },
+        b: { type: 'number' },
+      },
+      required: ['id', 'a'],
+    });
+
+    const entry = and(isTupleOf(isString), isArrayOf(isString));
+    for (const target of ['draft-07', 'draft-2020-12']) {
+      assert.ok('allOf' in jsonSchema(entry, target), target);
+    }
+  });
+
   it('should keep everything that a value has to satisfy', () => {
     const own = (schema: JsonSchema): Validator =>
       Object.assign(() => true, { jsonSchema: () => schema });
