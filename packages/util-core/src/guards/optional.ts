@@ -2,7 +2,7 @@
 // This code is available under the MIT license found in the LICENSE file.
 
 import { _partialExpectationOf } from '../_internal/_expectation-of';
-import { _joiner, _parts, type Composite } from '../_internal/_parts';
+import { _inside, _joiner, _parts, type Composite } from '../_internal/_parts';
 import type { Guard, JsonSchema, OptionalGuard, Validator } from '../types';
 
 /**
@@ -57,5 +57,6 @@ export function optional<T>(guard: Guard<T>): OptionalGuard<T> {
     of(guard);
   (orUndefined as Composite)[_joiner] = 'or';
   (orUndefined as Composite)[_parts] = (value) => [{ validator: guard, value }];
+  (orUndefined as Composite)[_inside] = () => ({ all: [guard] });
   return orUndefined;
 }

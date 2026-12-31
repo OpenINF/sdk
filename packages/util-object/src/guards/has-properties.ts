@@ -4,7 +4,13 @@
 // Adapted from TypeShield.
 
 import type { Guard, OptionalGuard, Validator } from '@openinf/util-core';
-import { _objectSchema, isObjectLike } from '@openinf/util-core';
+import {
+  _inside,
+  _isPlainObject,
+  _objectSchema,
+  isObjectLike,
+  type Composite,
+} from '@openinf/util-core';
 
 /**
  * Extract an object of types from an object of guards. A property that its guard
@@ -81,6 +87,16 @@ export function hasProperties<T extends PropertyValidators>(
       ]),
       of
     );
+  (guard as Composite)[_inside] = (value) =>
+    _isPlainObject(value)
+      ? {
+          keys: Reflect.ownKeys(validators).map((key) => [
+            key,
+            // oxlint-disable-next-line typescript/no-unnecessary-type-assertion -- As above.
+            (validators as Record<PropertyKey, Validator>)[key]!,
+          ]),
+        }
+      : undefined;
 
   return guard;
 }

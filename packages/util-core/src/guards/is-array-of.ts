@@ -2,7 +2,7 @@
 // This code is available under the MIT license found in the LICENSE file.
 
 import { _expectationOf } from '../_internal/_expectation-of';
-import { _parts, type Composite } from '../_internal/_parts';
+import { _inside, _parts, type Composite } from '../_internal/_parts';
 import type { Guard } from '../types';
 
 /**
@@ -44,5 +44,9 @@ export function isArrayOf<T>(guard: Guard<T>): Guard<T[]> {
       yield { key, validator: guard, value: value[key] as unknown };
     }
   };
+  (isArrayOfT as Composite)[_inside] = (value) =>
+    Array.isArray(value)
+      ? { keys: Array.from({ length: value.length }, (_, key) => [key, guard]) }
+      : undefined;
   return isArrayOfT;
 }

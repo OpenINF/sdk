@@ -50,13 +50,18 @@ export { _isModule } from './_internal/_is-module';
 export { _isRegExp } from './_internal/_is-reg-exp';
 export { _hostModule } from './_internal/_host-module';
 export { _inspect } from './_internal/_inspect';
+export { _inside, type Composite } from './_internal/_parts';
 export { _objectSchema } from './_internal/_object-schema';
 export { _isPlainObject } from './_internal/_is-plain-object';
 export { _typedArrayName } from './_internal/_typed-array-name';
 
 // helpers
+export * from './helpers/clean';
 export * from './helpers/from-json-schema';
+export * from './helpers/from-text';
 export * from './helpers/to-standard-schema';
+export * from './helpers/with-conversion';
+export * from './helpers/with-default';
 export * from './helpers/with-description';
 
 export * from './types';

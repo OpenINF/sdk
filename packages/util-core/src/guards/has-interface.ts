@@ -4,8 +4,9 @@
 // Adapted from TypeShield
 // https://github.com/dtjohnson/typeshield/blob/master/src/guards/has-interface.ts
 
+import { _isPlainObject } from '../_internal/_is-plain-object';
 import { _objectSchema } from '../_internal/_object-schema';
-import { _parts, type Composite } from '../_internal/_parts';
+import { _inside, _parts, type Composite } from '../_internal/_parts';
 import type { Guard, OptionalGuard, Validator } from '../types';
 import { isObjectLike } from './is-object-like';
 
@@ -271,6 +272,8 @@ export function hasInterface(
             };
           })
       : [];
+  (guard as Composite)[_inside] = (value) =>
+    _isPlainObject(value) ? { keys: resolve() } : undefined;
 
   return guard;
 }
