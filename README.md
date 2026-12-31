@@ -62,15 +62,15 @@ Errors are classes, not string codes, so callers can catch by type.
 
 | Package                                                  |                                                                                | Exports |
 | -------------------------------------------------------- | ------------------------------------------------------------------------------ | ------: |
-| [`@openinf/util`](packages/util)                         | Guards, validators, and assertion helpers for every ECMAScript primitive       |     106 |
+| [`@openinf/util`](packages/util)                         | Guards, validators, and assertion helpers for every ECMAScript primitive       |     109 |
 | [`@openinf/util-types`](packages/util-types)             | Type-related predicates, including exotic and internal-slot detection          |      74 |
 | [`@openinf/util-object`](packages/util-object)           | Object utilities -- merge, clone, mixin, omit -- and Fundamental Object guards |      48 |
 | [`@openinf/util-array`](packages/util-array)             | Array utilities, and guards for typed arrays                                   |      31 |
 | [`@openinf/util-core`](packages/util-core)               | The language types and the guard vocabulary. No dependencies                   |      29 |
-| [`@openinf/util-number`](packages/util-number)           | Integers, their sign and ranges, and Number and BigInt objects                 |      24 |
+| [`@openinf/util-number`](packages/util-number)           | Integers, their sign and ranges, and Number and BigInt objects                 |      26 |
 | [`@openinf/assert`](packages/assert)                     | Runtime assertions and comparison guards                                       |      23 |
 | [`@openinf/util-errors`](packages/util-errors)           | Error classes modeled on Node.js core error codes                              |      13 |
-| [`@openinf/util-string`](packages/util-string)           | Strings and regular expressions: String objects, RegExps, string content       |      13 |
+| [`@openinf/util-string`](packages/util-string)           | Strings and regular expressions: String objects, RegExps, string content       |      14 |
 | [`@openinf/util-date`](packages/util-date)               | `Date` objects, whether their time value is valid, and `Temporal` types        |      10 |
 | [`@openinf/util-text`](packages/util-text)               | Terminal-friendly text: quoting, color, ellipsis, Markdown                     |      10 |
 | [`@openinf/gh-file-importer`](packages/gh-file-importer) | Fetches arbitrary files from remote GitHub repositories                        |       3 |

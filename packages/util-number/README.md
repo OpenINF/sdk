@@ -6,6 +6,8 @@ That covers integers and their sign, the 32-bit ranges `ToInt32` and `ToUint32`
 produce, the lengths `ToLength` produces, and the boxed `Number` and `BigInt`
 objects.
 
+`isIntegerInRange` and `isNumberInRange` make a guard for any limits.
+
 The number guards narrow to branded types such as `Integer` and `Uint32`, so a
 value checked once carries the check with it. There is a guard for each range a
 conversion produces, `isInt8` through `isUint32`, one for the safe integers,
@@ -25,11 +27,15 @@ npm install @openinf/util-number
 ## Usage
 
 ```ts
-import { isInteger, isUint32 } from '@openinf/util-number';
+import { isInteger, isIntegerInRange, isUint32 } from '@openinf/util-number';
 
 isInteger(4); // ↪ true
 isInteger(4.5); // ↪ false
 isUint32(-1); // ↪ false
+
+const isPort = isIntegerInRange(1, 65_535);
+isPort(443); // ↪ true
+isPort(0); // ↪ false
 ```
 
 ## Requirements
