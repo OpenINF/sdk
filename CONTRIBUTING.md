@@ -122,6 +122,23 @@ Two of the checks ask for something when the code around them grows:
 When you fix a bug, look for the general rule it broke, and add that to one of
 these where you can. It then covers the cases nobody has reported yet.
 
+## Testing in browsers
+
+Every pull request also runs the packages' tests in Chromium, Firefox, WebKit
+and an older Firefox. To run them yourself, build first, then name the engines:
+
+```bash
+pnpm run build && pnpm -r exec tsc -p tsconfig.test.json
+node node_modules/playwright-core/cli.js install firefox
+pnpm run test:browsers firefox
+```
+
+A test that uses Node.js modules other than `node:test`, `node:assert` and
+`node:vm` stays out of the browsers. If one fails there because it expects
+something only Node.js has, write it without that, or add it to
+`tools/browser-tests/expected-failures.mts` with the reason. A test on that list
+has to go on failing, so take it off once it passes.
+
 ## Before you open a PR
 
 ```bash

@@ -14,6 +14,9 @@
         "build/tasks/**/*.mts",
         "tools/*.js",
         "tools/*.mts",
+        // Bundled for a page, where the tests' own imports lead to them.
+        "tools/browser-tests/{page,run}.mts",
+        "tools/browser-tests/shims/*.mts",
         // remark reads the nearest config to the file it is checking, so the
         // one under `documentation/` is loaded by path rather than imported.
         // knip knows about the one at the root already.
@@ -31,5 +34,12 @@
 
   // publint and attw are invoked as `pnpm exec` subprocesses from inside
   // tools/check-package-quality.js, so knip's static analysis cannot see them.
-  "ignoreDependencies": ["publint", "@arethetypeswrong/cli"],
+  // The browser tests bundle `assert`, which knip takes for the module Node.js
+  // has, and `require` one of two Playwrights.
+  "ignoreDependencies": [
+    "publint",
+    "@arethetypeswrong/cli",
+    "assert",
+    "playwright-older",
+  ],
 }
