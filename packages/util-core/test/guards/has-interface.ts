@@ -115,6 +115,18 @@ describe(hasInterface.name, () => {
     assert.strictEqual(isPointLazy({}), false);
   });
 
+  it('should ask for its validators once, when it first needs them', () => {
+    let calls = 0;
+    const isPoint = hasInterface<Point>('Point', () => {
+      calls += 1;
+      return { x: isNumber, y: isNumber };
+    });
+    assert.strictEqual(calls, 0);
+    assert.strictEqual(isPoint({ x: 1, y: 2 }), true);
+    assert.strictEqual(isPoint({ x: 1, y: '2' }), false);
+    assert.strictEqual(calls, 1);
+  });
+
   it('should require a property even when its validator accepts undefined', () => {
     const hasValue = hasInterface<{ value: undefined }>('HasValue', {
       value: (value): value is undefined => value === undefined,
