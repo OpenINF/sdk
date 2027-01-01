@@ -97,7 +97,13 @@ class Reader {
   ): unknown {
     const isList = Array.isArray(value);
     const source = value as Record<PropertyKey, unknown>;
-    const target: object = isList ? [] : {};
+    // A guard reads inherited fields too, and an object without a prototype has
+    // none.
+    const target: object = isList
+      ? []
+      : Object.getPrototypeOf(source) === null
+        ? Object.create(null)
+        : {};
     for (const [key, asked] of keys) {
       const isThere = isList || Object.hasOwn(source, key);
       let inner: Place | undefined;
