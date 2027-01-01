@@ -6,7 +6,7 @@
 import type { Guard, OptionalGuard, Validator } from '@openinf/util-core';
 import {
   _inside,
-  _isPlainObject,
+  _isDataObject,
   _objectSchema,
   isObjectLike,
   type Composite,
@@ -88,7 +88,7 @@ export function hasProperties<T extends PropertyValidators>(
       of
     );
   (guard as Composite)[_inside] = (value) =>
-    _isPlainObject(value)
+    _isDataObject(value)
       ? {
           keys: Reflect.ownKeys(validators).map((key) => [
             key,

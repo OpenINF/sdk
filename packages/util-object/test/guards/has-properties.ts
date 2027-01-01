@@ -129,6 +129,14 @@ describe(hasProperties.name, () => {
     assert.strictEqual(isPoint.expectation, 'have specified properties');
   });
 
+  it('should have clean leave out the rest of the environment', () => {
+    const { env } = (globalThis as { process?: NodeJS.Process }).process ?? {};
+    if (env === undefined) return;
+    const [name] = Object.keys(env);
+    const { value } = clean(hasProperties({ [name!]: isString }), env);
+    assert.deepStrictEqual(value, { [name!]: env[name!] });
+  });
+
   it('should have clean leave out what is not specified', () => {
     assert.deepStrictEqual(clean(isPoint, { x: 1, y: 2, z: 3 }), {
       value: { x: 1, y: 2 },

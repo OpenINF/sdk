@@ -188,12 +188,13 @@ class Reader {
  * The guard itself goes on accepting finished values only, so it is right for
  * what `clean` gives, not for what it takes.
  *
- * Only the inside of arrays and plain objects is looked at, and only where the
- * guard says what belongs there. {@link isObject}, for one, or a function of your
- * own, says nothing about it, so everything stays, and the result holds the very
- * object that was given. Of the guards given to {@link or}, the first that accepts
- * the value decides what is left out. It is chosen before other guards fill
- * anything in, so a default never takes the place of what was given.
+ * Only the inside of arrays, plain objects and `process.env` is looked at, and
+ * only where the guard says what belongs there. {@link isObject}, for one, or a
+ * function of your own, says nothing about it, so everything stays, and the
+ * result holds the very object that was given. Of the guards given to
+ * {@link or}, the first that accepts the value decides what is left out. It is
+ * chosen before other guards fill anything in, so a default never takes the
+ * place of what was given.
  * @since 3.2.0
  * @experimental
  * @category Testing and Comparison Operations

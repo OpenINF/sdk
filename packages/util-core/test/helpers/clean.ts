@@ -327,6 +327,33 @@ describe('clean with objects without a prototype', () => {
   });
 });
 
+const environment = (globalThis as { process?: NodeJS.Process }).process?.env;
+
+describe('clean with the environment', { skip: !environment }, () => {
+  it('should convert, fill in and leave out as for any other object', () => {
+    environment!['OPENINF_TEST_PORT'] = '3000';
+    environment!['OPENINF_TEST_SECRET'] = 'hidden';
+    try {
+      const isConfig = hasInterface('Config', {
+        OPENINF_TEST_PORT: fromText(isNumber),
+        OPENINF_TEST_HOST: withDefault(isString, 'localhost'),
+      });
+      assert.deepStrictEqual(valueOf(isConfig, environment), {
+        OPENINF_TEST_PORT: 3000,
+        OPENINF_TEST_HOST: 'localhost',
+      });
+      const isText = hasInterface('Text', { OPENINF_TEST_PORT: isString });
+      assert.deepStrictEqual(
+        valueOf(hasInterface('Host', { env: isText }), { env: environment }),
+        { env: { OPENINF_TEST_PORT: '3000' } }
+      );
+    } finally {
+      delete environment!['OPENINF_TEST_PORT'];
+      delete environment!['OPENINF_TEST_SECRET'];
+    }
+  });
+});
+
 describe('clean with conversions beside other guards', () => {
   const parse = (value: unknown): unknown => JSON.parse(String(value));
   const isPoint = hasInterface<{ x: number }>('Point', { x: isNumber });
