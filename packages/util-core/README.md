@@ -203,6 +203,9 @@ const { issues } = clean(isSettings, { port: '' });
 issues?.map(({ path }) => path.join('.')); // ↪ ['port']
 ```
 
+To read the settings of a program, use `clean(isSettings, process.env)`. It
+takes only the variables that the guard names.
+
 `fromText` refuses what could mean more than one thing, such as an empty text or
 `'yes'`. For any other conversion there is `withConversion`, which takes a
 function of yours.
