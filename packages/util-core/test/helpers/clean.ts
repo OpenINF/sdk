@@ -316,6 +316,17 @@ describe(fromText.name, () => {
   });
 });
 
+describe('clean with objects without a prototype', () => {
+  it('should accept what the guard accepts', () => {
+    const isNamed = hasInterface<object>('Named', {
+      constructor: optional(isString),
+    } as object);
+    const query = Object.assign(Object.create(null), { a: '1' });
+    assert.strictEqual(isNamed(query), true);
+    assert.deepStrictEqual(valueOf(isNamed, query), Object.create(null));
+  });
+});
+
 describe('clean with conversions beside other guards', () => {
   const parse = (value: unknown): unknown => JSON.parse(String(value));
   const isPoint = hasInterface<{ x: number }>('Point', { x: isNumber });
@@ -492,6 +503,7 @@ describe('cleaning generated data', () => {
     fc.assert(
       fc.property(guardsOf(...plain), json, (guard, value) => {
         const result = clean(guard, value);
+        if (guard(value)) assert.strictEqual(result.issues, undefined);
         if (result.issues !== undefined) return;
         assert.deepStrictEqual(clean(guard, result.value), result);
       }),
