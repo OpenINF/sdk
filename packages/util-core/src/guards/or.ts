@@ -5,6 +5,7 @@
 // https://github.com/dtjohnson/typeshield/blob/master/src/guards/or.ts
 
 import { _describeJoined } from '../_internal/_expectation-of';
+import { _inside, type Composite } from '../_internal/_parts';
 import type { Guard, Validator } from '../types';
 
 /**
@@ -41,5 +42,6 @@ export function or(...guards: Validator[]): Validator {
     guards.some((g) => g(value));
   _describeJoined(guard, guards, 'or');
   guard.jsonSchema = (of) => ({ anyOf: guards.map((g) => of(g)) });
+  (guard as Composite)[_inside] = () => ({ any: guards });
   return guard;
 }

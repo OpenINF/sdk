@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
+  clean,
   isAny,
   isObject,
   isString,
@@ -126,5 +127,11 @@ describe(hasProperties.name, () => {
 
   it('should set a default expectation', () => {
     assert.strictEqual(isPoint.expectation, 'have specified properties');
+  });
+
+  it('should have clean leave out what is not specified', () => {
+    assert.deepStrictEqual(clean(isPoint, { x: 1, y: 2, z: 3 }), {
+      value: { x: 1, y: 2 },
+    });
   });
 });

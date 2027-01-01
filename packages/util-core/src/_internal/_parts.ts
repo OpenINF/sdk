@@ -27,6 +27,35 @@ export const _parts: unique symbol = Symbol('parts');
  */
 export const _joiner: unique symbol = Symbol('joiner');
 
+/** What a guard for a whole value is made from. */
+type Inside =
+  /** Guards for the same value, which all have to pass. */
+  | { all: readonly Validator[] }
+  /** Guards for the same value, of which one has to pass. */
+  | { any: readonly Validator[] }
+  /** Guards for what is at each key. */
+  | { keys: readonly (readonly [PropertyKey, Validator])[] };
+
+/**
+ * Where a guard made from others keeps a function that says what it asks of a
+ * value, whether or not it accepts it, or `undefined` when it has nothing to say
+ * about what is inside. The CommonJS and the ESM build share this symbol and the
+ * next one. A guard from one may be given to the other, and a field that nobody
+ * asked for would otherwise stay in the data without anyone noticing.
+ * @private
+ */
+export const _inside: unique symbol = /* @__PURE__ */ Symbol.for(
+  '@openinf/util-core/inside'
+);
+
+/**
+ * Where a guard keeps a function that turns a value into the one it is for.
+ * @private
+ */
+export const _convert: unique symbol = /* @__PURE__ */ Symbol.for(
+  '@openinf/util-core/convert'
+);
+
 /**
  * The key under which a validator can say its JSON Schema in the version that is
  * asked for, where its `jsonSchema` is in only one. The CommonJS and the ESM
@@ -38,9 +67,14 @@ export const _schemaIn: unique symbol = /* @__PURE__ */ Symbol.for(
   '@openinf/util-core/schemaIn'
 );
 
-/** A validator made from others. */
+/**
+ * A validator made from others.
+ * @private
+ */
 export type Composite = Validator & {
   [_joiner]?: 'and' | 'or';
+  [_convert]?: (value: unknown) => unknown;
+  [_inside]?: (value: unknown) => Inside | undefined;
   [_parts]?: (value: unknown) => Iterable<Part>;
   [_schemaIn]?: (target: string) => JsonSchema;
 };

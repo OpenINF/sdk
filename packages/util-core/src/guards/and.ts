@@ -5,7 +5,7 @@
 // https://github.com/dtjohnson/typeshield/blob/master/src/guards/and.ts
 
 import { _describeJoined } from '../_internal/_expectation-of';
-import { _parts, type Composite } from '../_internal/_parts';
+import { _inside, _parts, type Composite } from '../_internal/_parts';
 import type { Guard, Validator } from '../types';
 
 /** Every type in `T` at once. */
@@ -53,5 +53,6 @@ export function and(...guards: Validator[]): Validator {
   guard.jsonSchema = (of) => ({ allOf: guards.map((g) => of(g)) });
   (guard as Composite)[_parts] = (value) =>
     guards.map((validator) => ({ validator, value }));
+  (guard as Composite)[_inside] = () => ({ all: guards });
   return guard;
 }

@@ -167,6 +167,54 @@ Only give it a schema that you trust, since a regular expression in one can be
 made to run for ever. `fromJsonSchema` is experimental: it may still change in a
 minor release.
 
+### Cleaning data as it comes in
+
+A guard says whether a value is right. `clean` also makes it so: it gives a new
+value with only the fields that the guard names, with defaults filled in and
+text read as numbers and booleans where the guard says to.
+
+```ts
+import {
+  clean,
+  fromText,
+  hasInterface,
+  isBoolean,
+  isNumber,
+  isString,
+  withDefault,
+} from '@openinf/util-core';
+
+interface Settings {
+  host: string;
+  port: number;
+  debug: boolean;
+}
+
+const isSettings = hasInterface<Settings>('Settings', {
+  host: withDefault(isString, 'localhost'),
+  port: fromText(isNumber),
+  debug: withDefault(fromText(isBoolean), false),
+});
+
+const { value } = clean(isSettings, { port: '3000', path: '/bin' });
+value; // ↪ { host: 'localhost', port: 3000, debug: false }
+
+const { issues } = clean(isSettings, { port: '' });
+issues?.map(({ path }) => path.join('.')); // ↪ ['port']
+```
+
+`fromText` refuses what could mean more than one thing, such as an empty text or
+`'yes'`. For any other conversion there is `withConversion`, which takes a
+function of yours.
+
+What a guard says nothing about stays in the data. That goes for the inside of
+an object that is only checked with `isObject` or a function of your own, for
+the instances of a class, and for a guard from `fromJsonSchema`. Such an object
+is not copied, so a change to it in the result also changes what was given.
+
+`clean`, `fromText`, `withConversion` and `withDefault` are experimental: they
+may still change in a minor release.
+
 ## What belongs here
 
 The parts of the ECMAScript specification that every other package is built on,
@@ -183,7 +231,8 @@ and nothing else:
    `isArrayOf`, `isTupleOf`, `isRecordOf`, `hasInterface`, `isAny` and
    `isUnknown`. `toStandardSchema` hands a guard to other libraries,
    `withDescription` tells them what a value is for, and `fromJsonSchema` makes
-   a guard from what they describe.
+   a guard from what they describe. `clean` takes data in, with `fromText`,
+   `withConversion` and `withDefault` for the parts that need more than a check.
 3. The types of the shared vocabulary: `Tag`, `Tagged`, `Comparable`,
    `Equatable`, `ComparisonResult`, `Narrowable`, `AnyFunction`,
    `AnyConstructor`, `AnyObject` and `Arrayish`.

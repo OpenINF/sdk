@@ -91,6 +91,7 @@ const { isNumber, isString } = require(
  */
 const argumentsFor: Record<string, unknown[][]> = {
   and: [[isString, isNumber]],
+  fromText: [[isNumber]],
   fromJsonSchema: [
     [true],
     [{ type: ['object', 'null'], required: ['a'] }],
@@ -111,6 +112,8 @@ const argumentsFor: Record<string, unknown[][]> = {
   not: [[isString]],
   optional: [[isString]],
   or: [[isString, isNumber]],
+  withConversion: [[isString, String]],
+  withDefault: [[isString, 'a']],
   withDescription: [[isString, 'A name']],
 };
 

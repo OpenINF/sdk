@@ -3,7 +3,7 @@
 
 import { _expectationOf } from '../_internal/_expectation-of';
 import { _isPlainObject } from '../_internal/_is-plain-object';
-import { _parts, type Composite } from '../_internal/_parts';
+import { _inside, _parts, type Composite } from '../_internal/_parts';
 import type { Guard } from '../types';
 
 /**
@@ -46,5 +46,9 @@ export function isRecordOf<T>(guard: Guard<T>): Guard<Record<string, T>> {
           value: item,
         }))
       : [];
+  (isRecord as Composite)[_inside] = (value) =>
+    _isPlainObject(value)
+      ? { keys: Object.keys(value).map((key) => [key, guard]) }
+      : undefined;
   return isRecord;
 }

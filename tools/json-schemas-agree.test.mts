@@ -241,6 +241,8 @@ const { guard: anyGuard } = fc.letrec<{ guard: Guard; several: Guard[] }>(
         made('isRecordOf'),
         made('optional'),
         tie('guard').map((g) => makers['withDescription']!(g, 'A value')),
+        tie('guard').map((g) => makers['withConversion']!(g, String)),
+        tie('guard').map((g) => makers['withDefault']!(g, null)),
         joined('and'),
         joined('or'),
         joined('isTupleOf'),
