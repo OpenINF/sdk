@@ -1,5 +1,14 @@
 # @openinf/gh-file-importer
 
+## 3.2.0
+
+### Patch Changes
+
+- Updated dependencies
+  - @openinf/util-object@3.2.0
+  - @openinf/util-errors@3.2.0
+  - @openinf/util-text@3.2.0
+
 ## 3.1.0
 
 ### Patch Changes

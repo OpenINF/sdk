@@ -1,5 +1,23 @@
 # @openinf/util-object
 
+## 3.2.0
+
+### Minor Changes
+
+- dc2c739: `clean(guard, value)` takes in data from outside. Where the guard
+  names the fields of an object, it gives a new one with only those. What the
+  guard says nothing about, such as the inside of an `isObject`, stays as it was
+  given. When the data is wrong, there is a list of what is wrong instead. In
+  the guard, `fromText` reads a number or a boolean from text, `withDefault`
+  fills in what is missing, and `withConversion` calls a function of yours. All
+  four are experimental.
+
+### Patch Changes
+
+- Updated dependencies
+  - @openinf/util-core@3.2.0
+  - @openinf/util-array@3.2.0
+
 ## 3.1.0
 
 ### Minor Changes

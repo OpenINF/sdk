@@ -1,5 +1,36 @@
 # @openinf/util-core
 
+## 3.2.0
+
+### Minor Changes
+
+- dc2c739: `clean(guard, value)` takes in data from outside. Where the guard
+  names the fields of an object, it gives a new one with only those. What the
+  guard says nothing about, such as the inside of an `isObject`, stays as it was
+  given. When the data is wrong, there is a list of what is wrong instead. In
+  the guard, `fromText` reads a number or a boolean from text, `withDefault`
+  fills in what is missing, and `withConversion` calls a function of yours. All
+  four are experimental.
+- ef1c09a: `fromJsonSchema` makes a guard from a JSON Schema, for data that
+  already has one. TypeScript reads the type from a schema that is written in
+  the code, and `toStandardSchema` hands the guard to a library, with the same
+  JSON Schema. What a guard cannot check is refused instead of passed over. It
+  is experimental, so it may still change in a minor release.
+
+### Patch Changes
+
+- 114980b: `and` gives one JSON Schema for guards of objects or arrays, where it
+  gave an `allOf`. The strict mode of OpenAI refuses `allOf`, so a guard such as
+  `and(isNonEmptyArray, isArrayOf(isString))` could not describe what a model
+  answers. What the guard accepts is the same.
+- 2cb2da8: Guards from `hasInterface` answer several times faster. A guard now
+  reads its validators once, when it is first used, so adding one to the object
+  afterwards has no effect.
+- 4391ebc: Assertion messages no longer go by the tag that an object gives
+  itself. An object whose `Symbol.toStringTag` throws when it is read is shown
+  by the text its `toString` gives, and in a browser a `Date` tagged `Object` is
+  shown with its time.
+
 ## 3.1.0
 
 ### Minor Changes

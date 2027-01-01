@@ -1,6 +1,6 @@
 {
   "name": "@openinf/util-types",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "description": "Type predicates that reach past typeof: maps, proxies, iterators, boxed primitives, and more",
   "main": "./dist/cjs/index.js",
   "types": "./dist/cjs/index.d.ts",

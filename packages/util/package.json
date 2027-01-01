@@ -1,6 +1,6 @@
 {
   "name": "@openinf/util",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "description": "Type guards and argument validators for TypeScript whose error messages come from the guards themselves",
   "main": "./dist/cjs/index.js",
   "types": "./dist/cjs/index.d.ts",
