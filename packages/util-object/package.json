@@ -1,6 +1,6 @@
 {
   "name": "@openinf/util-object",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "description": "Deep merge, shallow equality, clone, mixin, and omit for TypeScript, with guards for objects and errors",
   "main": "./dist/cjs/index.js",
   "types": "./dist/cjs/index.d.ts",

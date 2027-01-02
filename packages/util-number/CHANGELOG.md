@@ -1,5 +1,20 @@
 # @openinf/util-number
 
+## 3.2.0
+
+### Minor Changes
+
+- 84aceb7: Three functions make a guard with limits:
+  `isIntegerInRange(1, 65_535)`, `isNumberInRange(0, 100)` and
+  `isStringOfLength(3, 20)`. Without the second number there is only a smallest
+  one. The limits are in the error message and in the JSON Schema of the guard
+  as well.
+
+### Patch Changes
+
+- Updated dependencies
+  - @openinf/util-core@3.2.0
+
 ## 3.1.0
 
 ### Minor Changes

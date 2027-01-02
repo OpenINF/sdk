@@ -1,5 +1,17 @@
 # @openinf/assert
 
+## 3.2.0
+
+### Patch Changes
+
+- 4391ebc: Assertion messages no longer go by the tag that an object gives
+  itself. An object whose `Symbol.toStringTag` throws when it is read is shown
+  by the text its `toString` gives, and in a browser a `Date` tagged `Object` is
+  shown with its time.
+- Updated dependencies
+  - @openinf/util-core@3.2.0
+  - @openinf/util-text@3.2.0
+
 ## 3.1.0
 
 ### Minor Changes

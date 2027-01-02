@@ -1,5 +1,15 @@
 # @openinf/util-errors
 
+## 3.2.0
+
+### Patch Changes
+
+- Updated dependencies
+  - @openinf/util-core@3.2.0
+  - @openinf/util-object@3.2.0
+  - @openinf/assert@3.2.0
+  - @openinf/util-text@3.2.0
+
 ## 3.1.0
 
 ### Minor Changes

@@ -1,6 +1,6 @@
 {
   "name": "@openinf/util-text",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "description": "Text for terminals and browser consoles: color, underline, curly quotes, and ellipsis that fall back to plain text",
   "main": "./dist/cjs/index.js",
   "types": "./dist/cjs/index.d.ts",
