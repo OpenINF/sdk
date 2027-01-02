@@ -8,4 +8,4 @@ minimumReleaseAge: 10080
 
 # The OpenAI Agents SDK asks for one exact version, which has known holes.
 overrides:
-  'tar@>=8 <8.2.0': 8.2.0
+  'tar@>=8 <8.2.0': 8.2.2
