@@ -74,6 +74,6 @@
   "devDependencies": {
     "typescript": "^7.0.2",
     "@types/node": "^26.1.2",
-    "fast-check": "^4.11.1"
+    "fast-check": "^5.0.0"
   }
 }
